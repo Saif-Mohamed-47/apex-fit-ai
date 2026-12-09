@@ -1,0 +1,62 @@
+"""Profile creation for users who signed up through Supabase Auth."""
+
+from datetime import date, timedelta
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from . import models, schemas, auth
+from .database import get_db
+
+router = APIRouter(prefix="/auth", tags=["Supabase Auth"])
+
+
+@router.post("/profile", response_model=schemas.User)
+def create_supabase_profile(
+    payload: schemas.ProfileCreate,
+    identity: dict = Depends(auth.get_supabase_identity),
+    db: Session = Depends(get_db),
+):
+    """Creates the app profile for a Supabase-authenticated user (idempotent)."""
+    email = (identity.get("email") or "").strip().lower()
+    sub = identity.get("sub")
+    if not email:
+        raise HTTPException(status_code=400, detail="The Supabase token carries no email address.")
+
+    existing = auth.resolve_supabase_user(db, identity)
+    if existing is not None:
+        return existing
+
+    coach_id = None
+    if payload.coach_invite_code and payload.coach_invite_code.strip():
+        code_clean = payload.coach_invite_code.strip().upper()
+        coach_user = db.query(models.User).filter(
+            models.User.invite_code == code_clean,
+            models.User.role == "coach"
+        ).first()
+        if not coach_user:
+            raise HTTPException(
+                status_code=400,
+                detail="كود المدرب غير صحيح أو غير مفعل. تأكد من كتابة الكود بشكل صحيح.",
+            )
+        coach_id = coach_user.id
+
+    role = payload.role if payload.role in ("client", "coach") else "client"
+    user_data = payload.dict(exclude={"coach_invite_code", "role"})
+
+    new_user = models.User(
+        email=email,
+        supabase_user_id=sub,
+        role=role,
+        password_hash=None,
+        **user_data,
+    )
+    if coach_id:
+        new_user.coach_id = coach_id
+        new_user.coach_joined_date = date.today()
+        new_user.subscription_expires_at = date.today() + timedelta(days=30)
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user

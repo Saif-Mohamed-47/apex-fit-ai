@@ -5,7 +5,8 @@ from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from . import models, database
+from . import models, database, supabase_auth
+from sqlalchemy import func
 
 import os
 
@@ -44,6 +45,25 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
     )
+
+    # 1. Supabase Auth access token (the current frontend flow)
+    if supabase_auth.is_configured():
+        identity = None
+        try:
+            identity = supabase_auth.verify_token(token)
+        except supabase_auth.SupabaseAuthError:
+            identity = None
+
+        if identity:
+            user = resolve_supabase_user(db, identity)
+            if user is None:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail={"code": "profile_required", "email": identity.get("email")},
+                )
+            return user
+
+    # 2. Legacy locally-issued JWT (kept until every client is on Supabase Auth)
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         email: str = payload.get("sub")
@@ -52,7 +72,40 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     except Exception:
         raise credentials_exception
     
-    user = db.query(models.User).filter(models.User.email == email).first()
+    user = db.query(models.User).filter(func.lower(models.User.email) == str(email).strip().lower()).first()
     if user is None:
         raise credentials_exception
+    return user
+
+
+def get_supabase_identity(token: str = Depends(oauth2_scheme)) -> dict:
+    """Resolves the Supabase identity behind the bearer token, without a local profile."""
+    if not supabase_auth.is_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Supabase Auth is not configured on this server.",
+        )
+    try:
+        return supabase_auth.verify_token(token)
+    except supabase_auth.SupabaseAuthError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+        )
+
+
+def resolve_supabase_user(db: Session, identity: dict):
+    """Finds the local profile for a Supabase identity, linking by email on first sight."""
+    sub = identity.get("sub")
+    email = (identity.get("email") or "").strip().lower()
+
+    user = None
+    if sub:
+        user = db.query(models.User).filter(models.User.supabase_user_id == sub).first()
+    if user is None and email:
+        user = db.query(models.User).filter(func.lower(models.User.email) == email).first()
+        if user is not None and not user.supabase_user_id and sub:
+            user.supabase_user_id = sub
+            db.commit()
+            db.refresh(user)
     return user

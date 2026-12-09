@@ -118,24 +118,19 @@ def test_pro_tier_unlimited_chat(mock_chat):
     )
     assert res.status_code == 200
 
-def test_checkout_upgrades_subscription_and_resets_quota():
+def test_checkout_refuses_to_sell_when_no_gateway_is_configured():
     user, token = create_user(email="upgrading_user@apex.fit", tier="free", messages_today=5, last_date=date.today())
 
     res = client.post(
         "/payments/checkout",
-        json={
-            "plan_id": "pro",
-            "payment_method": "vodafone_cash",
-            "sender_phone": "01012345678",
-            "transfer_ref": "VF-TEST-123"
-        },
+        json={"plan_id": "pro"},
         headers={"Authorization": f"Bearer {token}"}
     )
-    assert res.status_code == 200
+    assert res.status_code == 503
 
-    # Verify user is now Pro with reset quota
+    # Nothing was granted and nothing was charged.
     db = TestingSessionLocal()
     updated = db.query(models.User).filter(models.User.email == "upgrading_user@apex.fit").first()
-    assert updated.subscription_tier == "pro"
-    assert updated.ai_messages_today == 0
+    assert updated.subscription_tier == "free"
+    assert updated.ai_messages_today == 5
     db.close()

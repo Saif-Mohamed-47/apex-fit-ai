@@ -63,6 +63,8 @@ def init_db_migrations():
                         conn.execute(text("ALTER TABLE users ADD COLUMN full_name VARCHAR"))
                     if "phone_number" not in cols:
                         conn.execute(text("ALTER TABLE users ADD COLUMN phone_number VARCHAR"))
+                    if "supabase_user_id" not in cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN supabase_user_id VARCHAR"))
                     conn.commit()
     except Exception as e:
         logger.warning("SQLite column migration skipped: %s", e)

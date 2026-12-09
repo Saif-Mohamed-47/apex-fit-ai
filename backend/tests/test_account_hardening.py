@@ -143,16 +143,18 @@ def test_checkout_never_creates_a_default_coach_account():
 
     res = client.post(
         "/payments/checkout",
-        json={"plan_id": "vip_coach", "payment_method": "vodafone_cash"},
+        json={"plan_id": "vip_coach"},
         headers={"Authorization": f"Bearer {token}"},
     )
-    assert res.status_code == 200
-    assert res.json()["assigned_coach_code"] is None
+    # No gateway is configured in tests, so no plan is sold and no coach is invented.
+    assert res.status_code == 503
 
     db = TestingSessionLocal()
     leaked = db.query(models.User).filter(models.User.email == "master_coach@apexfit.ai").first()
+    buyer = db.query(models.User).filter(models.User.email == "vip@apex.fit").first()
     db.close()
     assert leaked is None
+    assert buyer.subscription_tier == "free"
 
 
 def test_test_cleanup_endpoint_is_gone():

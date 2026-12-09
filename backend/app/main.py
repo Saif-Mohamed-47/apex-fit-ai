@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import date, timedelta
 from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin
+from .payments import routes as payment_routes
+from .supabase_routes import router as supabase_router
 from .database import engine, get_db
 
 models.Base.metadata.create_all(bind=engine)
@@ -12,6 +14,8 @@ app = FastAPI()
 
 app.include_router(coach.router)
 app.include_router(checkin.router)
+app.include_router(supabase_router)
+app.include_router(payment_routes.router)
 
 @app.post("/login", response_model=schemas.Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
@@ -249,41 +253,3 @@ async def chat_stream_endpoint(
     return StreamingResponse(generator, media_type="text/event-stream")
 
 import secrets
-
-@app.post("/payments/checkout")
-def checkout_subscription(
-    req: schemas.CheckoutRequest,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(auth.get_current_user)
-):
-    if req.plan_id not in ("pro", "vip_coach"):
-        raise HTTPException(status_code=400, detail="Unknown plan_id. Expected 'pro' or 'vip_coach'.")
-
-    txn_id = f"APEX-TXN-{secrets.token_hex(4).upper()}"
-    coach_code = None
-
-    # Upgrade subscription tier
-    current_user.subscription_tier = req.plan_id
-    current_user.ai_messages_today = 0
-    db.commit()
-
-    if req.plan_id == "vip_coach":
-        coach = db.query(models.User).filter(models.User.role == "coach").first()
-        if coach:
-            current_user.coach_id = coach.id
-            coach_code = coach.invite_code or "COACH-VIP-ACTIVE"
-            db.commit()
-            db.refresh(current_user)
-
-    return {
-        "status": "success",
-        "plan_id": req.plan_id,
-        "payment_method": req.payment_method,
-        "transaction_id": txn_id,
-        "assigned_coach_code": coach_code,
-        "message": "تم تأكيد عملية الدفع وتفعيل الاشتراك بنجاح!" if coach_code or req.plan_id == "pro"
-        else "تم تفعيل الباقة، وسيتم تعيين كابتن مدرب لحسابك في أقرب وقت."
-    }
-
-
-

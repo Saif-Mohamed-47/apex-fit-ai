@@ -179,10 +179,36 @@ class ChatRequest(BaseModel):
 
 class CheckoutRequest(BaseModel):
     plan_id: str  # 'pro' or 'vip_coach'
-    payment_method: str  # 'vodafone_cash' or 'card'
-    sender_phone: Optional[str] = None
-    transfer_ref: Optional[str] = None
-    card_number: Optional[str] = None
-    card_expiry: Optional[str] = None
+    payment_method: Optional[str] = None
+
+
+class ProfileCreate(BaseModel):
+    """The profile a Supabase-authenticated user fills in after signing up."""
+    full_name: Optional[str] = None
+    phone_number: Optional[str] = None
+    age: int
+    weight_kg: float
+    height_cm: float
+    gender: str
+    goal: GoalEnum
+    activity_level: str
+    training_experience_months: int
+    days_per_week: int
+    role: Optional[str] = "client"
+    coach_invite_code: Optional[str] = None
+
+
+class TransactionOut(BaseModel):
+    id: int
+    plan_id: str
+    amount_cents: int
+    currency: str
+    status: str
+    provider: str
+    provider_txn_id: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
 
 

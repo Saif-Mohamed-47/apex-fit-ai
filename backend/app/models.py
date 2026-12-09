@@ -23,6 +23,9 @@ class User(Base):
     full_name = Column(String, nullable=True)
     phone_number = Column(String, nullable=True)
 
+    # Supabase Auth identity (null for legacy local-password accounts)
+    supabase_user_id = Column(String, unique=True, nullable=True, index=True)
+
     # Optional Coach Macro Overrides
     custom_calories = Column(Integer, nullable=True)
     custom_protein_g = Column(Float, nullable=True)
@@ -88,3 +91,22 @@ class CheckIn(Base):
 
     user = relationship("User", foreign_keys=[user_id], back_populates="check_ins")
 
+
+
+class Transaction(Base):
+    """One attempt to buy a subscription plan, with the provider's identifiers."""
+    __tablename__ = "transactions"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    plan_id = Column(String, nullable=False)
+    amount_cents = Column(Integer, nullable=False)
+    currency = Column(String, default="EGP", nullable=False)
+    provider = Column(String, default="paymob", nullable=False)
+    provider_order_id = Column(String, nullable=True, index=True)
+    provider_txn_id = Column(String, nullable=True, index=True)
+    status = Column(String, default="pending", nullable=False, index=True)  # pending|paid|failed|refunded
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+    raw_payload = Column(String, nullable=True)
+
+    user = relationship("User")
