@@ -32,6 +32,11 @@ jobs:
           rm -f ci.db
           python -m alembic upgrade head
           python -m alembic downgrade base
+      - name: Models and migrations agree
+        run: |
+          rm -f ci.db
+          python -m alembic upgrade head
+          python -m alembic check
 
   frontend:
     name: Frontend build

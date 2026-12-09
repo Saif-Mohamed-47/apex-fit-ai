@@ -42,7 +42,6 @@ def get_or_generate_invite_code(
         if not existing:
             break
     coach.invite_code = code
-    coach.is_coach_active = True
     db.commit()
     db.refresh(coach)
     return {"invite_code": coach.invite_code, "is_active": True}

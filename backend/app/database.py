@@ -9,24 +9,48 @@ logger = logging.getLogger(__name__)
 
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./apexfit.db")
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+IS_PRODUCTION = APP_ENV in ("production", "prod")
+
+# In production the database must be the one that was configured. Falling back to a
+# local SQLite file there would start the API on an empty database while every
+# request looks fine, so production fails loudly instead. Development keeps the
+# convenience fallback so a missing Postgres container does not block anyone.
+_configured_url = os.getenv("DATABASE_URL")
+DATABASE_URL = _configured_url or "sqlite:///./apexfit.db"
+
+if IS_PRODUCTION and not _configured_url:
+    raise RuntimeError(
+        "DATABASE_URL is not set and APP_ENV=production. Refusing to start on a local "
+        "SQLite file; set DATABASE_URL to the production database."
+    )
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
-try:
-    engine = create_engine(DATABASE_URL, connect_args=connect_args)
-    # Test connection
-    with engine.connect() as conn:
+
+def _connect(url: str):
+    engine = create_engine(url, connect_args=connect_args if url.startswith("sqlite") else {})
+    with engine.connect():
         pass
+    return engine
+
+
+try:
+    engine = _connect(DATABASE_URL)
 except Exception as exc:
-    # Fallback to local SQLite if PostgreSQL container is not running
+    if IS_PRODUCTION:
+        raise RuntimeError(
+            f"Could not connect to DATABASE_URL ({DATABASE_URL}) with APP_ENV=production: {exc}. "
+            "Refusing to fall back to a local SQLite file."
+        ) from exc
+
     logger.warning(
         "Could not connect to DATABASE_URL (%s): %s. Falling back to local SQLite ./apexfit.db.",
         DATABASE_URL,
         exc,
     )
     DATABASE_URL = "sqlite:///./apexfit.db"
-    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+    engine = _connect(DATABASE_URL)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()

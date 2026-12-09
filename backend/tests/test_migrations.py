@@ -51,3 +51,15 @@ def test_migrations_can_be_rolled_back(tmp_path):
 
     # Only the bookkeeping table is left.
     assert "users" not in tables
+
+
+def test_models_and_migrations_agree(tmp_path):
+    """Fails when a model changed without a matching migration."""
+    db_path = tmp_path / "drift.db"
+    url = f"sqlite:///{db_path}"
+
+    assert run_alembic("upgrade", "head", database_url=url).returncode == 0
+
+    check = run_alembic("check", database_url=url)
+    assert check.returncode == 0, check.stdout + check.stderr
+    assert "No new upgrade operations detected" in (check.stdout + check.stderr)
