@@ -23,6 +23,10 @@ export default function WorkoutLogger({ exercise_name }: { exercise_name: string
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         exercise_name,
+        // The backend needs the rep target to decide whether the weight may go up
+        // (a "moderate" set that missed the target reps must not trigger a jump).
+        target_reps: recommendation?.target_reps ?? undefined,
+        target_weight_kg: recommendation?.recommended_weight_kg ?? undefined,
         actual_weight_kg: parseFloat(weight),
         actual_reps: parseInt(reps),
         difficulty_rating: difficulty,

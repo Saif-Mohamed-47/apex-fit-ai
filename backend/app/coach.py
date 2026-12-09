@@ -135,26 +135,6 @@ def remove_client(
     db.commit()
     return {"message": "تم إزالة المتدرب من قائمة تدريبك بنجاح.", "client_id": client_id}
 
-@router.post("/clients/add")
-def add_client_by_email(
-    req: schemas.AddClientRequest,
-    db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach)
-):
-    target = db.query(models.User).filter(func.lower(models.User.email) == req.email.strip().lower()).first()
-    if not target:
-        raise HTTPException(status_code=404, detail="البريد الإلكتروني غير مسجل في منصة Apex Fit AI. يرجى تسجيل المتدرب أولاً.")
-    if target.role == "coach":
-        raise HTTPException(status_code=400, detail="لا يمكن إضافة حساب كابتن مدرب كمتدرب.")
-    if target.coach_id == coach.id:
-        raise HTTPException(status_code=400, detail="المتدرب مضاف بالفعل في قائمة تدريبك.")
-
-    target.coach_id = coach.id
-    target.coach_joined_date = clock.app_today()
-    target.subscription_expires_at = clock.app_today() + timedelta(days=30)
-    db.commit()
-    return {"message": f"تم إضافة المتدرب {target.email} بنجاح إلى قائمتك!", "client_id": target.id}
-
 @router.get("/clients/{client_id}")
 def get_client_details(
     client_id: int,

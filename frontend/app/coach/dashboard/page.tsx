@@ -77,8 +77,6 @@ export default function CoachDashboardPage() {
 
   // Add Client Form Modal
   const [addClientModal, setAddClientModal] = useState(false);
-  const [newClientEmail, setNewClientEmail] = useState('');
-  const [addingClient, setAddingClient] = useState(false);
 
   // License Activation Form
   const [activationModal, setActivationModal] = useState(false);
@@ -288,37 +286,6 @@ export default function CoachDashboardPage() {
       toast.error('خطأ في الاتصال بالسيرفر');
     } finally {
       setSavingBio(false);
-    }
-  };
-
-  const handleAddClientByEmail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newClientEmail.trim()) {
-      toast.error('برجاء كتابة البريد الإلكتروني للمتدرب');
-      return;
-    }
-
-    setAddingClient(true);
-    try {
-      const res = await fetch('/api/coach/clients/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newClientEmail }),
-      });
-
-      if (res.ok) {
-        toast.success(`تمت إضافة المتدرب ${newClientEmail} لقائمتك بنجاح! 🚀`);
-        setNewClientEmail('');
-        setAddClientModal(false);
-        fetchCoachData();
-      } else {
-        const err = await res.json();
-        toast.error(err.error || 'فشلت إضافة المتدرب');
-      }
-    } catch {
-      toast.error('خطأ في الاتصال بالسيرفر');
-    } finally {
-      setAddingClient(false);
     }
   };
 
@@ -1029,53 +996,34 @@ export default function CoachDashboardPage() {
 
       </div>
 
-      {/* Modal: Add Trainee by Email */}
+      {/* Modal: how a trainee joins (invite code only) */}
       {addClientModal && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in">
           <div className="bg-[#141619] border border-white/15 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center pb-3 border-b border-white/10">
               <h3 className="text-lg font-black text-white flex items-center gap-2">
-                <span>➕</span>
-                <span>إضافة متدرب جديد لقائمتك</span>
+                <span>🔑</span>
+                <span>إضافة متدرب لقائمتك</span>
               </h3>
               <button onClick={() => setAddClientModal(false)} className="text-gray-400 hover:text-white font-bold text-lg">✕</button>
             </div>
 
-            <form onSubmit={handleAddClientByEmail} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-300 mb-1.5">
-                  البريد الإلكتروني للمتدرب المسجل
-                </label>
-                <input
-                  type="email"
-                  value={newClientEmail}
-                  onChange={(e) => setNewClientEmail(e.target.value)}
-                  placeholder="trainee@example.com"
-                  className="w-full bg-[#0A0B0D] border border-white/10 text-white rounded-xl p-3 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-                <p className="text-[11px] text-gray-400 mt-1">
-                  يجب أن يكون المتدرب قد سجل حسابه مسبقاً على منصة Apex Fit AI.
-                </p>
+            <div className="space-y-3">
+              <p className="text-xs text-gray-300 leading-relaxed">
+                المتدرب هو اللي يضيف نفسه بكودك، مش انت اللي تضيفه. ابعتله الكود ده وهو يكتبه وقت إنشاء الحساب
+                (خانة كود دعوة الكوتش) أو من بياناته بعد التسجيل.
+              </p>
+              <div className="p-3 bg-black/60 rounded-xl text-center font-mono text-lg font-black text-emerald-400 border border-emerald-500/30 tracking-widest select-all">
+                {inviteCode || 'لسه مفيش كود — فعّل رخصة المدرب الأول'}
               </div>
-
-              <div className="pt-2 flex gap-3">
-                <button
-                  type="submit"
-                  disabled={addingClient}
-                  className="flex-1 py-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs rounded-xl shadow-lg transition-all"
-                >
-                  {addingClient ? 'جاري الإضافة...' : 'تأكيد الإضافة للقائمة 🚀'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAddClientModal(false)}
-                  className="px-4 py-3 bg-white/10 hover:bg-white/15 text-gray-300 font-bold text-xs rounded-xl"
-                >
-                  إلغاء
-                </button>
-              </div>
-            </form>
+              <button
+                type="button"
+                onClick={handleCopyInviteCode}
+                className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs rounded-xl shadow-lg transition-all"
+              >
+                نسخ الكود 📋
+              </button>
+            </div>
           </div>
         </div>
       )}

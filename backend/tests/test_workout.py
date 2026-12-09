@@ -3,7 +3,8 @@ from datetime import datetime, timedelta, date
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.database import Base
-from app import models, workout
+from app.data.exercises import EXERCISES
+from app import exercise_format, models, workout
 
 @pytest.fixture
 def db_session():
@@ -30,10 +31,17 @@ def test_recommendation_intermediate():
 def test_recommendation_advanced():
     rec = workout.get_workout_recommendation(experience_months=24, days_per_week=5)
     assert rec["split"] == "Push/Pull/Legs (Advanced)"
-    # Check that sets were bumped to 4 sets
+
+    # Every exercise gets exactly one more set than the library defines. The old
+    # string replace only matched "3 sets", so a 4-set exercise silently kept its
+    # volume (ISSUE-003).
     for day in rec["schedule"]:
         for ex in day["exercises"]:
-            assert "4 sets" in ex["sets_reps"]
+            library = next(
+                item for category in EXERCISES.values() for item in category
+                if item["exercise_name"] == ex["exercise_name"]
+            )
+            assert exercise_format.parse_sets(ex["sets_reps"]) == exercise_format.parse_sets(library["sets_reps"]) + 1
 
 def test_recommendation_pro():
     rec_6days = workout.get_workout_recommendation(experience_months=48, days_per_week=6)

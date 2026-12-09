@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, func
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -100,10 +100,10 @@ def test_signup_rejects_password_shorter_than_eight_characters():
     assert res.status_code == 422
 
 
-def test_coach_add_client_matches_legacy_mixed_case_email():
+def test_a_coach_cannot_add_a_client_by_email():
+    """A coach must never pull someone else's data by knowing their email."""
     coach = create_coach()
 
-    # Legacy rows written before email normalization can still be mixed case.
     db = TestingSessionLocal()
     db.add(models.User(
         email="Legacy.Client@Apex.FIT",
@@ -122,7 +122,12 @@ def test_coach_add_client_matches_legacy_mixed_case_email():
         json={"email": "legacy.client@apex.fit"},
         headers={"Authorization": f"Bearer {token}"},
     )
-    assert res.status_code == 200
+    assert res.status_code in (404, 405)
+
+    db = TestingSessionLocal()
+    target = db.query(models.User).filter(func.lower(models.User.email) == "legacy.client@apex.fit").first()
+    db.close()
+    assert target.coach_id is None
 
 
 def test_checkout_is_unavailable_for_every_plan():

@@ -70,7 +70,7 @@ def test_adaptive_easy_compound_increases_by_2_5kg(db_session):
     for s in [1, 2, 3]:
         db_session.add(models.WorkoutLog(
             user_id=1, exercise_name="Squats", logged_at=now,
-            actual_weight_kg=100.0, actual_reps=10, set_number=s, difficulty_rating="easy"
+            actual_weight_kg=100.0, actual_reps=10, target_reps=10, set_number=s, difficulty_rating="easy"
         ))
     db_session.commit()
 
@@ -83,7 +83,7 @@ def test_adaptive_easy_isolation_increases_by_1_0kg(db_session):
     for s in [1, 2, 3]:
         db_session.add(models.WorkoutLog(
             user_id=1, exercise_name="Lateral Raises", logged_at=now,
-            actual_weight_kg=10.0, actual_reps=12, set_number=s, difficulty_rating="moderate"
+            actual_weight_kg=10.0, actual_reps=15, target_reps=15, set_number=s, difficulty_rating="moderate"
         ))
     db_session.commit()
 
@@ -115,15 +115,15 @@ def test_adaptive_out_of_order_timestamps(db_session):
     # Insert out of order
     db_session.add(models.WorkoutLog(
         user_id=1, exercise_name="Bench Press", logged_at=t3,
-        actual_weight_kg=85.0, actual_reps=8, set_number=3, difficulty_rating="moderate"
+        actual_weight_kg=85.0, actual_reps=12, target_reps=12, set_number=3, difficulty_rating="moderate"
     ))
     db_session.add(models.WorkoutLog(
         user_id=1, exercise_name="Bench Press", logged_at=t1,
-        actual_weight_kg=80.0, actual_reps=8, set_number=1, difficulty_rating="moderate"
+        actual_weight_kg=80.0, actual_reps=12, target_reps=12, set_number=1, difficulty_rating="moderate"
     ))
     db_session.add(models.WorkoutLog(
         user_id=1, exercise_name="Bench Press", logged_at=t2,
-        actual_weight_kg=80.0, actual_reps=8, set_number=2, difficulty_rating="moderate"
+        actual_weight_kg=80.0, actual_reps=12, target_reps=12, set_number=2, difficulty_rating="moderate"
     ))
     db_session.commit()
 
@@ -132,3 +132,64 @@ def test_adaptive_out_of_order_timestamps(db_session):
     # Order by logged_at/set_number must pick Set 3 (85.0kg) as the last set, recommending 85.0 + 2.5 = 87.5kg
     assert rec["recommended_weight_kg"] == 87.5
 
+
+def test_no_increase_when_the_rep_target_was_missed(db_session):
+    """ISSUE-004: feeling "moderate" on 2 of 12 reps is not a green light."""
+    now = datetime.now()
+    db_session.add(models.WorkoutLog(
+        user_id=1, exercise_name="Bench Press", logged_at=now,
+        actual_weight_kg=80.0, actual_reps=12, target_reps=12, set_number=1, difficulty_rating="moderate"
+    ))
+    db_session.add(models.WorkoutLog(
+        user_id=1, exercise_name="Bench Press", logged_at=now,
+        actual_weight_kg=80.0, actual_reps=2, target_reps=12, set_number=2, difficulty_rating="moderate"
+    ))
+    db_session.commit()
+
+    rec = adaptive.get_adaptive_recommendation(user_id=1, exercise_name="Bench Press", db=db_session)
+    assert rec["has_history"] is True
+    assert rec["recommended_weight_kg"] == 80.0
+    assert "2/12" in rec["reasoning"]
+    assert rec["target_reps"] == 12
+
+
+def test_no_increase_when_an_older_log_has_no_target_reps(db_session):
+    """The library's rep range is the fallback when the log has no target_reps."""
+    now = datetime.now()
+    for s in [1, 2, 3]:
+        db_session.add(models.WorkoutLog(
+            user_id=1, exercise_name="Bench Press", logged_at=now,
+            actual_weight_kg=80.0, actual_reps=8, set_number=s, difficulty_rating="moderate"
+        ))
+    db_session.commit()
+
+    rec = adaptive.get_adaptive_recommendation(user_id=1, exercise_name="Bench Press", db=db_session)
+    # Bench Press is "3 sets x 8-12 reps", so 8 reps is below the 12 rep target.
+    assert rec["recommended_weight_kg"] == 80.0
+    assert rec["target_reps"] == 12
+
+
+def test_increase_when_every_set_hit_the_target(db_session):
+    now = datetime.now()
+    for s in [1, 2, 3]:
+        db_session.add(models.WorkoutLog(
+            user_id=1, exercise_name="Bench Press", logged_at=now,
+            actual_weight_kg=80.0, actual_reps=12, target_reps=12, set_number=s, difficulty_rating="easy"
+        ))
+    db_session.commit()
+
+    rec = adaptive.get_adaptive_recommendation(user_id=1, exercise_name="Bench Press", db=db_session)
+    assert rec["recommended_weight_kg"] == 82.5
+    assert rec["target_reps"] == 12
+
+
+def test_recommendation_always_reports_the_rep_target(db_session):
+    now = datetime.now()
+    db_session.add(models.WorkoutLog(
+        user_id=1, exercise_name="Squats", logged_at=now,
+        actual_weight_kg=100.0, actual_reps=5, target_reps=10, set_number=1, difficulty_rating="failed"
+    ))
+    db_session.commit()
+
+    rec = adaptive.get_adaptive_recommendation(user_id=1, exercise_name="Squats", db=db_session)
+    assert rec["target_reps"] == 10

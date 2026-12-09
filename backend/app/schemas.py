@@ -119,9 +119,6 @@ class CoachProfileUpdate(BaseModel):
     bio: Optional[str] = None
     avatar_url: Optional[str] = None
 
-class AddClientRequest(BaseModel):
-    email: str
-
 class CoachActivationRequest(BaseModel):
     payment_method: str = "vodafone_cash"
     sender_phone: Optional[str] = None

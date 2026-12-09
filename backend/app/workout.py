@@ -4,6 +4,7 @@ from . import models
 from sqlalchemy.orm import Session
 from datetime import date
 from . import clock
+from . import exercise_format
 
 def get_workout_recommendation(experience_months: int, days_per_week: int, gender: str = "male"):
     clean_gender = str(gender).lower().strip() if gender else "male"
@@ -83,7 +84,7 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
         # Increase volume by adding one set to each exercise (4 sets)
         for day in ppl_schedule:
             for ex in day["exercises"]:
-                ex["sets_reps"] = ex["sets_reps"].replace("3 sets", "4 sets")
+                ex["sets_reps"] = exercise_format.with_one_more_set(ex["sets_reps"])
         
         return {
             "split": "Push/Pull/Legs (Advanced)",
@@ -112,7 +113,7 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
             ]
             for day in ppl_schedule:
                 for ex in day["exercises"]:
-                    ex["sets_reps"] = ex["sets_reps"].replace("3 sets", "4 sets")
+                    ex["sets_reps"] = exercise_format.with_one_more_set(ex["sets_reps"])
             return {
                 "split": "Push/Pull/Legs (Advanced)",
                 "schedule": ppl_schedule
