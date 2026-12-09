@@ -94,19 +94,20 @@ class CheckIn(Base):
 
 
 class Transaction(Base):
-    """One attempt to buy a subscription plan, with the provider's identifiers."""
+    """A payment attempt. Kept for the payment work that is not built yet.
+
+    Nothing in the API creates or activates one today: checkout answers 503.
+    """
     __tablename__ = "transactions"
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
     plan_id = Column(String, nullable=False)
     amount_cents = Column(Integer, nullable=False)
     currency = Column(String, default="EGP", nullable=False)
-    provider = Column(String, default="paymob", nullable=False)
-    provider_order_id = Column(String, nullable=True, index=True)
-    provider_txn_id = Column(String, nullable=True, index=True)
-    status = Column(String, default="pending", nullable=False, index=True)  # pending|paid|failed|refunded
+    payment_method = Column(String, nullable=True)
+    reference_number = Column(String, nullable=True)
+    status = Column(String, default="pending", nullable=False, index=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
-    raw_payload = Column(String, nullable=True)
 
     user = relationship("User")

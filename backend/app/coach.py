@@ -8,6 +8,10 @@ from . import models, schemas, database, auth
 
 router = APIRouter(prefix="/coach", tags=["Coach Portal"])
 
+LICENSE_NEEDS_PAYMENT = (
+    "تفعيل رخصة المدرب محتاج دفع، والدفع لسه مش متاح. رخصتك مش هتتفعل ومفيش أي مبلغ هيتخصم."
+)
+
 def get_current_coach(current_user: models.User = Depends(auth.get_current_user)) -> models.User:
     if current_user.role != "coach":
         raise HTTPException(
@@ -48,22 +52,12 @@ def activate_coach_license(
     db: Session = Depends(database.get_db),
     coach: models.User = Depends(get_current_coach)
 ):
-    coach.is_coach_active = True
-    if not coach.invite_code:
-        while True:
-            code = f"COACH-{secrets.token_hex(4).upper()}"
-            existing = db.query(models.User).filter(models.User.invite_code == code).first()
-            if not existing:
-                break
-        coach.invite_code = code
-    db.commit()
-    db.refresh(coach)
-    return {
-        "success": True,
-        "is_active": True,
-        "invite_code": coach.invite_code,
-        "message": "تم تفعيل رخصة المدرب بنجاح وإصدار كود المتدربين الخاص بك!"
-    }
+    # The coach license is a paid product and payments are not open yet, so this
+    # cannot hand one out for free. Nothing is written and the license stays off.
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail=LICENSE_NEEDS_PAYMENT,
+    )
 
 @router.put("/profile")
 def update_coach_profile(

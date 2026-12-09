@@ -118,7 +118,7 @@ def test_pro_tier_unlimited_chat(mock_chat):
     )
     assert res.status_code == 200
 
-def test_checkout_refuses_to_sell_when_no_gateway_is_configured():
+def test_checkout_grants_nothing_and_keeps_the_quota():
     user, token = create_user(email="upgrading_user@apex.fit", tier="free", messages_today=5, last_date=date.today())
 
     res = client.post(
@@ -128,7 +128,7 @@ def test_checkout_refuses_to_sell_when_no_gateway_is_configured():
     )
     assert res.status_code == 503
 
-    # Nothing was granted and nothing was charged.
+    # Nothing was granted and no quota was reset.
     db = TestingSessionLocal()
     updated = db.query(models.User).filter(models.User.email == "upgrading_user@apex.fit").first()
     assert updated.subscription_tier == "free"

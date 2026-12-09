@@ -125,36 +125,25 @@ def test_coach_add_client_matches_legacy_mixed_case_email():
     assert res.status_code == 200
 
 
-def test_checkout_rejects_unknown_plan_id():
+def test_checkout_is_unavailable_for_every_plan():
     client.post("/users/", json=signup_payload("buyer@apex.fit"))
     token = login("buyer@apex.fit").json()["access_token"]
 
-    res = client.post(
-        "/payments/checkout",
-        json={"plan_id": "admin_unlimited", "payment_method": "vodafone_cash"},
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    assert res.status_code == 400
-
-
-def test_checkout_never_creates_a_default_coach_account():
-    client.post("/users/", json=signup_payload("vip@apex.fit"))
-    token = login("vip@apex.fit").json()["access_token"]
-
-    res = client.post(
-        "/payments/checkout",
-        json={"plan_id": "vip_coach"},
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    # No gateway is configured in tests, so no plan is sold and no coach is invented.
-    assert res.status_code == 503
+    for plan_id in ("pro", "vip_coach", "admin_unlimited"):
+        res = client.post(
+            "/payments/checkout",
+            json={"plan_id": plan_id},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert res.status_code == 503
 
     db = TestingSessionLocal()
+    buyer = db.query(models.User).filter(models.User.email == "buyer@apex.fit").first()
     leaked = db.query(models.User).filter(models.User.email == "master_coach@apexfit.ai").first()
-    buyer = db.query(models.User).filter(models.User.email == "vip@apex.fit").first()
     db.close()
-    assert leaked is None
     assert buyer.subscription_tier == "free"
+    assert buyer.coach_id is None
+    assert leaked is None
 
 
 def test_test_cleanup_endpoint_is_gone():

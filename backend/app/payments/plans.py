@@ -1,4 +1,4 @@
-"""Subscription plans and their prices, in the currency Paymob expects (piastres)."""
+"""Subscription plans and their prices, in piastres (1 EGP = 100 piastres)."""
 
 CURRENCY = "EGP"
 

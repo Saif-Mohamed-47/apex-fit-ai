@@ -62,6 +62,29 @@ def test_coach_generate_invite_code():
     assert "invite_code" in response.json()
     assert response.json()["invite_code"] == "COACH-TEST-1234"
 
+def test_coach_license_activation_is_closed_until_payments_exist():
+    coach, token = create_test_coach("coach_license@apex.fit")
+
+    db = TestingSessionLocal()
+    db.query(models.User).filter(models.User.id == coach.id).update({"is_coach_active": False, "invite_code": None})
+    db.commit()
+    db.close()
+
+    response = client.post(
+        "/coach/activate",
+        json={"payment_method": "vodafone_cash", "sender_phone": "01000000000"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 503
+    assert "مش متاح" in response.json()["detail"]
+
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == coach.id).first()
+    db.close()
+    assert refreshed.is_coach_active is False
+    assert refreshed.invite_code is None
+
+
 def test_client_signup_with_coach_invite_code():
     coach, coach_token = create_test_coach("coach2@apex.fit")
     

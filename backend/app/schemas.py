@@ -177,11 +177,6 @@ class ChatRequest(BaseModel):
     message: str
     history: list[ChatMessage] = []
 
-class CheckoutRequest(BaseModel):
-    plan_id: str  # 'pro' or 'vip_coach'
-    payment_method: Optional[str] = None
-
-
 class ProfileCreate(BaseModel):
     """The profile a Supabase-authenticated user fills in after signing up."""
     full_name: Optional[str] = None
@@ -203,12 +198,21 @@ class TransactionOut(BaseModel):
     plan_id: str
     amount_cents: int
     currency: str
+    payment_method: Optional[str] = None
+    reference_number: Optional[str] = None
     status: str
-    provider: str
-    provider_txn_id: Optional[str] = None
     created_at: datetime
 
     class Config:
         from_attributes = True
+
+
+class AdminTransactionOut(TransactionOut):
+    user_id: int
+    user_email: Optional[str] = None
+    user_full_name: Optional[str] = None
+    reviewed_by: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
+    proof_url: Optional[str] = None
 
 

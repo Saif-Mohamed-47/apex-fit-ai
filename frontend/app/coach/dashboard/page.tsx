@@ -250,7 +250,8 @@ export default function CoachDashboardPage() {
       });
 
       if (!res.ok) {
-        throw new Error('فشلت معالجة تفعيل رخصة المدرب');
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'تفعيل رخصة المدرب مش متاح حالياً.');
       }
 
       const data = await res.json();
@@ -977,7 +978,7 @@ export default function CoachDashboardPage() {
                   <p className="text-xs text-gray-300 mt-1">
                     {isCoachActive 
                       ? 'كود المتدربين الخاص بك مفعل عالمياً ويسمح بربط عدد غير محدود من اللاعبين.' 
-                      : 'الكود مغلق حالياً. يتطلب سداد اشتراك رخصة المدرب الشهري (399 ج.م) لإصدار كودك.'}
+                      : 'الكود مغلق حالياً. رخصة المدرب (399 ج.م/شهر) هتفتح لما الدفع يتاح، وحسابك مش هيتغير دلوقتي.'}
                   </p>
                 </div>
               </div>
@@ -1082,72 +1083,29 @@ export default function CoachDashboardPage() {
       {/* Modal: License Activation Checkout */}
       {activationModal && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-[#141619] border border-white/15 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl">
+          <div className="bg-[#141619] border border-white/15 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center pb-3 border-b border-white/10">
               <h3 className="text-lg font-black text-white flex items-center gap-2">
                 <span>👑</span>
-                <span>تفعيل رخصة واشتراك المدرب</span>
+                <span>رخصة المدرب</span>
               </h3>
               <button onClick={() => setActivationModal(false)} className="text-gray-400 hover:text-white font-bold text-lg">✕</button>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex bg-[#0A0B0D] p-1 rounded-xl border border-white/10 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActivationMethod('vodafone_cash')}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
-                    activationMethod === 'vodafone_cash' ? 'bg-red-600 text-white shadow' : 'text-gray-400'
-                  }`}
-                >
-                  فودافون كاش (Vodafone Cash)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActivationMethod('card')}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
-                    activationMethod === 'card' ? 'bg-blue-600 text-white shadow' : 'text-gray-400'
-                  }`}
-                >
-                  فيزا / كارت بنكي (Card)
-                </button>
-              </div>
-
-              {activationMethod === 'vodafone_cash' ? (
-                <div className="bg-red-950/20 border border-red-500/30 p-4 rounded-xl text-xs space-y-2">
-                  <p className="text-red-300 font-bold">طريقة التحويل:</p>
-                  <p className="text-gray-300 leading-relaxed">
-                    حول مبلغ <strong className="text-white">399 ج.م</strong> لمحفظة فودافون كاش رقم: <strong className="text-red-300 font-mono text-sm">01012345678</strong>
-                  </p>
-                  <input
-                    type="tel"
-                    placeholder="رقم الموبايل المحول منه..."
-                    value={activationPhone}
-                    onChange={(e) => setActivationPhone(e.target.value)}
-                    className="w-full bg-[#0A0B0D] border border-white/10 text-white rounded-lg p-2.5 text-xs outline-none focus:ring-2 focus:ring-red-500"
-                  />
-                </div>
-              ) : (
-                <div className="bg-blue-950/20 border border-blue-500/30 p-4 rounded-xl text-xs space-y-2">
-                  <p className="text-blue-300 font-bold">الدفع بالفيزا / ماستركارد:</p>
-                  <input
-                    type="text"
-                    placeholder="رقم الكارت (16 رقم)..."
-                    defaultValue="4111 2222 3333 4444"
-                    className="w-full bg-[#0A0B0D] border border-white/10 text-white rounded-lg p-2.5 text-xs outline-none focus:ring-2 focus:ring-blue-500 font-mono"
-                  />
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={handleActivateCoachLicense}
-                disabled={activatingLicense}
-                className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xs rounded-xl shadow-lg transition-all"
-              >
-                {activatingLicense ? 'جاري معالجة التفعيل...' : 'تأكيد الدفع وإصدار كود الدعوة فوراً 🎉'}
-              </button>
+            <div className="bg-[#0C0A0A] border border-amber-500/30 rounded-2xl p-4 space-y-2 text-center">
+              <p className="text-sm font-black text-amber-300">الدفع لسه مش متاح</p>
+              <p className="text-xs text-gray-300 leading-relaxed">
+                بنجهّز طرق الدفع لرخصة المدرب. لحد ما تفتح، الرخصة مش هتتفعل ومفيش أي مبلغ هيتخصم منك.
+              </p>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setActivationModal(false)}
+              className="w-full py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs transition-all"
+            >
+              تمام
+            </button>
           </div>
         </div>
       )}

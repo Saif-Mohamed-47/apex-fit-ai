@@ -71,7 +71,7 @@ export default async function DashboardPage() {
           </div>
         </div>
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-          <PricingModal currentCoachId={user?.coach_id} />
+          <PricingModal />
           <ExportPlanPdfButton 
             user={user} 
             nutritionData={nutritionData} 
