@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import date, timedelta
 import logging
+import secrets
 from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
@@ -321,5 +322,3 @@ async def _count_streamed_reply(generator, user_id: int):
                 logger.exception("Could not record the consumed AI quota for user %s", user_id)
             finally:
                 db.close()
-
-import secrets
