@@ -3,6 +3,7 @@ from .data.exercises import EXERCISES
 from . import models
 from sqlalchemy.orm import Session
 from datetime import date
+from . import clock
 
 def get_workout_recommendation(experience_months: int, days_per_week: int, gender: str = "male"):
     clean_gender = str(gender).lower().strip() if gender else "male"
@@ -138,7 +139,7 @@ def get_todays_focus_day_index(user_id: int, db: Session, schedule: list):
         return 0
 
     # If logged today, show that day
-    if last_log.logged_at.date() == date.today():
+    if clock.to_app_date(last_log.logged_at) == clock.app_today():
         return last_day_index
         
     # If logged yesterday or earlier, show next day (or 0 if last was last)

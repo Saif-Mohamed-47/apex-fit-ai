@@ -3,10 +3,13 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import date, timedelta
-from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin
+import logging
+from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .database import engine, get_db
+
+logger = logging.getLogger(__name__)
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -48,8 +51,8 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     user_data = user.dict(exclude={"password", "email", "coach_invite_code"})
     if coach_id:
         user_data["coach_id"] = coach_id
-        user_data["coach_joined_date"] = date.today()
-        user_data["subscription_expires_at"] = date.today() + timedelta(days=30)
+        user_data["coach_joined_date"] = clock.app_today()
+        user_data["subscription_expires_at"] = clock.app_today() + timedelta(days=30)
 
     new_user = models.User(email=user.email, password_hash=hashed_password, **user_data)
     db.add(new_user)
@@ -117,7 +120,7 @@ def get_meals(
     if date_param:
         query = query.filter(models.Meal.date == date_param)
     else:
-        query = query.filter(models.Meal.date == date.today())
+        query = query.filter(models.Meal.date == clock.app_today())
     return query.all()
 
 @app.post("/meals/", response_model=schemas.Meal)
@@ -194,26 +197,47 @@ def get_adaptive_recommendation_endpoint(
 
 from fastapi.responses import StreamingResponse
 
-def check_and_increment_ai_quota(current_user: models.User, db: Session):
+FREE_DAILY_AI_LIMIT = 5
+
+
+def _has_unlimited_ai(current_user: models.User) -> bool:
     tier = current_user.subscription_tier or "free"
-    is_unlimited = tier in ("pro", "vip_coach") or current_user.role == "coach"
-    if is_unlimited:
+    return tier in ("pro", "vip_coach") or current_user.role == "coach"
+
+
+def check_ai_quota(current_user: models.User, db: Session):
+    """Refuses a chat request when today's free quota is gone.
+
+    Only checks; the message is counted by `consume_ai_quota` once the model has
+    actually answered, so a failed call never costs the user a message.
+    """
+    if _has_unlimited_ai(current_user):
         return
 
-    today = date.today()
+    today = clock.app_today()
     if current_user.last_ai_message_date != today:
         current_user.ai_messages_today = 0
         current_user.last_ai_message_date = today
         db.commit()
 
-    FREE_DAILY_LIMIT = 5
-    if (current_user.ai_messages_today or 0) >= FREE_DAILY_LIMIT:
+    if (current_user.ai_messages_today or 0) >= FREE_DAILY_AI_LIMIT:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="⚠️ لقد استهلكت كوتة الرسائل اليومية المجانية (5/5). تتجدد الكوتة تلقائياً كل 24 ساعة، أو يمكنك الترقية إلى باقة Apex Pro للدردشة بلا حدود."
         )
 
-    current_user.ai_messages_today = (current_user.ai_messages_today or 0) + 1
+
+def consume_ai_quota(user_id: int, db: Session):
+    """Counts one answered AI message for the user, in the app timezone's day."""
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if user is None or _has_unlimited_ai(user):
+        return
+
+    today = clock.app_today()
+    if user.last_ai_message_date != today:
+        user.ai_messages_today = 0
+        user.last_ai_message_date = today
+    user.ai_messages_today = (user.ai_messages_today or 0) + 1
     db.commit()
 
 @app.post("/chat/")
@@ -222,7 +246,7 @@ async def chat_with_coach_endpoint(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
-    check_and_increment_ai_quota(current_user, db)
+    check_ai_quota(current_user, db)
     try:
         reply = await ai_chat.chat_with_coach(
             user_message=request.message, 
@@ -235,6 +259,7 @@ async def chat_with_coach_endpoint(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="تعذر الوصول إلى المدرب الذكي الآن. جرّب مرة أخرى بعد لحظات."
         ) from exc
+    consume_ai_quota(current_user.id, db)
     return {"reply": reply}
 
 @app.post("/chat/stream")
@@ -243,13 +268,39 @@ async def chat_stream_endpoint(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
-    check_and_increment_ai_quota(current_user, db)
+    check_ai_quota(current_user, db)
+    user_id = current_user.id
     generator = ai_chat.stream_chat_with_coach(
         user_message=request.message,
         conversation_history=request.history,
         user=current_user,
         db=db
     )
-    return StreamingResponse(generator, media_type="text/event-stream")
+    return StreamingResponse(
+        _count_streamed_reply(generator, user_id),
+        media_type="text/event-stream"
+    )
+
+
+async def _count_streamed_reply(generator, user_id: int):
+    """Passes the stream through and counts the message only if it completed.
+
+    A broken stream (provider error, client gone) leaves the quota untouched, so
+    the user is not charged for an answer they never got.
+    """
+    completed = False
+    try:
+        async for chunk in generator:
+            yield chunk
+        completed = True
+    finally:
+        if completed:
+            db = database.SessionLocal()
+            try:
+                consume_ai_quota(user_id, db)
+            except Exception:
+                logger.exception("Could not record the consumed AI quota for user %s", user_id)
+            finally:
+                db.close()
 
 import secrets

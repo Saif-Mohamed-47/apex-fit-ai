@@ -8,7 +8,7 @@ from unittest.mock import patch, AsyncMock
 
 from app.main import app
 from app.database import Base, get_db
-from app import models, auth
+from app import models, auth, clock
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
 
@@ -45,7 +45,7 @@ def create_user(email="athlete@apex.fit", tier="free", messages_today=0, last_da
         role="user",
         subscription_tier=tier,
         ai_messages_today=messages_today,
-        last_ai_message_date=last_date or date.today(),
+        last_ai_message_date=last_date or clock.app_today(),
         age=25, weight_kg=75.0, height_cm=175.0,
         gender="male", goal="gain_muscle", activity_level="moderate",
         training_experience_months=6, days_per_week=4
@@ -62,7 +62,7 @@ def test_free_tier_quota_limit(mock_chat):
     mock_chat.return_value = "Keep pushing, champ!"
     
     # User with 4 messages today (1 remaining)
-    user, token = create_user(email="free_user@apex.fit", tier="free", messages_today=4, last_date=date.today())
+    user, token = create_user(email="free_user@apex.fit", tier="free", messages_today=4, last_date=clock.app_today())
     
     # 5th message -> Allowed
     res5 = client.post(
@@ -84,7 +84,7 @@ def test_free_tier_quota_limit(mock_chat):
 @patch("app.ai_chat.chat_with_coach", new_callable=AsyncMock)
 def test_quota_resets_on_new_day(mock_chat):
     mock_chat.return_value = "Welcome back!"
-    yesterday = date.today() - timedelta(days=1)
+    yesterday = clock.app_today() - timedelta(days=1)
     
     # User had 5 messages yesterday
     user, token = create_user(email="reset_user@apex.fit", tier="free", messages_today=5, last_date=yesterday)
@@ -101,15 +101,34 @@ def test_quota_resets_on_new_day(mock_chat):
     db = TestingSessionLocal()
     updated = db.query(models.User).filter(models.User.email == "reset_user@apex.fit").first()
     assert updated.ai_messages_today == 1
-    assert updated.last_ai_message_date == date.today()
+    assert updated.last_ai_message_date == clock.app_today()
     db.close()
+
+@patch("app.ai_chat.chat_with_coach", new_callable=AsyncMock)
+def test_failed_ai_call_does_not_consume_the_quota(mock_chat):
+    mock_chat.side_effect = RuntimeError("ollama is down")
+    user, token = create_user(email="failed_call@apex.fit", tier="free", messages_today=2, last_date=clock.app_today())
+
+    res = client.post(
+        "/chat/",
+        json={"message": "Coach, are you there?", "history": []},
+        headers={"Authorization": f"Bearer {token}"}
+    )
+    assert res.status_code == 503
+
+    db = TestingSessionLocal()
+    updated = db.query(models.User).filter(models.User.email == "failed_call@apex.fit").first()
+    db.close()
+    # The user was not charged a message for an answer they never got.
+    assert updated.ai_messages_today == 2
+
 
 @patch("app.ai_chat.chat_with_coach", new_callable=AsyncMock)
 def test_pro_tier_unlimited_chat(mock_chat):
     mock_chat.return_value = "Pro unlimited response"
     
     # User with Pro tier and 100 messages already sent
-    user, token = create_user(email="pro_user@apex.fit", tier="pro", messages_today=100, last_date=date.today())
+    user, token = create_user(email="pro_user@apex.fit", tier="pro", messages_today=100, last_date=clock.app_today())
 
     res = client.post(
         "/chat/",
@@ -119,7 +138,7 @@ def test_pro_tier_unlimited_chat(mock_chat):
     assert res.status_code == 200
 
 def test_checkout_grants_nothing_and_keeps_the_quota():
-    user, token = create_user(email="upgrading_user@apex.fit", tier="free", messages_today=5, last_date=date.today())
+    user, token = create_user(email="upgrading_user@apex.fit", tier="free", messages_today=5, last_date=clock.app_today())
 
     res = client.post(
         "/payments/checkout",

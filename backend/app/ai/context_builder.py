@@ -4,6 +4,7 @@ from typing import List, Dict, Any, Optional
 from datetime import date
 from sqlalchemy.orm import Session
 from .. import models, workout, nutrition, adaptive
+from .. import clock
 
 ARABIC_RE = re.compile(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]')
 
@@ -119,7 +120,7 @@ def build_user_context_block(user: models.User, db: Session, max_budget_chars: O
         user_id=getattr(user, "id", None)
     )
     
-    today = date.today()
+    today = clock.app_today()
     today_meals = db.query(models.Meal).filter(
         models.Meal.user_id == user.id,
         models.Meal.date == today

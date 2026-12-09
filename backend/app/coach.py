@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
 from . import models, schemas, database, auth
+from . import clock
 
 router = APIRouter(prefix="/coach", tags=["Coach Portal"])
 
@@ -89,8 +90,8 @@ def get_coach_clients(
         )
         last_date = str(latest_log.logged_at.date()) if latest_log else None
 
-        joined_str = str(client.coach_joined_date) if client.coach_joined_date else str(date.today())
-        expiry_str = str(client.subscription_expires_at) if client.subscription_expires_at else str(date.today() + timedelta(days=30))
+        joined_str = str(client.coach_joined_date) if client.coach_joined_date else str(clock.app_today())
+        expiry_str = str(client.subscription_expires_at) if client.subscription_expires_at else str(clock.app_today() + timedelta(days=30))
 
         summaries.append(
             schemas.ClientSummary(
@@ -149,8 +150,8 @@ def add_client_by_email(
         raise HTTPException(status_code=400, detail="المتدرب مضاف بالفعل في قائمة تدريبك.")
 
     target.coach_id = coach.id
-    target.coach_joined_date = date.today()
-    target.subscription_expires_at = date.today() + timedelta(days=30)
+    target.coach_joined_date = clock.app_today()
+    target.subscription_expires_at = clock.app_today() + timedelta(days=30)
     db.commit()
     return {"message": f"تم إضافة المتدرب {target.email} بنجاح إلى قائمتك!", "client_id": target.id}
 

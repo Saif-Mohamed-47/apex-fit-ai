@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from . import models, schemas, auth
 from .database import get_db
+from . import clock
 
 router = APIRouter(prefix="/auth", tags=["Supabase Auth"])
 
@@ -53,8 +54,8 @@ def create_supabase_profile(
     )
     if coach_id:
         new_user.coach_id = coach_id
-        new_user.coach_joined_date = date.today()
-        new_user.subscription_expires_at = date.today() + timedelta(days=30)
+        new_user.coach_joined_date = clock.app_today()
+        new_user.subscription_expires_at = clock.app_today() + timedelta(days=30)
 
     db.add(new_user)
     db.commit()
