@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, status, Query, Request
 from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import date, timedelta
@@ -214,8 +215,6 @@ def get_adaptive_recommendation_endpoint(
     current_user: models.User = Depends(auth.get_current_user)
 ):
     return adaptive.get_adaptive_recommendation(current_user.id, exercise_name, db)
-
-from fastapi.responses import StreamingResponse
 
 FREE_DAILY_AI_LIMIT = 5
 
