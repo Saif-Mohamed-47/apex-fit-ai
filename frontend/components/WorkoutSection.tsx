@@ -3,7 +3,7 @@ import { useState } from 'react';
 import WorkoutLogger from './WorkoutLogger';
 import ProgressChart from './ProgressChart';
 import ExerciseFormGuideModal from './ExerciseFormGuideModal';
-import { getIcon } from '@/lib/exerciseIcons';
+
 import type { ExerciseEntry, ScheduleDay } from '@/lib/types';
 import { arabicOnly, dayAr, exerciseAr, muscleAr, setsRepsAr, splitAr } from '@/lib/ar';
 
@@ -66,28 +66,34 @@ export default function WorkoutSection({
       {/* Exercises */}
       <div className="space-y-3">
         {schedule[activeDayIndex].exercises.map((ex: ExerciseEntry, j: number) => {
-          const IconComponent = getIcon(ex.exercise_name);
           return (
             <div
               key={j}
               className="bg-[#F4F4F5] p-4 sm:p-5 rounded-2xl hover:bg-[#EFEFF1] transition-all space-y-3"
             >
-              <div
-                className="flex items-center gap-3 cursor-pointer"
-                onClick={() =>
-                  setExpandedExercise(expandedExercise === ex.exercise_name ? null : ex.exercise_name)
-                }
+              <button
+                type="button"
+                onClick={() => setSelectedGuideExercise(ex.exercise_name)}
+                className="flex w-full items-center gap-3 text-right"
               >
-                <div className="text-[#F0531B] w-10 h-10 shrink-0 flex items-center justify-center bg-white rounded-xl">
-                  <IconComponent />
-                </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-[#131316] text-[15px] leading-snug">
                     {exerciseAr(ex.exercise_name)}
                   </p>
                   <p className="text-[11.5px] text-[#7B7B84] mt-0.5">{muscleAr(ex.target_muscle)}</p>
                 </div>
-              </div>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4 shrink-0 text-[#9A9AA2]"
+                >
+                  <path d="m14 6-6 6 6 6" />
+                </svg>
+              </button>
 
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-[12.5px] text-[#131316] bg-white px-2.5 py-1.5 rounded-lg whitespace-nowrap">
@@ -113,9 +119,16 @@ export default function WorkoutSection({
                 >
                   {expandedProgress === ex.exercise_name ? 'اقفل التقدم' : 'شوف تقدمك'}
                 </button>
-                <span className="hidden sm:inline text-[11px] text-[#9A9AA2] ms-auto">
-                  {expandedExercise === ex.exercise_name ? 'اضغط لتقفل التسجيل' : 'اضغط لتسجيل المجموعات'}
-                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedExercise(expandedExercise === ex.exercise_name ? null : ex.exercise_name);
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-white text-[#7B7B84] border border-[#E4E4E7] text-[11.5px] font-bold"
+                >
+                  {expandedExercise === ex.exercise_name ? 'اقفل التسجيل' : 'سجّل مجموعاتك'}
+                </button>
               </div>
 
               {(ex.tip || ex.starting_weight_note || ex.alternative) && (
