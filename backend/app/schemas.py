@@ -166,12 +166,19 @@ class WorkoutLog(WorkoutLogBase):
     class Config:
         from_attributes = True
 
+class WorkoutLogWithLocalTime(WorkoutLog):
+    """A workout log plus the same instant rendered in the app timezone."""
+
+    logged_at_local: Optional[datetime] = None
+
+
 class TodayExerciseSummary(BaseModel):
     exercise_name: str
     sets_logged: int
     total_reps: int
     top_weight_kg: float
     last_logged_at: datetime
+    last_logged_at_local: Optional[datetime] = None
 
 
 class TodayWorkoutLogs(BaseModel):
@@ -180,7 +187,7 @@ class TodayWorkoutLogs(BaseModel):
     exercise_count: int
     set_count: int
     exercises: list[TodayExerciseSummary]
-    logs: list[WorkoutLog]
+    logs: list[WorkoutLogWithLocalTime]
 
 
 class ChatMessage(BaseModel):

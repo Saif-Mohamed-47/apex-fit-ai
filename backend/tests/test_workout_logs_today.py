@@ -129,6 +129,39 @@ def test_returns_only_the_current_local_day():
     assert by_name["Bench Press"]["sets_logged"] == 1
 
 
+def test_local_times_are_rendered_by_the_server_in_the_app_timezone():
+    user_id, token = make_user("local@apex.fit")
+
+    # 00:05 local today. Its UTC stamp is the previous day, which is exactly the
+    # case a device-side conversion gets wrong.
+    add_log(user_id, "Squat", local(0, 0, 5), weight=60.0, reps=8)
+    add_log(user_id, "Bench Press", local(0, 21, 30), weight=50.0, reps=10)
+
+    body = get_today(token).json()
+    zone = ZoneInfo(clock.APP_TIMEZONE)
+
+    logs = {log["exercise_name"]: log for log in body["logs"]}
+    for log in body["logs"]:
+        raw = datetime.fromisoformat(log["logged_at"])
+        assert raw.tzinfo is None  # the stored UTC value, untouched
+        local_dt = datetime.fromisoformat(log["logged_at_local"])
+        assert local_dt.tzinfo is not None
+        assert local_dt.utcoffset() == datetime.now(zone).utcoffset()
+        assert local_dt.astimezone(ZoneInfo("UTC")).replace(tzinfo=None) == raw
+
+    squat_local = datetime.fromisoformat(logs["Squat"]["logged_at_local"])
+    assert (squat_local.date(), squat_local.hour, squat_local.minute) == (clock.app_today(), 0, 5)
+
+    bench_local = datetime.fromisoformat(logs["Bench Press"]["logged_at_local"])
+    assert (bench_local.hour, bench_local.minute) == (21, 30)
+
+    # The per-exercise summary carries the local rendering too.
+    by_name = {item["exercise_name"]: item for item in body["exercises"]}
+    squat_summary_local = datetime.fromisoformat(by_name["Squat"]["last_logged_at_local"])
+    assert (squat_summary_local.hour, squat_summary_local.minute) == (0, 5)
+    assert by_name["Squat"]["last_logged_at"] == logs["Squat"]["logged_at"]
+
+
 def test_returns_only_the_requesting_users_logs():
     mine, my_token = make_user("mine@apex.fit")
     theirs, _ = make_user("theirs@apex.fit")

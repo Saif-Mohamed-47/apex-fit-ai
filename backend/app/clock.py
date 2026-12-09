@@ -59,12 +59,17 @@ def app_day_bounds_utc(day: date = None) -> tuple:
     )
 
 
-def to_app_date(value: datetime) -> date:
-    """Converts a stored timestamp to the app-local date.
+def to_app_datetime(value: datetime) -> datetime:
+    """Converts a stored timestamp to an aware datetime in the app timezone.
 
     Stored timestamps are naive UTC, so a value is treated as UTC when it has no
     timezone attached.
     """
     if value.tzinfo is None:
         value = value.replace(tzinfo=ZoneInfo("UTC"))
-    return value.astimezone(_zone()).date()
+    return value.astimezone(_zone())
+
+
+def to_app_date(value: datetime) -> date:
+    """Converts a stored timestamp to the app-local date."""
+    return to_app_datetime(value).date()

@@ -207,13 +207,25 @@ def get_todays_workout_logs(
         if log.logged_at > summary["last_logged_at"]:
             summary["last_logged_at"] = log.logged_at
 
+    # logged_at stays the stored UTC value; logged_at_local is the same instant
+    # rendered in the app timezone, so the client prints a time the server chose.
+    serialized_logs = []
+    for log in logs:
+        item = schemas.WorkoutLogWithLocalTime.model_validate(log)
+        item.logged_at_local = clock.to_app_datetime(log.logged_at)
+        serialized_logs.append(item)
+
+    exercises = list(by_exercise.values())
+    for summary in exercises:
+        summary["last_logged_at_local"] = clock.to_app_datetime(summary["last_logged_at"])
+
     return {
         "date": today,
         "timezone": clock.APP_TIMEZONE,
         "exercise_count": len(by_exercise),
         "set_count": len(logs),
-        "exercises": list(by_exercise.values()),
-        "logs": logs,
+        "exercises": exercises,
+        "logs": serialized_logs,
     }
 
 
