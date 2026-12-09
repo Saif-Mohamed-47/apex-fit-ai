@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function ProgressChart({ exercise_name }: { exercise_name: string }) {
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<Array<Record<string, unknown>>>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

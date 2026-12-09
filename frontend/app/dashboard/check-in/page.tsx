@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import Link from 'next/link';
+import type { CheckInRecord } from '@/lib/types';
 
 export default function CheckInPage() {
   const [weightKg, setWeightKg] = useState<number | ''>('');
@@ -11,11 +12,7 @@ export default function CheckInPage() {
   const [sorenessRating, setSorenessRating] = useState<number>(2);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [history, setHistory] = useState<any[]>([]);
-
-  useEffect(() => {
-    fetchCheckInHistory();
-  }, []);
+  const [history, setHistory] = useState<CheckInRecord[]>([]);
 
   const fetchCheckInHistory = async () => {
     try {
@@ -28,6 +25,14 @@ export default function CheckInPage() {
       // ignore
     }
   };
+
+  useEffect(() => {
+    // Deferred: the fetch flips a loading flag straight away, and doing that
+    // inside the effect body renders the screen twice on mount.
+    queueMicrotask(() => {
+      fetchCheckInHistory();
+    });
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -180,7 +185,7 @@ export default function CheckInPage() {
             <p className="text-xs text-gray-500 italic">No check-ins submitted yet.</p>
           ) : (
             <div className="space-y-3">
-              {history.map((chk: any) => (
+              {history.map((chk: CheckInRecord) => (
                 <div key={chk.id} className="bg-[#141619] border border-white/10 rounded-2xl p-5 flex justify-between items-center text-xs">
                   <div>
                     <p className="font-bold text-white text-sm">Weight: {chk.weight_kg} kg | Sleep: {chk.sleep_hours || '-'} hrs</p>

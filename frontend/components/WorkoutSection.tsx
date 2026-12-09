@@ -4,13 +4,14 @@ import WorkoutLogger from './WorkoutLogger';
 import ProgressChart from './ProgressChart';
 import ExerciseFormGuideModal from './ExerciseFormGuideModal';
 import { getIcon } from '@/lib/exerciseIcons';
+import type { ExerciseEntry, ScheduleDay } from '@/lib/types';
 
 export default function WorkoutSection({ 
   schedule, 
   split, 
   initialDayIndex = 0 
 }: { 
-  schedule: any[], 
+  schedule: ScheduleDay[], 
   split: string, 
   initialDayIndex?: number 
 }) {
@@ -58,7 +59,7 @@ export default function WorkoutSection({
 
       {/* Exercises */}
       <div className="space-y-4">
-        {schedule[activeDayIndex].exercises.map((ex: any, j: number) => {
+        {schedule[activeDayIndex].exercises.map((ex: ExerciseEntry, j: number) => {
           const IconComponent = getIcon(ex.exercise_name);
           return (
             <div key={j} className="bg-[#1A1D21] p-5 rounded-2xl border border-[rgba(255,255,255,0.06)] hover:border-blue-500/30 transition-all space-y-3">

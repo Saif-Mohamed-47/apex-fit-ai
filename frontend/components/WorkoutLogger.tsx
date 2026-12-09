@@ -1,8 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
+import type { AdaptiveRecommendation } from '@/lib/types';
 
 export default function WorkoutLogger({ exercise_name }: { exercise_name: string }) {
-  const [recommendation, setRecommendation] = useState<any>(null);
+  const [recommendation, setRecommendation] = useState<AdaptiveRecommendation | null>(null);
   const [weight, setWeight] = useState('');
   const [reps, setReps] = useState('');
   const [difficulty, setDifficulty] = useState('moderate');

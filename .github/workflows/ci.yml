@@ -53,10 +53,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
-      - name: Lint (not blocking yet)
-        # The repo still carries ~31 pre-existing lint errors; the build is the gate
-        # until those are cleaned up.
-        continue-on-error: true
+      - name: Lint
         run: npm run lint
       - name: Build
         run: npm run build

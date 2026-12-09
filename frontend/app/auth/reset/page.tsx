@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
+import { errorMessage } from '@/lib/errors';
 
 /** Sets a new password from the recovery link Supabase emails the user. */
 export default function ResetPasswordPage() {
@@ -65,8 +66,8 @@ export default function ResetPasswordPage() {
 
       toast.success('تم تغيير كلمة المرور. جاري الدخول...');
       router.replace('/dashboard');
-    } catch (err: any) {
-      toast.error(err.message || 'خطأ في الاتصال. جرب تاني.');
+    } catch (err) {
+      toast.error(errorMessage(err, 'خطأ في الاتصال. جرب تاني.'));
     } finally {
       setIsSubmitting(false);
     }

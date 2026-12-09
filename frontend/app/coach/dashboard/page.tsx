@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { toast } from 'react-hot-toast';
 import LogoutButton from '@/components/LogoutButton';
 import ApexLogo from '@/components/ApexLogo';
+import { errorMessage } from '@/lib/errors';
+import type { CheckInRecord, WorkoutLogEntry } from '@/lib/types';
 
 interface ClientSummary {
   id: number;
@@ -43,8 +45,8 @@ interface ClientDetail {
       fat_g: number;
     } | null;
   };
-  recent_workouts: any[];
-  recent_checkins: any[];
+  recent_workouts: WorkoutLogEntry[];
+  recent_checkins: CheckInRecord[];
 }
 
 const AVATAR_PRESETS = [
@@ -169,10 +171,6 @@ export default function CoachDashboardPage() {
     }
   };
 
-  useEffect(() => {
-    fetchCoachData();
-  }, []);
-
   const fetchCoachData = async () => {
     setLoading(true);
     try {
@@ -225,6 +223,14 @@ export default function CoachDashboardPage() {
     }
   };
 
+  useEffect(() => {
+    // Deferred: the fetch flips a loading flag straight away, and doing that
+    // inside the effect body renders the screen twice on mount.
+    queueMicrotask(() => {
+      fetchCoachData();
+    });
+  }, []);
+
   const handleCopyInviteCode = () => {
     if (!inviteCode) {
       toast.error('يجب تفعيل اشتراك المدرب أولاً لإصدار كود المتدربين');
@@ -258,8 +264,8 @@ export default function CoachDashboardPage() {
       setActivationModal(false);
       toast.success('تم تفعيل رخصة المدرب وإصدار كود المتدربين بنجاح! 🎉');
       fetchCoachData();
-    } catch (err: any) {
-      toast.error(err.message || 'حدث خطأ في عملية التفعيل');
+    } catch (err) {
+      toast.error(errorMessage(err, 'حدث خطأ في عملية التفعيل'));
     } finally {
       setActivatingLicense(false);
     }
@@ -1171,7 +1177,7 @@ export default function CoachDashboardPage() {
                 <p className="text-xs text-gray-400">لم يسجل المتدرب أي تمارين بعد.</p>
               ) : (
                 <div className="space-y-2">
-                  {selectedClient.recent_workouts.map((w: any, idx: number) => (
+                  {selectedClient.recent_workouts.map((w: WorkoutLogEntry, idx: number) => (
                     <div key={idx} className="bg-[#0A0B0D] p-3 rounded-xl border border-white/5 flex items-center justify-between text-xs">
                       <span className="font-bold text-white">{w.exercise_name}</span>
                       <span className="text-gray-300 font-mono">{w.actual_weight_kg} كجم × {w.actual_reps} عدات</span>

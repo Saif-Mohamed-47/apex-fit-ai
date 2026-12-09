@@ -13,6 +13,7 @@ import Link from 'next/link';
 import ApexLogo from '@/components/ApexLogo';
 import ExportPlanPdfButton from '@/components/ExportPlanPdfButton';
 import PricingModal from '@/components/PricingModal';
+import type { MealEntry } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,7 @@ export default async function DashboardPage() {
   if (user?.role === 'coach') {
     redirect('/coach/dashboard');
   }
-  const totalCalories = meals.reduce((sum: number, m: any) => sum + m.calories, 0);
+  const totalCalories = meals.reduce((sum: number, m: MealEntry) => sum + m.calories, 0);
   const remainingCalories = nutritionData ? Math.max(nutritionData.target_calories - totalCalories, 0) : 0;
   const caloriePercentage = nutritionData ? Math.min((totalCalories / nutritionData.target_calories) * 100, 100) : 0;
 
@@ -208,7 +209,7 @@ export default async function DashboardPage() {
       {workoutData && focusDay && (
         <section className="bg-[#141619] border border-[rgba(255,255,255,0.08)] rounded-2xl p-8 flex justify-between items-center">
             <div>
-                <h2 className="font-heading text-xl mb-1">Today's Focus</h2>
+                <h2 className="font-heading text-xl mb-1">Today&apos;s Focus</h2>
                 <p className="text-white font-bold">{focusDay.day} - {focusDay.exercises.length} exercises</p>
                 <ScrollToWorkoutButton targetId="workout-section" />
             </div>

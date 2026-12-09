@@ -18,7 +18,7 @@ export default function ExerciseFormGuideModal({
 
   // Reset to 'main' when exercise changes or modal opens
   useEffect(() => {
-    setSelectedVariationId('main');
+    queueMicrotask(() => setSelectedVariationId('main'));
   }, [exerciseName, isOpen]);
 
   if (!isOpen) return null;

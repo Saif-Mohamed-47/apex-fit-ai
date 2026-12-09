@@ -88,7 +88,9 @@ export default function ChatWidget({
   const [quotaLocked, setQuotaLocked] = useState(false);
 
   useEffect(() => {
-    setQuotaUsed(messagesSentToday || 0);
+    // Deferred: this only mirrors a prop, and updating during the effect body
+    // would render the widget twice for nothing.
+    queueMicrotask(() => setQuotaUsed(messagesSentToday || 0));
   }, [messagesSentToday]);
 
   const isQuotaExceeded = !isUnlimited && (quotaUsed >= effectiveLimit || quotaLocked);
@@ -240,8 +242,8 @@ export default function ChatWidget({
           }
         }
       }
-    } catch (e: any) {
-      if (e.name === 'AbortError') {
+    } catch (e) {
+      if (e instanceof Error && e.name === 'AbortError') {
         console.log('Stream aborted by user gracefully');
       } else {
         setMessages(prev => {

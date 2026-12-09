@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { toast } from 'react-hot-toast';
 import ApexLogo from '@/components/ApexLogo';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
+import { errorMessage } from '@/lib/errors';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'check_email' | 'reset_sent';
 
@@ -18,12 +19,16 @@ export default function AuthPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get('mode') === 'signup') setMode('signup');
-    if (params.get('confirmed') === '1') {
-      setNotice('تم تأكيد بريدك. سجّل الدخول عشان تكمّل بياناتك.');
-    }
+    const wantsSignup = params.get('mode') === 'signup';
+    const justConfirmed = params.get('confirmed') === '1';
+    if (!wantsSignup && !justConfirmed) return;
+
+    // Deferred so the first paint matches what the server rendered.
+    queueMicrotask(() => {
+      if (wantsSignup) setMode('signup');
+      if (justConfirmed) setNotice('تم تأكيد بريدك. سجّل الدخول عشان تكمّل بياناتك.');
+    });
   }, []);
 
   /** Stores the Supabase session in httpOnly cookies and picks the next screen. */
@@ -69,8 +74,8 @@ export default function AuthPage() {
       } else {
         window.location.href = session.role === 'coach' ? '/coach/dashboard' : '/dashboard';
       }
-    } catch (err: any) {
-      toast.error(err.message || 'خطأ في الاتصال. جرب تاني.');
+    } catch (err) {
+      toast.error(errorMessage(err, 'خطأ في الاتصال. جرب تاني.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -115,8 +120,8 @@ export default function AuthPage() {
       setPendingEmail(email);
       setMode('check_email');
       toast.success('بعتنالك إيميل تأكيد.');
-    } catch (err: any) {
-      toast.error(err.message || 'خطأ في الاتصال. جرب تاني.');
+    } catch (err) {
+      toast.error(errorMessage(err, 'خطأ في الاتصال. جرب تاني.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -136,8 +141,8 @@ export default function AuthPage() {
       }
       setPendingEmail(email);
       setMode('reset_sent');
-    } catch (err: any) {
-      toast.error(err.message || 'خطأ في الاتصال. جرب تاني.');
+    } catch (err) {
+      toast.error(errorMessage(err, 'خطأ في الاتصال. جرب تاني.'));
     } finally {
       setIsSubmitting(false);
     }

@@ -18,7 +18,9 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
   const playBeepSound = () => {
     if (!soundEnabled) return;
     try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx =
+      window.AudioContext ||
+      (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
@@ -51,18 +53,23 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
   };
 
   useEffect(() => {
-    let interval: any = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     if (isActive && seconds > 0) {
       interval = setInterval(() => {
         setSeconds((prev) => prev - 1);
       }, 1000);
     } else if (seconds === 0 && isActive) {
-      setIsActive(false);
-      setJustFinished(true);
+      // The countdown finished: update after the render that noticed it.
+      queueMicrotask(() => {
+        setIsActive(false);
+        setJustFinished(true);
+      });
       playBeepSound();
       if (onFinish) onFinish();
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval !== null) clearInterval(interval);
+    };
   }, [isActive, seconds, onFinish, soundEnabled]);
 
   const startTimer = (dur: number) => {

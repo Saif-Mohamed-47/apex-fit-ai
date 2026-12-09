@@ -12,13 +12,12 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
  */
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const [message, setMessage] = useState('جاري تأكيد حسابك...');
+  const [message, setMessage] = useState(() =>
+    isSupabaseConfigured() ? 'جاري تأكيد حسابك...' : 'إعدادات الدخول ناقصة على السيرفر.'
+  );
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) {
-      setMessage('إعدادات الدخول ناقصة على السيرفر.');
-      return;
-    }
+    if (!isSupabaseConfigured()) return;
 
     let cancelled = false;
 

@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import type { ExerciseEntry, PdfNutrition, PdfUser, PdfWorkout, PdfWorkoutDay } from '@/lib/types';
 
 interface ExportPlanPdfButtonProps {
-  user: any;
-  nutritionData: any;
-  workoutData: any;
+  user: PdfUser | null;
+  nutritionData: PdfNutrition | null;
+  workoutData: PdfWorkout | null;
 }
 
 export default function ExportPlanPdfButton({
@@ -113,7 +114,7 @@ export default function ExportPlanPdfButton({
                 <div className="bg-[#0A0B0D] p-3 rounded-xl border border-white/10 text-right space-y-0.5 min-w-[180px]">
                   <p className="text-xs font-bold text-white">المتدرب: {user?.email?.split('@')[0] || 'البطل'}</p>
                   <p className="text-[11px] text-gray-300">الوزن: {user?.weight_kg || 80} كجم | الطول: {user?.height_cm || 178} سم</p>
-                  <p className="text-[11px] text-blue-400 font-semibold">{goalTranslations[user?.goal] || user?.goal || 'تنشيف'}</p>
+                  <p className="text-[11px] text-blue-400 font-semibold">{goalTranslations[user?.goal ?? ''] || user?.goal || 'تنشيف'}</p>
                 </div>
               </div>
 
@@ -169,7 +170,7 @@ export default function ExportPlanPdfButton({
                 </div>
 
                 <div className="space-y-4">
-                  {schedule.map((day: any, dIdx: number) => (
+                  {schedule.map((day: PdfWorkoutDay, dIdx: number) => (
                     <div key={dIdx} className="bg-[#181B21] rounded-xl border border-white/10 overflow-hidden">
                       <div className="bg-[#20242C] px-4 py-2.5 flex items-center justify-between border-b border-white/10">
                         <span className="font-bold text-sm text-white">
@@ -191,7 +192,7 @@ export default function ExportPlanPdfButton({
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-white/5">
-                            {day.exercises?.map((ex: any, eIdx: number) => (
+                            {day.exercises?.map((ex: ExerciseEntry, eIdx: number) => (
                               <tr key={eIdx} className="hover:bg-white/5">
                                 <td className="py-2.5 font-bold text-white">{ex.exercise_name}</td>
                                 <td className="py-2.5 text-gray-300">{ex.target_muscle}</td>
