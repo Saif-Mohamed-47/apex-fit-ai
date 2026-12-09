@@ -1,0 +1,222 @@
+import '@/app/dashboard/dashboard.css';
+
+export type DashboardDay = {
+  title: string;
+  muscles: string;
+  total: number;
+  done: number;
+};
+
+export type DashboardNutrition = {
+  target: number;
+  consumed: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+};
+
+export type DashboardViewModel = {
+  name: string;
+  initial: string;
+  dateLabel: string;
+  weight: number | null;
+  weightDelta: number | null;
+  day: DashboardDay | null;
+  nutrition: DashboardNutrition | null;
+  remaining: number;
+};
+
+function WorkoutRing({ done, total }: { done: number; total: number }) {
+  const safeTotal = total > 0 ? total : 1;
+  const ratio = Math.max(0, Math.min(done / safeTotal, 1));
+  const arc = +(ratio * 100).toFixed(2);
+
+  return (
+    <div className="dash-ringbox">
+      <div className="dash-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#2A2B31" strokeWidth="11" />
+          <circle
+            cx="60"
+            cy="60"
+            r="52"
+            fill="none"
+            stroke="#F0531B"
+            strokeWidth="11"
+            strokeLinecap="round"
+            pathLength={100}
+            strokeDasharray={`${arc} ${100 - arc}`}
+            transform="rotate(-90 60 60)"
+          />
+        </svg>
+        <div className="dash-ring-center">
+          <b>{done}</b>
+          <span>من {total} تمارين</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardScreen({ vm }: { vm: DashboardViewModel }) {
+  const { day, nutrition } = vm;
+  const consumedPercent =
+    nutrition && nutrition.target > 0
+      ? Math.min((nutrition.consumed / nutrition.target) * 100, 100)
+      : 0;
+
+  return (
+    <div className="apex-dash apex-dash-top" dir="rtl" lang="ar">
+      <div className="dash-shell">
+        <div className="dash-deskbar">
+          <div className="dash-brand">
+            <i />
+            أبيكس فيت
+          </div>
+          <nav className="dash-dnav">
+            <a href="#top" className="active">
+              الرئيسية
+            </a>
+            <a href="#workout-section">التمرين</a>
+            <a href="#nutrition">التغذية</a>
+            <a href="#tools">أدواتي</a>
+          </nav>
+        </div>
+
+        <header className="dash-top">
+          <div className="dash-who">
+            <div className="dash-avatar">{vm.initial}</div>
+            <div>
+              <div className="dash-hi">أهلاً {vm.name}</div>
+              <div className="dash-date">{vm.dateLabel}</div>
+            </div>
+          </div>
+        </header>
+
+        <main className="dash-main">
+          <section className="dash-hero" id="top">
+            <div className="dash-hlabel">تمرينة النهاردة</div>
+            {day ? (
+              <>
+                <div className="dash-htitle">
+                  <b>{day.title}</b>
+                  <span>
+                    {day.total} تمارين
+                    {day.muscles ? ` · ${day.muscles}` : ''}
+                  </span>
+                </div>
+                <WorkoutRing done={day.done} total={day.total} />
+                <a className="dash-cta" href="#workout-section">
+                  ابدأ التمرينة
+                </a>
+              </>
+            ) : (
+              <>
+                <div className="dash-htitle">
+                  <b>مفيش تمرينة النهاردة</b>
+                  <span>يوم راحة</span>
+                </div>
+                <a className="dash-cta" href="#workout-section">
+                  شوف جدول الأسبوع
+                </a>
+              </>
+            )}
+          </section>
+
+          <section id="nutrition">
+            {nutrition ? (
+              <>
+                <div className="dash-stitle">
+                  <b>تغذية النهاردة</b>
+                  <span>الهدف {nutrition.target} سعرة</span>
+                </div>
+
+                <div className="dash-kcal">
+                  <div className="dash-kcal-top">
+                    <div className="dash-kcal-label">باقي من سعرات النهاردة</div>
+                    <div className="dash-kcal-num">
+                      {vm.remaining}
+                      <small>سعرة</small>
+                    </div>
+                  </div>
+                  <div className="dash-kcal-bar">
+                    <i style={{ width: `${consumedPercent}%` }} />
+                  </div>
+                  <div className="dash-kcal-sub">
+                    <span>اتاكل {nutrition.consumed} سعرة</span>
+                    <span>من {nutrition.target}</span>
+                  </div>
+                </div>
+
+                <div className="dash-cards">
+                  <div className="dash-card">
+                    <div className="dash-card-k">
+                      <i />
+                      بروتين
+                    </div>
+                    <div className="dash-card-v">
+                      {nutrition.protein}
+                      <small>جم</small>
+                    </div>
+                    <div className="dash-card-bar">
+                      <i style={{ width: '23%' }} />
+                    </div>
+                  </div>
+                  <div className="dash-card">
+                    <div className="dash-card-k">
+                      <i className="t2" />
+                      كارب
+                    </div>
+                    <div className="dash-card-v">
+                      {nutrition.carbs}
+                      <small>جم</small>
+                    </div>
+                    <div className="dash-card-bar">
+                      <i className="t2" style={{ width: '45%' }} />
+                    </div>
+                  </div>
+                  <div className="dash-card">
+                    <div className="dash-card-k">
+                      <i className="t3" />
+                      دهون
+                    </div>
+                    <div className="dash-card-v">
+                      {nutrition.fat}
+                      <small>جم</small>
+                    </div>
+                    <div className="dash-card-bar">
+                      <i className="t3" style={{ width: '31%' }} />
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="dash-stitle">
+                <b>تغذية النهاردة</b>
+                <span>مش متاحة دلوقتي</span>
+              </div>
+            )}
+
+            {vm.weight !== null && (
+              <div className="dash-row">
+                <div className="dash-row-l">
+                  <b>وزنك الحالي</b>
+                  آخر قياس
+                </div>
+                <div className="dash-row-n">
+                  {vm.weight}
+                  <small>كجم</small>
+                  {vm.weightDelta !== null && vm.weightDelta !== 0 && (
+                    <span className="dash-delta">
+                      {vm.weightDelta > 0 ? `+${vm.weightDelta}` : vm.weightDelta} كجم
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}

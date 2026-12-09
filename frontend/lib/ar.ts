@@ -1,0 +1,149 @@
+// Arabic display labels for content that is stored in English in the backend.
+// The dashboard is Arabic-only, so every string that reaches the screen goes
+// through one of these maps.
+
+const EXERCISE_AR: Record<string, string> = {
+  'Bench Press': 'بنش برس',
+  'Incline Dumbbell Press': 'بنش دمبل عالي',
+  'Cable Chest Flyes': 'تفتيح صدر كابل',
+  'Arnold Press': 'أرنولد برس',
+  'Lateral Raises': 'رفرفة جانبي',
+  'Triceps Pushdowns': 'ترايسبس كابل',
+  'Skull Crushers': 'سكل كراشر',
+  'Lat Pulldowns': 'سحب أمامي',
+  'Barbell Rows': 'تجديف بالبار',
+  'Seated Cable Rows': 'تجديف كابل جلوس',
+  'Face Pulls': 'فيس بول',
+  'Bicep Curls': 'بايسبس بالبار',
+  'Hammer Curls': 'هامر كيرل',
+  'Squats': 'سكوات',
+  'Bulgarian Split Squats': 'سكوات بلغاري',
+  'Romanian Deadlifts': 'رومانيان ديدليفت',
+  'Lying Leg Curls': 'خلفية فخذ مستلقي',
+  'Calf Raises': 'رفع سمانة',
+  'Hanging Leg Raises': 'رفع أرجل معلق',
+  'Hip Thrusts': 'هب ثرست',
+};
+
+const MUSCLE_AR: Record<string, string> = {
+  'abs & core': 'بطن وكور',
+  'back & posture': 'ظهر ووضعية',
+  back: 'ظهر',
+  'biceps & brachialis': 'بايسبس وعضد',
+  biceps: 'بايسبس',
+  'calves & ankles': 'سمانة وكاحل',
+  calves: 'سمانة',
+  chest: 'صدر',
+  'core & waist': 'كور ووسط',
+  'deltoids sculpt': 'كتف',
+  'glutes & quads': 'أرداف وفخذ أمامي',
+  glutes: 'أرداف',
+  'hamstrings & glutes': 'خلفية الفخذ وأرداف',
+  hamstrings: 'خلفية الفخذ',
+  'lower abs': 'بطن سفلي',
+  'quads & glutes': 'فخذ أمامي وأرداف',
+  quads: 'فخذ أمامي',
+  'rear delts': 'كتف خلفي',
+  'shoulders sculpt': 'كتف',
+  shoulders: 'كتف',
+  'triceps tone': 'ترايسبس',
+  triceps: 'ترايسبس',
+  'upper back': 'أعلى الظهر',
+  'upper chest & posture': 'أعلى الصدر والوضعية',
+};
+
+const DAY_AR: Record<string, { title: string; muscles: string }> = {
+  'Push (Chest/Shoulders/Triceps)': { title: 'دفع', muscles: 'صدر · كتف · ترايسبس' },
+  'Pull (Back/Rear Delts/Biceps)': { title: 'سحب', muscles: 'ظهر · كتف خلفي · بايسبس' },
+  'Legs & Core': { title: 'أرجل وكور', muscles: 'فخذ · سمانة · كور' },
+  'Full Body': { title: 'جسم كامل', muscles: 'تمرينة لكل الجسم' },
+  'Chest & Back (Antagonist Focus)': { title: 'صدر وظهر', muscles: 'صدر · ظهر' },
+  'Shoulders & Arms (Arnold Press Focus)': { title: 'كتف وذراع', muscles: 'كتف · بايسبس · ترايسبس' },
+  'Glute & Hamstring Focus': { title: 'أرداف وخلفية الفخذ', muscles: 'أرداف · خلفية الفخذ' },
+  'Glute & Hamstring Heavy': { title: 'أرداف وخلفية الفخذ', muscles: 'أرداف · خلفية الفخذ' },
+  'Glute & Quad Focus': { title: 'أرداف وفخذ أمامي', muscles: 'أرداف · فخذ أمامي' },
+  'Glute & Quad Shaping': { title: 'نحت أرداف وفخذ', muscles: 'أرداف · فخذ أمامي' },
+  'Glute Activation & Full Body Tone': { title: 'تنشيط أرداف وجسم كامل', muscles: 'أرداف · جسم كامل' },
+  'Full Body Sculpt & Glute Activation': { title: 'نحت جسم كامل وأرداف', muscles: 'جسم كامل · أرداف' },
+  'Full Body Athletic Tone': { title: 'شد رياضي لجسم كامل', muscles: 'تمرينة لكل الجسم' },
+  'Upper Body & Core Sculpt': { title: 'نحت أعلى الجسم والكور', muscles: 'صدر · ظهر · كور' },
+  'Upper Body & Posture': { title: 'أعلى الجسم والوضعية', muscles: 'ظهر · كتف' },
+  'Upper Tone & Core': { title: 'شد أعلى الجسم والكور', muscles: 'كتف · بايسبس · كور' },
+};
+
+const SPLIT_AR: Record<string, string> = {
+  'Arnold Split (Pro)': 'سبليت أرنولد',
+  'Female Full Body Sculpt': 'نحت جسم كامل',
+  'Female Glute & Sculpt 3-Day Split': 'أرداف ونحت — 3 أيام',
+  'Full Body': 'جسم كامل',
+  'Glute Hypertrophy & Sculpt Split (Female 5-Day)': 'تضخيم أرداف ونحت — 5 أيام',
+  'Glutes, Lower & Upper Tone (Female Focus)': 'أرداف ونحت أعلى وأسفل الجسم',
+  'Push/Pull/Legs (Advanced)': 'دفع / سحب / أرجل — متقدم',
+  'Push/Pull/Legs (Intermediate)': 'دفع / سحب / أرجل — متوسط',
+};
+
+export function exerciseAr(name: string): string {
+  return EXERCISE_AR[name] ?? name;
+}
+
+export function muscleAr(name?: string | null): string {
+  const key = String(name || '').trim().toLowerCase();
+  return MUSCLE_AR[key] ?? String(name || '');
+}
+
+export function dayAr(name: string): { title: string; muscles: string } {
+  return DAY_AR[name] ?? { title: name, muscles: '' };
+}
+
+export function splitAr(name: string): string {
+  return SPLIT_AR[name] ?? 'برنامجك التدريبي';
+}
+
+// "3 sets x 8-12 reps" / "3 sets x 12 reps per leg" -> Arabic
+export function setsRepsAr(value: string): string {
+  const text = String(value || '');
+  const match = text.match(/(\d+)\s*sets?\s*x\s*([\d]+\s*[-–]\s*[\d]+|[\d]+)\s*reps?/i);
+  if (!match) return text;
+  const perLeg = /per\s+leg/i.test(text) ? ' لكل رجل' : '';
+  return `${match[1]} مجموعات × ${match[2].replace(/\s*[-–]\s*/, '-')} تكرار${perLeg}`;
+}
+
+export function arabicDate(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(date);
+}
+
+export function firstName(fullName?: string | null, email?: string | null): string {
+  const clean = (fullName || '').trim();
+  if (clean) return clean.split(/\s+/)[0];
+  const fromEmail = (email || '').split('@')[0].replace(/[._-]+/g, ' ').trim();
+  return fromEmail.split(/\s+/)[0] || 'صاحبي';
+}
+
+// The exercise library stores a few fields as "English / عربي" or with an
+// English name followed by an Arabic gloss. Keep only the Arabic part so the
+// dashboard never mixes two languages on one screen.
+export function arabicOnly(text?: string | null): string {
+  const value = String(text ?? '').trim();
+  if (!value) return '';
+  const segments = value.split(/\s+\/\s+/);
+  const arabicSegment = segments.find((segment) => /[\u0600-\u06FF]/.test(segment));
+  let result = (arabicSegment ?? value).trim();
+  if (/[A-Za-z]/.test(result)) {
+    const parenthesised = result.match(/\(([^)]*[\u0600-\u06FF][^)]*)\)/);
+    if (parenthesised) {
+      result = parenthesised[1].trim();
+    } else {
+      result = result
+        .replace(/[A-Za-z][A-Za-z0-9&'\-\.]*/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/^[\s\-–—·,،]+|[\s\-–—·,،]+$/g, '')
+        .trim();
+      if (/^(أو|و|من|إلى|او)$/.test(result)) result = '';
+    }
+  }
+  return result;
+}

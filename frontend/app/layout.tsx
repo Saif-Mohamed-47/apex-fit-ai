@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Tajawal } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
@@ -19,6 +19,12 @@ const inter = Inter({
   weight: ["400", "700", "900"],
 });
 
+const tajawal = Tajawal({
+  variable: "--font-tajawal",
+  subsets: ["arabic"],
+  weight: ["400", "500", "700", "800"],
+});
+
 export const metadata: Metadata = {
   title: "Apex Fit AI | نظام التدريب والتغذية الذكي للأبطال والكباتن",
   description: "المنصة الرياضية المتقدمة لكمال الأجسام والفتنس. مساعدك ومساعد كوتشك الرياضي لحساب الماكروز، وجداول التمارين، والزيادة التدريجية في الأوزان بدقة علمية.",
@@ -35,7 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${tajawal.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Toaster 
