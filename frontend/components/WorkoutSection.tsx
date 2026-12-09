@@ -4,6 +4,7 @@ import WorkoutLogger from './WorkoutLogger';
 import ProgressChart from './ProgressChart';
 import ExerciseFormGuideModal from './ExerciseFormGuideModal';
 
+import ExerciseTechniqueSheet from '@/components/ExerciseTechniqueSheet';
 import type { ExerciseEntry, ScheduleDay } from '@/lib/types';
 import { arabicOnly, dayAr, exerciseAr, muscleAr, setsRepsAr, splitAr } from '@/lib/ar';
 
@@ -20,6 +21,7 @@ export default function WorkoutSection({
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
   const [expandedProgress, setExpandedProgress] = useState<string | null>(null);
   const [selectedGuideExercise, setSelectedGuideExercise] = useState<string | null>(null);
+  const [techniqueExercise, setTechniqueExercise] = useState<{ name: string; muscle?: string | null } | null>(null);
 
   if (!schedule || schedule.length === 0) {
     return <p className="text-gray-500">مش قادرين نحمل جدول التمرين دلوقتي.</p>;
@@ -47,21 +49,26 @@ export default function WorkoutSection({
       </div>
 
       {/* Day tabs */}
-      <div className="flex gap-1 overflow-x-auto p-1 rounded-2xl bg-[#F4F4F5]">
-        {schedule.map((day, i) => (
-          <button
-            key={i}
-            onClick={() => setActiveDayIndex(i)}
-            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${
-              activeDayIndex === i
-                ? 'bg-[#F0531B] text-white'
-                : 'text-[#7B7B84] hover:text-[#131316]'
-            }`}
-          >
-            {dayAr(day.day).title}
-          </button>
-        ))}
-      </div>
+      {schedule.length > 1 ? (
+        <div className="flex gap-1 overflow-x-auto p-1 rounded-2xl bg-[#F4F4F5] w-fit max-w-full">
+          {schedule.map((day: ScheduleDay, i: number) => (
+            <button
+              key={i}
+              onClick={() => setActiveDayIndex(i)}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${
+                activeDayIndex === i ? 'bg-[#F0531B] text-white' : 'text-[#7B7B84] hover:text-[#131316]'
+              }`}
+            >
+              {dayAr(day.day).title}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="inline-flex items-center gap-2 rounded-xl bg-[#F4F4F5] px-3 py-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#F0531B]" />
+          <span className="text-[12.5px] font-bold text-[#131316]">{dayAr(schedule[0].day).title}</span>
+        </div>
+      )}
 
       {/* Exercises */}
       <div className="space-y-3">
@@ -73,7 +80,7 @@ export default function WorkoutSection({
             >
               <button
                 type="button"
-                onClick={() => setSelectedGuideExercise(ex.exercise_name)}
+                onClick={() => setTechniqueExercise({ name: ex.exercise_name, muscle: ex.target_muscle })}
                 className="flex w-full items-center gap-3 text-right"
               >
                 <div className="min-w-0 flex-1">
@@ -175,6 +182,14 @@ export default function WorkoutSection({
           );
         })}
       </div>
+
+      {techniqueExercise && (
+        <ExerciseTechniqueSheet
+          exerciseName={techniqueExercise.name}
+          muscle={techniqueExercise.muscle}
+          onClose={() => setTechniqueExercise(null)}
+        />
+      )}
 
       {selectedGuideExercise && (
         <ExerciseFormGuideModal
