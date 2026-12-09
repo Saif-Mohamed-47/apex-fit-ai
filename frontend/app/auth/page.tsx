@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { toast } from 'react-hot-toast';
-import ApexLogo from '@/components/ApexLogo';
+import '@/app/dashboard/dashboard.css';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { errorMessage } from '@/lib/errors';
 
@@ -167,145 +166,98 @@ export default function AuthPage() {
     }
   };
 
-  const inputClass =
-    'w-full bg-[#141619] border border-white/10 text-white rounded-xl p-3.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-sm';
-  const primaryButton =
-    'w-full py-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl text-base transition-all duration-300 shadow-[0_0_25px_rgba(59,130,246,0.4)] mt-2 disabled:opacity-50';
+  const primaryButton = 'apx-btn';
+
+  const Check = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5 text-[#F0531B]">
+      <path d="m5 12.5 4.5 4.5L19 7" />
+    </svg>
+  );
 
   return (
-    <div className="relative min-h-screen text-white flex items-center justify-center p-4 md:p-8 font-sans overflow-hidden bg-[#0A0B0D]">
-      <Image
-        src="/images/auth_hero_gym.jpg"
-        alt="Full Page Gym Background"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover opacity-35 transform scale-105"
-      />
-      <div className="absolute inset-0 bg-gradient-to-tr from-[#0A0B0D] via-[#0A0B0D]/85 to-[#0A0B0D]/75 backdrop-blur-md"></div>
-      <div className="absolute top-1/4 -left-20 w-96 h-96 bg-blue-600/25 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-indigo-600/25 rounded-full blur-[140px] pointer-events-none"></div>
-
-      <div className="relative z-10 max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 bg-[#141619]/85 border border-white/15 rounded-3xl overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
-        <div className="lg:col-span-6 relative p-8 md:p-12 flex flex-col justify-between overflow-hidden min-h-[450px] lg:min-h-[650px] border-b lg:border-b-0 lg:border-r border-white/10">
-          <Image
-            src="/images/auth_hero_gym.jpg"
-            alt="Gym Aesthetic"
-            fill
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover opacity-50 transform scale-105 hover:scale-100 transition-transform duration-1000"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0B0D] via-[#0A0B0D]/70 to-transparent"></div>
-
-          <div className="relative z-10">
-            <ApexLogo size="md" />
-          </div>
-
-          <div className="relative z-10 space-y-4 my-auto py-8">
-            <span className="inline-block px-3 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-full text-xs font-bold uppercase tracking-wider">
-              AI Coach & Coach Portal
-            </span>
-            <h1 className="text-3xl md:text-5xl font-black leading-tight tracking-tight">
-              Transform Your Fitness <br />
-              <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 bg-clip-text text-transparent">
-                With Precision AI.
-              </span>
-            </h1>
-            <p className="text-gray-300 text-sm md:text-base leading-relaxed max-w-md">
-              Adaptive progressive overload tracking, real-time macro calculations, and direct coach portal integration.
-            </p>
-            <div className="space-y-2.5 pt-4">
-              <div className="flex items-center gap-3 text-xs font-semibold text-gray-200">
-                <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 text-[10px]">✓</span>
-                Adaptive Weight Increments (+1.0kg Isolation / +2.5kg Compound)
-              </div>
-              <div className="flex items-center gap-3 text-xs font-semibold text-gray-200">
-                <span className="w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 text-[10px]">✓</span>
-                SSE Streaming Coach Chat & Weekly Check-ins
-              </div>
-              <div className="flex items-center gap-3 text-xs font-semibold text-gray-200">
-                <span className="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30 text-[10px]">✓</span>
-                Dual-Role Access for Trainees & Head Coaches
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-gray-400">
-            <span>🚀 100% Free Local AI Engine</span>
-            <span className="font-mono text-emerald-400">● Live Backend Ready</span>
-          </div>
+    <div className="apx" dir="rtl" lang="ar">
+      <div className="apx-wrap apx-wrap-auth">
+        <div className="apx-brand">
+          <span className="apx-brand-dot" />
+          أبيكس فيت
         </div>
 
-        <div className="lg:col-span-6 p-8 md:p-12 flex flex-col justify-center bg-[#0A0B0D]/90 border-t lg:border-t-0 lg:border-l border-white/10 relative">
-          <div className="max-w-md w-full mx-auto space-y-6">
+        <div className="apx-authgrid">
+          <div className="apx-authhero apx-dark">
+            <h2>
+              تمرينك، أكلك،
+              <br />
+              ومتابعة الكوتش في مكان واحد.
+            </h2>
+            <p>خطة تتظبط على وزنك وأرقامك، وتقرير أسبوعي بيوصل للكوتش.</p>
+            <ul>
+              <li>
+                <Check />
+                خطة تمرين وأوزان بتتدرج معاك
+              </li>
+              <li>
+                <Check />
+                سعرات وماكروز محسوبة على بياناتك
+              </li>
+              <li>
+                <Check />
+                تقرير أسبوعي للكوتش: وزن، نوم، وطاقة
+              </li>
+            </ul>
+          </div>
+
+          <div className="apx-authform">
             {!isSupabaseConfigured() && (
-              <div className="bg-red-950/40 border border-red-500/40 rounded-xl p-3 text-xs text-red-200 leading-relaxed">
+              <div className="apx-err" style={{ marginBottom: 12 }}>
                 إعدادات الدخول ناقصة على السيرفر (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY). الشاشة دي مش هتشتغل غير لما يتظبطوا.
               </div>
             )}
 
             {notice && (
-              <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3 text-xs text-emerald-200">
+              <div className="apx-note" style={{ marginBottom: 12 }}>
                 {notice}
               </div>
             )}
 
             {(mode === 'login' || mode === 'signup') && (
-              <div className="flex p-1 bg-[#141619] border border-white/10 rounded-2xl">
-                <button
-                  className={`flex-1 py-3 text-center rounded-xl font-bold text-sm transition-all duration-300 ${
-                    mode === 'login'
-                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.4)]'
-                      : 'text-gray-400 hover:text-white'
-                  }`}
-                  onClick={() => setMode('login')}
-                  type="button"
-                >
-                  Sign In
+              <div className="apx-seg" style={{ marginBottom: 16 }}>
+                <button type="button" data-on={mode === 'login' ? '1' : '0'} onClick={() => setMode('login')}>
+                  دخول
                 </button>
-                <button
-                  className={`flex-1 py-3 text-center rounded-xl font-bold text-sm transition-all duration-300 ${
-                    mode === 'signup'
-                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(59,130,246,0.4)]'
-                      : 'text-gray-400 hover:text-white'
-                  }`}
-                  onClick={() => setMode('signup')}
-                  id="tab-signup"
-                  type="button"
-                >
-                  Create Account
+                <button type="button" id="tab-signup" data-on={mode === 'signup' ? '1' : '0'} onClick={() => setMode('signup')}>
+                  حساب جديد
                 </button>
               </div>
             )}
 
             {mode === 'login' && (
-              <form onSubmit={handleLogin} className="flex flex-col gap-5">
+              <form onSubmit={handleLogin} className="apx-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div>
-                  <h3 className="text-2xl font-black text-white">Welcome Back</h3>
-                  <p className="text-xs text-gray-400 mt-1">سجّل دخولك عشان تكمّل تمرينك</p>
+                  <h2 className="apx-h2">أهلاً بيك تاني</h2>
+                  <p className="apx-sub">سجّل دخولك عشان تكمّل تمرينك.</p>
                 </div>
 
-                <div className="space-y-4">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div>
-                    <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Email Address</label>
+                    <label className="apx-label">البريد الإلكتروني</label>
                     <input
                       type="email"
                       id="login-email"
                       placeholder="name@example.com"
                       required
-                      className={inputClass}
+                      className="apx-input"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Password</label>
+                    <label className="apx-label">كلمة المرور</label>
                     <input
                       type="password"
                       id="login-password"
                       placeholder="••••••••"
                       required
-                      className={inputClass}
+                      className="apx-input"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
@@ -313,61 +265,54 @@ export default function AuthPage() {
                 </div>
 
                 <button type="submit" id="login-submit" className={primaryButton} disabled={isSubmitting}>
-                  {isSubmitting ? 'Signing In...' : 'Sign In To Account →'}
+                  {isSubmitting ? 'بنسجّل الدخول...' : 'تسجيل الدخول'}
                 </button>
 
-                <button
-                  type="button"
-                  id="link-forgot"
-                  onClick={() => setMode('forgot')}
-                  className="text-xs text-blue-400 hover:text-blue-300 underline self-center"
-                >
+                <button type="button" id="link-forgot" onClick={() => setMode('forgot')} className="apx-link" style={{ alignSelf: 'center' }}>
                   نسيت كلمة المرور؟
                 </button>
               </form>
             )}
 
             {mode === 'signup' && (
-              <form onSubmit={handleSignup} className="flex flex-col gap-5">
+              <form onSubmit={handleSignup} className="apx-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div>
-                  <h3 className="text-2xl font-black text-white">Create Account</h3>
-                  <p className="text-xs text-gray-400 mt-1">
-                    هنبعتلك إيميل تأكيد، وبعدها تكمّل بياناتك الرياضية في خطوة واحدة.
-                  </p>
+                  <h2 className="apx-h2">اعمل حسابك</h2>
+                  <p className="apx-sub">هنبعتلك إيميل تأكيد، وبعدها تكمّل بياناتك الرياضية في خطوة واحدة.</p>
                 </div>
 
-                <div className="space-y-4">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div>
-                    <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Email Address</label>
+                    <label className="apx-label">البريد الإلكتروني</label>
                     <input
                       type="email"
                       placeholder="name@example.com"
                       required
-                      className={inputClass}
+                      className="apx-input"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Password (8+ chars)</label>
+                    <label className="apx-label">كلمة المرور (8 حروف أو أكتر)</label>
                     <input
                       type="password"
                       placeholder="••••••••"
                       required
                       minLength={8}
-                      className={inputClass}
+                      className="apx-input"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Confirm Password</label>
+                    <label className="apx-label">تأكيد كلمة المرور</label>
                     <input
                       type="password"
                       placeholder="••••••••"
                       required
                       minLength={8}
-                      className={inputClass}
+                      className="apx-input"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                     />
@@ -375,82 +320,79 @@ export default function AuthPage() {
                 </div>
 
                 <button type="submit" className={primaryButton} disabled={isSubmitting}>
-                  {isSubmitting ? 'Creating Account...' : 'Create My Account →'}
+                  {isSubmitting ? 'بنعمل الحساب...' : 'إنشاء الحساب'}
                 </button>
               </form>
             )}
 
             {mode === 'forgot' && (
-              <form onSubmit={handleForgot} className="flex flex-col gap-5">
+              <form onSubmit={handleForgot} className="apx-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div>
-                  <h3 className="text-2xl font-black text-white">استرجاع كلمة المرور</h3>
-                  <p className="text-xs text-gray-400 mt-1">اكتب بريدك وهنبعتلك رابط تغيير كلمة المرور.</p>
+                  <h2 className="apx-h2">استرجاع كلمة المرور</h2>
+                  <p className="apx-sub">اكتب بريدك وهنبعتلك رابط تغيير كلمة المرور.</p>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-1.5">Email Address</label>
+                  <label className="apx-label">البريد الإلكتروني</label>
                   <input
                     type="email"
                     placeholder="name@example.com"
                     required
-                    className={inputClass}
+                    className="apx-input"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
                 <button type="submit" className={primaryButton} disabled={isSubmitting}>
-                  {isSubmitting ? 'Sending...' : 'ابعتلي رابط الاسترجاع →'}
+                  {isSubmitting ? 'بنبعت...' : 'ابعتلي رابط الاسترجاع'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('login')}
-                  className="text-xs text-gray-400 hover:text-white underline self-center"
-                >
+                <button type="button" onClick={() => setMode('login')} className="apx-link" style={{ alignSelf: 'center' }}>
                   رجوع لتسجيل الدخول
                 </button>
               </form>
             )}
 
             {mode === 'check_email' && (
-              <div className="flex flex-col gap-5 text-center">
-                <div className="text-5xl">📬</div>
-                <div className="space-y-2">
-                  <h3 className="text-2xl font-black text-white">أكّد بريدك</h3>
-                  <p className="text-xs text-gray-400 leading-relaxed">
-                    بعتنالك رابط تأكيد على <span className="text-white font-bold">{pendingEmail}</span>. افتح الرابط عشان نفعّل حسابك، وبعدها سجّل الدخول وكمّل بياناتك.
+              <div className="apx-card" style={{ display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <div style={{ width: 56, height: 56, borderRadius: 18, background: '#FFF0E9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#F0531B" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
+                      <rect x="3" y="5.5" width="18" height="13" rx="3" />
+                      <path d="m4.5 8 7.5 5 7.5-5" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <h2 className="apx-h2">أكّد بريدك</h2>
+                  <p className="apx-sub">
+                    بعتنالك رابط تأكيد على <b style={{ color: '#131316' }}>{pendingEmail}</b>. افتح الرابط عشان نفعّل حسابك، وبعدها سجّل الدخول وكمّل بياناتك.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleResendConfirmation}
-                  disabled={isSubmitting}
-                  className="w-full py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs transition-all disabled:opacity-50"
-                >
+                <button type="button" onClick={handleResendConfirmation} disabled={isSubmitting} className="apx-btn apx-btn-ghost">
                   {isSubmitting ? 'جاري الإرسال...' : 'مفيش إيميل؟ ابعت تاني'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('login')}
-                  className="text-xs text-blue-400 hover:text-blue-300 underline"
-                >
+                <button type="button" onClick={() => setMode('login')} className="apx-link" style={{ alignSelf: 'center' }}>
                   رجوع لتسجيل الدخول
                 </button>
               </div>
             )}
 
             {mode === 'reset_sent' && (
-              <div className="flex flex-col gap-5 text-center">
-                <div className="text-5xl">🔑</div>
-                <div className="space-y-2">
-                  <h3 className="text-2xl font-black text-white">شوف بريدك</h3>
-                  <p className="text-xs text-gray-400 leading-relaxed">
-                    لو <span className="text-white font-bold">{pendingEmail}</span> مسجل عندنا، هيوصلك رابط تغيير كلمة المرور خلال دقائق.
+              <div className="apx-card" style={{ display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <div style={{ width: 56, height: 56, borderRadius: 18, background: '#FFF0E9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#F0531B" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
+                      <circle cx="9" cy="9" r="4" />
+                      <path d="m12.2 12.2 7.3 7.3M17 17l2-2M14.5 14.5l2-2" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <h2 className="apx-h2">شوف بريدك</h2>
+                  <p className="apx-sub">
+                    لو <b style={{ color: '#131316' }}>{pendingEmail}</b> مسجل عندنا، هيوصلك رابط تغيير كلمة المرور خلال دقائق.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setMode('login')}
-                  className="text-xs text-blue-400 hover:text-blue-300 underline"
-                >
+                <button type="button" onClick={() => setMode('login')} className="apx-link" style={{ alignSelf: 'center' }}>
                   رجوع لتسجيل الدخول
                 </button>
               </div>
