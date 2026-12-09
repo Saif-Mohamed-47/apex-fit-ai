@@ -166,6 +166,23 @@ class WorkoutLog(WorkoutLogBase):
     class Config:
         from_attributes = True
 
+class TodayExerciseSummary(BaseModel):
+    exercise_name: str
+    sets_logged: int
+    total_reps: int
+    top_weight_kg: float
+    last_logged_at: datetime
+
+
+class TodayWorkoutLogs(BaseModel):
+    date: date
+    timezone: str
+    exercise_count: int
+    set_count: int
+    exercises: list[TodayExerciseSummary]
+    logs: list[WorkoutLog]
+
+
 class ChatMessage(BaseModel):
     role: str
     content: str

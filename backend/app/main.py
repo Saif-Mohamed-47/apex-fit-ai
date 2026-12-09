@@ -168,6 +168,55 @@ def create_workout_log(
     db.refresh(new_log)
     return new_log
 
+@app.get("/workout-logs/today", response_model=schemas.TodayWorkoutLogs)
+def get_todays_workout_logs(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """Every set the user logged today, in one call, in the app timezone.
+
+    Saves the client a request per exercise: it can count what is already logged
+    and render today's progress from one response.
+    """
+    today = clock.app_today()
+    day_start, day_end = clock.app_day_bounds_utc(today)
+    logs = (
+        db.query(models.WorkoutLog)
+        .filter(models.WorkoutLog.user_id == current_user.id)
+        .filter(models.WorkoutLog.logged_at >= day_start)
+        .filter(models.WorkoutLog.logged_at < day_end)
+        .order_by(models.WorkoutLog.logged_at.asc(), models.WorkoutLog.id.asc())
+        .all()
+    )
+
+    by_exercise = {}
+    for log in logs:
+        summary = by_exercise.get(log.exercise_name)
+        if summary is None:
+            summary = {
+                "exercise_name": log.exercise_name,
+                "sets_logged": 0,
+                "total_reps": 0,
+                "top_weight_kg": 0.0,
+                "last_logged_at": log.logged_at,
+            }
+            by_exercise[log.exercise_name] = summary
+        summary["sets_logged"] += 1
+        summary["total_reps"] += log.actual_reps or 0
+        summary["top_weight_kg"] = max(summary["top_weight_kg"], log.actual_weight_kg or 0.0)
+        if log.logged_at > summary["last_logged_at"]:
+            summary["last_logged_at"] = log.logged_at
+
+    return {
+        "date": today,
+        "timezone": clock.APP_TIMEZONE,
+        "exercise_count": len(by_exercise),
+        "set_count": len(logs),
+        "exercises": list(by_exercise.values()),
+        "logs": logs,
+    }
+
+
 @app.get("/workout-logs/progress/{exercise_name}")
 def get_exercise_progress(
     exercise_name: str,

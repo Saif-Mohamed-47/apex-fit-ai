@@ -12,7 +12,7 @@ warning instead of breaking every request.
 
 import logging
 import os
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 logger = logging.getLogger(__name__)
@@ -41,6 +41,22 @@ def app_now() -> datetime:
 def app_today() -> date:
     """The current date in the app timezone."""
     return app_now().date()
+
+
+def app_day_bounds_utc(day: date = None) -> tuple:
+    """The app-local day as naive-UTC bounds: start inclusive, end exclusive.
+
+    Stored timestamps are naive UTC, so a query for "today" has to be asked for
+    in UTC using the local day's edges, not in local time.
+    """
+    day = day or app_today()
+    zone = _zone()
+    start = datetime.combine(day, time.min, tzinfo=zone)
+    end = datetime.combine(day + timedelta(days=1), time.min, tzinfo=zone)
+    return (
+        start.astimezone(ZoneInfo("UTC")).replace(tzinfo=None),
+        end.astimezone(ZoneInfo("UTC")).replace(tzinfo=None),
+    )
 
 
 def to_app_date(value: datetime) -> date:
