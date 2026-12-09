@@ -48,7 +48,7 @@ export default function ExportPlanPdfButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs flex items-center gap-2 border border-white/15 transition-all shadow-sm shrink-0"
+        className="px-3.5 py-2.5 bg-[#F4F4F5] hover:bg-[#EDEDEF] text-[#131316] font-bold rounded-xl text-xs flex items-center gap-2 border border-[#E9E9EB] transition-all shrink-0"
         title="تصدير خطة التمرين والدايت كـ PDF"
       >
         <span>📄</span>

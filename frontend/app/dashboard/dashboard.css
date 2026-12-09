@@ -445,10 +445,6 @@
     font-weight: 700;
   }
 
-  .apex-dash-top {
-    min-height: 100vh;
-  }
-
   .dash-top {
     padding: 30px 0 28px;
   }
@@ -562,5 +558,18 @@
 
   .dash-tools {
     grid-template-columns: 1fr 1fr;
+    align-items: start;
   }
+}
+
+/* The app shell ships a dark fixed background for the old theme. Any page
+   that renders the light dashboard covers it so no dark strip shows under
+   the content. */
+body:has(.apex-dash)::before,
+body:has(.apex-dash)::after {
+  display: none;
+}
+
+body:has(.apex-dash) {
+  background: #ffffff;
 }

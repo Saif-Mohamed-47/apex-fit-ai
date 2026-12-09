@@ -10,8 +10,11 @@ export default function LogoutButton() {
   };
 
   return (
-    <button onClick={handleLogout} className="border border-[rgba(255,255,255,0.08)] text-gray-400 hover:text-white hover:border-gray-600 px-4 py-2 rounded-lg transition-colors">
-      Logout
+    <button
+      onClick={handleLogout}
+      className="border border-[#E9E9EB] text-[#7B7B84] hover:text-[#131316] bg-white px-4 py-2 rounded-xl text-[13px] font-bold transition-colors"
+    >
+      تسجيل الخروج
     </button>
   );
 }

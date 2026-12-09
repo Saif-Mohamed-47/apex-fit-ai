@@ -21,7 +21,7 @@ export default function PricingModal() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="px-3.5 py-2.5 bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 font-bold rounded-xl text-xs flex items-center gap-1.5 border border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.2)] transition-all shrink-0"
+        className="px-3.5 py-2.5 bg-[#FFF0E9] hover:bg-[#FFE1D4] text-[#F0531B] font-bold rounded-xl text-xs flex items-center gap-1.5 border border-[#F0531B]/25 transition-all shrink-0"
       >
         <span>👑</span>
         <span className="hidden sm:inline">باقات الاشتراك والمدرب VIP</span>

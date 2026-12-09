@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 interface RestTimerProps {
   initialSeconds?: number;
@@ -19,8 +19,8 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
     if (!soundEnabled) return;
     try {
       const AudioCtx =
-      window.AudioContext ||
-      (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        window.AudioContext ||
+        (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
@@ -38,12 +38,10 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
         osc.stop(start + dur);
       };
 
-      // 3 Athletic Gym Beeps: Short, Short, Long High Tone
       createTone(880, now, 0.12);
       createTone(880, now + 0.18, 0.12);
       createTone(1320, now + 0.36, 0.4);
 
-      // Mobile haptic vibration if supported
       if (typeof window !== 'undefined' && 'vibrate' in navigator) {
         navigator.vibrate([200, 100, 200, 100, 400]);
       }
@@ -59,7 +57,6 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
         setSeconds((prev) => prev - 1);
       }, 1000);
     } else if (seconds === 0 && isActive) {
-      // The countdown finished: update after the render that noticed it.
       queueMicrotask(() => {
         setIsActive(false);
         setJustFinished(true);
@@ -105,73 +102,77 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
   const progressPct = ((selectedDuration - seconds) / selectedDuration) * 100;
 
   return (
-    <div className="bg-[#141619] border border-white/10 rounded-2xl p-5 space-y-4 shadow-xl">
-      <div className="flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <span className="text-xl">⏱️</span>
+    <div className="bg-white border border-[#E9E9EB] rounded-3xl p-5 space-y-4">
+      <div className="flex justify-between items-start gap-3">
+        <div className="flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-[#F0531B]"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.2 1.6M9.5 3h5"/></svg>
           <div>
-            <h4 className="font-bold text-sm text-white">عداد الراحة بين المجموعات (Rest Timer)</h4>
-            <p className="text-[10px] text-gray-400">تنبيه صوتي ذكي عند انتهاء الراحة للبدء فوراً</p>
+            <h4 className="font-bold text-[15px] text-[#131316]">عداد الراحة</h4>
+            <p className="text-[11.5px] text-[#7B7B84] mt-0.5">صفارة لما الراحة تخلص</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Sound Toggle Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setSoundEnabled(!soundEnabled);
-              if (!soundEnabled) playBeepSound();
-            }}
-            className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 ${
-              soundEnabled
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                : 'bg-white/5 text-gray-400 border-white/10'
-            }`}
-            title="تبديل صوت الصفارة والتنبيه"
-          >
-            <span>{soundEnabled ? '🔔' : '🔕'}</span>
-            <span className="text-[11px] hidden sm:inline">{soundEnabled ? 'الصوت مفعّل' : 'صامت'}</span>
-          </button>
-
-          {/* Duration Pills */}
-          <div className="flex items-center gap-1 bg-[#0A0B0D] p-1 rounded-xl border border-white/5">
-            {[45, 60, 90, 120, 180].map((dur) => (
-              <button
-                key={dur}
-                onClick={() => startTimer(dur)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                  selectedDuration === dur && isActive
-                    ? 'bg-blue-600 text-white shadow-[0_0_10px_rgba(59,130,246,0.4)]'
-                    : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                {dur < 60 ? `${dur}s` : `${dur / 60}m`}
-              </button>
-            ))}
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setSoundEnabled(!soundEnabled);
+            if (!soundEnabled) playBeepSound();
+          }}
+          className={`shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all ${
+            soundEnabled
+              ? 'bg-[#FFF0E9] text-[#F0531B] border-[#F0531B]/25'
+              : 'bg-[#F4F4F5] text-[#7B7B84] border-transparent'
+          }`}
+        >
+          <span className="inline-flex items-center gap-1">
+            {soundEnabled ? (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                <path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 4 1.5 5.5 1.5 5.5H5S6.5 14 6.5 10Z" />
+                <path d="M10 18.5a2.2 2.2 0 0 0 4 0" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                <path d="M6.5 10a5.5 5.5 0 0 1 8.4-4.7M17.5 10c0 4 1.5 5.5 1.5 5.5H8.5" />
+                <path d="M10 18.5a2.2 2.2 0 0 0 4 0M4 4l16 16" />
+              </svg>
+            )}
+            {soundEnabled ? 'الصوت شغال' : 'صامت'}
+          </span>
+        </button>
       </div>
 
-      {/* Countdown Card */}
-      <div className={`relative bg-[#0A0B0D] border rounded-2xl p-4 flex items-center justify-between transition-all ${
-        justFinished
-          ? 'border-emerald-500/60 bg-emerald-950/20 shadow-[0_0_20px_rgba(16,185,129,0.3)] animate-pulse'
-          : seconds <= 10 && isActive
-          ? 'border-amber-500/50 bg-amber-950/10'
-          : 'border-white/10'
-      }`}>
-        <div className="space-y-0.5">
-          <p className="text-[11px] font-bold text-gray-400 font-mono uppercase tracking-wider">
-            {justFinished ? '🔥 حان وقت المجموعة التالية!' : 'الوقت المتبقي للاستشفاء'}
+      <div className="flex items-center gap-1 bg-[#F4F4F5] p-1 rounded-xl">
+        {[45, 60, 90, 120, 180].map((dur) => (
+          <button
+            key={dur}
+            onClick={() => startTimer(dur)}
+            className={`flex-1 px-2 py-1.5 rounded-lg text-[11.5px] font-bold transition-all ${
+              selectedDuration === dur && isActive
+                ? 'bg-[#F0531B] text-white'
+                : 'text-[#7B7B84]'
+            }`}
+          >
+            {dur < 60 ? `${dur} ث` : `${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, '0')}`}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className={`bg-[#F4F4F5] border rounded-2xl p-4 flex items-center justify-between gap-3 transition-all ${
+          justFinished
+            ? 'border-[#F0531B]/60 bg-[#FFF0E9]'
+            : 'border-transparent'
+        }`}
+      >
+        <div>
+          <p className="text-[11px] font-bold text-[#7B7B84]">
+            {justFinished ? 'حان وقت المجموعة الجاية' : 'الوقت المتبقي'}
           </p>
-          <p className={`text-4xl font-black font-mono tracking-tight ${
-            justFinished
-              ? 'text-emerald-400'
-              : seconds <= 10 && isActive
-              ? 'text-amber-400 animate-pulse'
-              : 'text-white'
-          }`}>
+          <p
+            className={`text-4xl font-bold tracking-tight mt-0.5 ${
+              justFinished ? 'text-[#F0531B]' : 'text-[#131316]'
+            }`}
+          >
             {formatTime(seconds)}
           </p>
         </div>
@@ -179,37 +180,24 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
         <div className="flex items-center gap-2">
           <button
             onClick={toggleTimer}
-            className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all ${
-              isActive
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30'
-                : justFinished
-                ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)]'
-                : 'bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_15px_rgba(59,130,246,0.4)]'
-            }`}
+            className="px-4 py-2.5 rounded-xl font-bold text-[12px] bg-[#F0531B] text-white"
           >
-            {isActive ? 'إيقاف مؤقت' : seconds === 0 ? 'بدء راحة جديدة ⏱️' : 'بدء الراحة ⏱️'}
+            {isActive ? 'إيقاف مؤقت' : seconds === 0 ? 'راحة جديدة' : 'ابدأ الراحة'}
           </button>
           <button
             onClick={resetTimer}
-            className="px-3 py-2.5 bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 rounded-xl font-bold text-xs"
+            className="px-3 py-2.5 bg-white text-[#7B7B84] rounded-xl font-bold text-[12px]"
           >
             إعادة ضبط
           </button>
         </div>
       </div>
 
-      {/* Progress Bar */}
-      <div className="w-full bg-[#0A0B0D] rounded-full h-1.5 overflow-hidden border border-white/5">
-        <div 
-          className={`h-full transition-all duration-1000 ease-linear ${
-            justFinished
-              ? 'bg-emerald-500'
-              : seconds <= 10
-              ? 'bg-amber-400'
-              : 'bg-gradient-to-r from-blue-500 to-indigo-500'
-          }`}
+      <div className="w-full bg-[#F4F4F5] rounded-full h-1.5 overflow-hidden">
+        <div
+          className="h-full transition-all duration-1000 ease-linear bg-[#F0531B]"
           style={{ width: `${progressPct}%` }}
-        ></div>
+        />
       </div>
     </div>
   );

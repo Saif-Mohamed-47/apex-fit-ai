@@ -12,6 +12,7 @@ import LogoutButton from '@/components/LogoutButton';
 import Link from 'next/link';
 import DashboardScreen, { DashboardViewModel } from '@/components/dashboard/DashboardScreen';
 import { arabicDate, dayAr, firstName } from '@/lib/ar';
+import { countExercisesDoneToday } from '@/lib/workout-progress';
 import type { CheckInRecord, ExerciseEntry, MealEntry, ScheduleDay } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -34,34 +35,6 @@ async function getDashboardData() {
   const checkIns: CheckInRecord[] = checkInsRes.ok ? await checkInsRes.json() : [];
 
   return { workoutData, meals, nutritionData, user, checkIns };
-}
-
-/**
- * How many of today's exercises already have a set logged today.
- * The backend only exposes per-exercise history, so we ask for the newest
- * log of each exercise of today's session (limit=1) and compare the date.
- */
-async function countExercisesDoneToday(exercises: ExerciseEntry[]): Promise<number> {
-  if (!exercises.length) return 0;
-  const today = new Date().toLocaleDateString('en-CA');
-
-  const results = await Promise.all(
-    exercises.map(async (exercise) => {
-      try {
-        const res = await authenticatedFetch(
-          `/workout-logs/history/${encodeURIComponent(exercise.exercise_name)}?limit=1`
-        );
-        if (!res.ok) return false;
-        const logs = await res.json();
-        if (!Array.isArray(logs) || logs.length === 0) return false;
-        return new Date(logs[0].logged_at).toLocaleDateString('en-CA') === today;
-      } catch {
-        return false;
-      }
-    })
-  );
-
-  return results.filter(Boolean).length;
 }
 
 export default async function DashboardPage() {

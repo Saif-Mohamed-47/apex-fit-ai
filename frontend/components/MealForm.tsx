@@ -4,13 +4,21 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 
+const FIELD =
+  'bg-[#F4F4F5] border border-transparent focus:border-[#F0531B] text-[#131316] placeholder:text-[#9A9AA2] rounded-xl p-3 outline-none text-right transition-colors';
+
 export default function MealForm() {
-  const [formData, setFormData] = useState({ name: '', calories: '', protein_g: '', carbs_g: '', fat_g: '' });
+  const [formData, setFormData] = useState({
+    name: '',
+    calories: '',
+    protein_g: '',
+    carbs_g: '',
+    fat_g: '',
+  });
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Get local YYYY-MM-DD
     const localDate = new Date().toLocaleDateString('en-CA');
 
     const res = await fetch('/api/meals', {
@@ -29,20 +37,72 @@ export default function MealForm() {
     if (res.ok) {
       router.refresh();
       setFormData({ name: '', calories: '', protein_g: '', carbs_g: '', fat_g: '' });
+      toast.success('اتسجلت، الحساب اتحدث.');
     } else {
-      toast.error('Failed to log meal. Please try again.');
+      toast.error('مش قادرين نسجل الأكلة، جرب تاني.');
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-8 bg-[#141619] border border-[rgba(255,255,255,0.08)] rounded-2xl">
-      <h2 className="font-heading text-xl">Log Meal</h2>
-      <input type="text" placeholder="Meal Name" value={formData.name} className="bg-[#0A0B0D] border border-[rgba(255,255,255,0.08)] text-white rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none" onChange={(e) => setFormData({...formData, name: e.target.value})} required />
-      <input type="number" placeholder="Calories" value={formData.calories} className="bg-[#0A0B0D] border border-[rgba(255,255,255,0.08)] text-white rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none" onChange={(e) => setFormData({...formData, calories: e.target.value})} required />
-      <input type="number" placeholder="Protein (g)" value={formData.protein_g} className="bg-[#0A0B0D] border border-[rgba(255,255,255,0.08)] text-white rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none" onChange={(e) => setFormData({...formData, protein_g: e.target.value})} required />
-      <input type="number" placeholder="Carbs (g)" value={formData.carbs_g} className="bg-[#0A0B0D] border border-[rgba(255,255,255,0.08)] text-white rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none" onChange={(e) => setFormData({...formData, carbs_g: e.target.value})} required />
-      <input type="number" placeholder="Fat (g)" value={formData.fat_g} className="bg-[#0A0B0D] border border-[rgba(255,255,255,0.08)] text-white rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none" onChange={(e) => setFormData({...formData, fat_g: e.target.value})} required />
-      <button type="submit" className="bg-gradient-to-r from-[#3B82F6] to-[#60A5FA] text-white font-bold rounded-xl p-3 hover:shadow-[0_0_20px_rgba(59,130,246,0.4)] transition-shadow">Log Meal</button>
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3 p-5 sm:p-6 bg-white border border-[#E9E9EB] rounded-3xl mt-3"
+    >
+      <div>
+        <h2 className="text-[15px] font-bold text-[#131316]">سجّل أكلة</h2>
+        <p className="text-[11.5px] text-[#7B7B84] mt-0.5">السعرات والماكروز بتتحدث في نفس اللحظة</p>
+      </div>
+
+      <input
+        type="text"
+        placeholder="اسم الأكلة"
+        value={formData.name}
+        className={FIELD}
+        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+        required
+      />
+
+      <div className="grid grid-cols-2 gap-3">
+        <input
+          type="number"
+          placeholder="سعرات"
+          value={formData.calories}
+          className={FIELD}
+          onChange={(e) => setFormData({ ...formData, calories: e.target.value })}
+          required
+        />
+        <input
+          type="number"
+          placeholder="بروتين (جم)"
+          value={formData.protein_g}
+          className={FIELD}
+          onChange={(e) => setFormData({ ...formData, protein_g: e.target.value })}
+          required
+        />
+        <input
+          type="number"
+          placeholder="كارب (جم)"
+          value={formData.carbs_g}
+          className={FIELD}
+          onChange={(e) => setFormData({ ...formData, carbs_g: e.target.value })}
+          required
+        />
+        <input
+          type="number"
+          placeholder="دهون (جم)"
+          value={formData.fat_g}
+          className={FIELD}
+          onChange={(e) => setFormData({ ...formData, fat_g: e.target.value })}
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        className="bg-[#F0531B] text-white font-bold rounded-xl p-3 text-[15px] mt-1"
+      >
+        احفظ الأكلة
+      </button>
     </form>
   );
 }

@@ -39,7 +39,7 @@ export default function WorkoutSection({
 
       {/* Safety & injury prevention guidance */}
       <div className="p-3.5 rounded-2xl bg-[#F4F4F5] border border-[#E9E9EB] text-xs text-[#4B4B54] flex items-start gap-2.5">
-        <span className="text-base shrink-0">💡</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5 text-[#F0531B]"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6V16h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/></svg>
         <div className="leading-relaxed">
           <strong className="text-[#131316]">قبل ما تبدأ: </strong>
           اعمل مجموعتين تسخين بأوزان خفيفة قبل أول تمرين، وحافظ على استقامة ضهرك وشد الكور في كل تكرار.
@@ -121,8 +121,8 @@ export default function WorkoutSection({
               {(ex.tip || ex.starting_weight_note || ex.alternative) && (
                 <div className="pt-2.5 border-t border-[#E4E4E7] grid grid-cols-1 md:grid-cols-2 gap-2 text-[11.5px]">
                   {ex.tip && (
-                    <div className="flex items-start gap-2 text-[#3F5F45] bg-white px-2.5 py-1.5 rounded-lg">
-                      <span>🛡️</span>
+                    <div className="flex items-start gap-2 text-[#4B4B54] bg-white px-2.5 py-1.5 rounded-lg">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M12 3.5 19 6v6c0 4-3 6.9-7 8.5-4-1.6-7-4.5-7-8.5V6l7-2.5Z"/><path d="m9.2 12.2 2 2 3.6-3.6"/></svg>
                       <span>
                         <strong>تكنيك: </strong>
                         {arabicOnly(ex.tip)}
@@ -130,8 +130,8 @@ export default function WorkoutSection({
                     </div>
                   )}
                   {ex.starting_weight_note && (
-                    <div className="flex items-start gap-2 text-[#7A5A24] bg-white px-2.5 py-1.5 rounded-lg">
-                      <span>⚖️</span>
+                    <div className="flex items-start gap-2 text-[#4B4B54] bg-white px-2.5 py-1.5 rounded-lg">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M12 4.5v15M7.5 19.5h9"/><path d="M12 7 5 9l2.6 4.4L12 7Zm0 0 7 2-2.6 4.4L12 7Z"/></svg>
                       <span>
                         <strong>الوزن المناسب: </strong>
                         {arabicOnly(ex.starting_weight_note)}
@@ -139,9 +139,9 @@ export default function WorkoutSection({
                     </div>
                   )}
                   {ex.alternative && (
-                    <div className="md:col-span-2 flex items-center justify-between gap-2 text-[#5B4B7A] bg-white px-3 py-2 rounded-lg">
+                    <div className="md:col-span-2 flex items-center justify-between gap-2 text-[#4B4B54] bg-white px-3 py-2 rounded-lg">
                       <div className="flex items-start gap-2">
-                        <span>🔄</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
                         <span>
                           <strong>بدائل: </strong>
                           {arabicOnly(ex.alternative)}
@@ -153,9 +153,9 @@ export default function WorkoutSection({
                           e.stopPropagation();
                           setSelectedGuideExercise(ex.exercise_name);
                         }}
-                        className="text-[11px] font-bold text-[#F0531B] shrink-0"
+                        className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold text-[#F0531B] shrink-0"
                       >
-                        شوف البدائل ↗
+                        شوف البدائل <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5"><path d="M8 16 16 8M9 8h7v7"/></svg>
                       </button>
                     </div>
                   )}

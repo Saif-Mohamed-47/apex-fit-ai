@@ -12,51 +12,52 @@ interface FoodAlternative {
 
 const LOCAL_SWAPS: FoodAlternative[] = [
   {
-    category: 'Protein Swap',
-    original: '150g Grilled Chicken (35g P, 165 kcal)',
-    swap: '140g Canned Tuna in Water (34g P, 150 kcal)',
-    macros: '34g Protein | 0g Carbs | 1g Fat',
-    benefit: 'Quick, high-protein alternative with zero cooking needed.'
+    category: 'بديل بروتين',
+    original: '150 جم صدور فراخ مشوية (35 جم بروتين، 165 سعرة)',
+    swap: '140 جم تونة في الماء (34 جم بروتين، 150 سعرة)',
+    macros: '34 جم بروتين · 0 كارب · 1 جم دهون',
+    benefit: 'بروتين سريع من غير طبخ ولا وقت تحضير.',
   },
   {
-    category: 'Protein Swap',
-    original: '150g Grilled Chicken (35g P, 165 kcal)',
-    swap: '200g Cottage Cheese / جبنة قريش (24g P, 190 kcal)',
-    macros: '24g Protein | 6g Carbs | 8g Fat',
-    benefit: 'Slow-digesting casein protein ideal for dinner or breakfast.'
+    category: 'بديل بروتين',
+    original: '150 جم صدور فراخ مشوية (35 جم بروتين، 165 سعرة)',
+    swap: '200 جم جبنة قريش (24 جم بروتين، 190 سعرة)',
+    macros: '24 جم بروتين · 6 كارب · 8 جم دهون',
+    benefit: 'بروتين بطيء الامتصاص، مناسب للعشا أو الفطار.',
   },
   {
-    category: 'Carb Swap',
-    original: '200g Cooked Rice (56g C, 260 kcal)',
-    swap: '250g Boiled Potatoes / بطاطس مسلوقة (52g C, 220 kcal)',
-    macros: '52g Carbs | 4g Protein | 0g Fat',
-    benefit: 'Higher satiety index and rich in potassium for muscle pumps.'
+    category: 'بديل كارب',
+    original: '200 جم رز مسلوق (56 جم كارب، 260 سعرة)',
+    swap: '250 جم بطاطس مسلوقة (52 جم كارب، 220 سعرة)',
+    macros: '52 جم كارب · 4 جم بروتين · 0 دهون',
+    benefit: 'شبع أعلى وبوتاسيوم أكتر، بيساعد ضخ العضلة.',
   },
   {
-    category: 'Carb Swap',
-    original: '200g Cooked Rice (56g C, 260 kcal)',
-    swap: '70g Whole Oats / شوفان (46g C, 270 kcal)',
-    macros: '46g Carbs | 10g Protein | 5g Fat',
-    benefit: 'High fiber content for sustained energy release during workouts.'
-  }
+    category: 'بديل كارب',
+    original: '200 جم رز مسلوق (56 جم كارب، 260 سعرة)',
+    swap: '70 جم شوفان (46 جم كارب، 270 سعرة)',
+    macros: '46 جم كارب · 10 جم بروتين · 5 جم دهون',
+    benefit: 'ألياف عالية وطاقة مستمرة طول التمرين.',
+  },
 ];
 
 export default function FoodSwapWidget() {
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const selected = LOCAL_SWAPS[selectedIdx];
 
   return (
-    <div className="bg-[#141619] border border-white/10 rounded-2xl p-5 space-y-4 shadow-xl">
-      <div className="flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <span className="text-xl">🥗</span>
+    <div className="bg-white border border-[#E9E9EB] rounded-3xl p-5 space-y-4 mt-3">
+      <div className="flex justify-between items-start gap-3">
+        <div className="flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-[#F0531B]"><path d="M4.5 11.5h15a7.5 7.5 0 0 1-15 0Z"/><path d="M9 7.5c0-1.6 1.2-2.8 2.8-2.8"/></svg>
           <div>
-            <h4 className="font-bold text-sm text-white">Local Meal & Macro Swapper</h4>
-            <p className="text-[10px] text-gray-400">Match your macros with Egyptian & Arab staple foods</p>
+            <h4 className="font-bold text-[15px] text-[#131316]">بدّل أكلك من غير ما تكسر الدايت</h4>
+            <p className="text-[11.5px] text-[#7B7B84] mt-0.5">بدائل من أكل البيت المصري والعربي</p>
           </div>
         </div>
 
-        <span className="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full text-[10px] font-bold uppercase">
-          Flexible Dieting
+        <span className="shrink-0 px-2.5 py-1 bg-[#FFF0E9] text-[#F0531B] rounded-full text-[10.5px] font-bold">
+          دايت مرن
         </span>
       </div>
 
@@ -65,34 +66,23 @@ export default function FoodSwapWidget() {
           <button
             key={idx}
             onClick={() => setSelectedIdx(idx)}
-            className={`p-2.5 rounded-xl text-left border transition-all text-xs ${
+            className={`p-2.5 rounded-xl text-right border transition-all text-xs ${
               selectedIdx === idx
-                ? 'bg-blue-600/20 border-blue-500/40 text-white shadow-[0_0_15px_rgba(59,130,246,0.2)]'
-                : 'bg-[#0A0B0D] border-white/5 text-gray-400 hover:text-white'
+                ? 'bg-[#FFF0E9] border-[#F0531B]/40 text-[#131316]'
+                : 'bg-[#F4F4F5] border-transparent text-[#7B7B84]'
             }`}
           >
-            <p className="font-bold truncate">{swap.swap.split('(')[0]}</p>
-            <p className="text-[10px] text-gray-500 mt-0.5">{swap.category}</p>
+            <p className="font-bold truncate text-[12px]">{swap.swap.split('(')[0]}</p>
+            <p className="text-[10px] text-[#9A9AA2] mt-0.5">{swap.category}</p>
           </button>
         ))}
       </div>
 
-      {/* Selected Swap Card */}
-      <div className="bg-[#0A0B0D] border border-white/10 rounded-xl p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-red-400 line-through">{LOCAL_SWAPS[selectedIdx].original}</span>
-          <span className="text-xs text-gray-400">➡️ Swap to</span>
-        </div>
-
-        <p className="font-bold text-emerald-400 text-sm">{LOCAL_SWAPS[selectedIdx].swap}</p>
-
-        <div className="flex items-center justify-between text-xs pt-2 border-t border-white/5 text-gray-300">
-          <span className="font-mono text-blue-300">{LOCAL_SWAPS[selectedIdx].macros}</span>
-        </div>
-
-        <p className="text-[11px] text-gray-400 italic bg-white/5 p-2 rounded-lg">
-          💡 {LOCAL_SWAPS[selectedIdx].benefit}
-        </p>
+      <div className="bg-[#F4F4F5] rounded-2xl p-4 space-y-2.5">
+        <p className="text-[11.5px] text-[#9A9AA2] line-through">{selected.original}</p>
+        <p className="font-bold text-[#F0531B] text-[13.5px]">{selected.swap}</p>
+        <p className="text-[11.5px] text-[#4B4B54] pt-2 border-t border-[#E4E4E7]">{selected.macros}</p>
+        <p className="text-[11.5px] text-[#7B7B84] bg-white p-2 rounded-lg"><span className="inline-flex items-start gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#F0531B]"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6V16h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/></svg><span>{selected.benefit}</span></span></p>
       </div>
     </div>
   );

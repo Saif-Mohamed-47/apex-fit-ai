@@ -33,7 +33,7 @@ const DumbbellIcon = () => (
 );
 
 const CloseIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400 hover:text-white">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#7B7B84] hover:text-[#131316]">
     <line x1="18" y1="6" x2="6" y2="18"></line>
     <line x1="6" y1="6" x2="18" y2="18"></line>
   </svg>
@@ -47,15 +47,15 @@ const SendIcon = () => (
 );
 
 const VerifiedTargetsCard = ({ targets }: { targets: VerifiedTargets }) => (
-  <div className="mb-2 p-3 bg-[#1E232A] border border-[#3B82F6]/30 rounded-xl text-xs text-gray-200 shadow-md">
-    <div className="flex items-center gap-1.5 font-bold text-[#60A5FA] mb-1.5">
+  <div className="mb-2 p-3 bg-[#F4F4F5] border border-[#3B82F6]/30 rounded-xl text-xs text-[#4B4B54] shadow-md">
+    <div className="flex items-center gap-1.5 font-bold text-[#F0531B] mb-1.5">
       <span className="w-2 h-2 rounded-full bg-[#3B82F6] animate-pulse"></span>
       VERIFIED SYSTEM TARGETS
     </div>
-    <div className="grid grid-cols-2 gap-1.5 text-gray-300">
-      <div><span className="text-gray-400">Protein:</span> <strong className="text-white">{targets.protein_g}g</strong></div>
-      <div><span className="text-gray-400">Calories:</span> <strong className="text-white">{targets.target_calories} kcal</strong></div>
-      <div className="col-span-2"><span className="text-gray-400">Split:</span> <strong className="text-white">{targets.workout_split}</strong></div>
+    <div className="grid grid-cols-2 gap-1.5 text-[#4B4B54]">
+      <div><span className="text-[#7B7B84]">Protein:</span> <strong className="text-[#131316]">{targets.protein_g}g</strong></div>
+      <div><span className="text-[#7B7B84]">Calories:</span> <strong className="text-[#131316]">{targets.target_calories} kcal</strong></div>
+      <div className="col-span-2"><span className="text-[#7B7B84]">Split:</span> <strong className="text-[#131316]">{targets.workout_split}</strong></div>
     </div>
   </div>
 );
@@ -291,10 +291,10 @@ export default function ChatWidget({
       <button 
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0E1013] border-2 shadow-[0_8px_30px_rgba(0,0,0,0.8),0_0_20px_rgba(59,130,246,0.35)] hover:shadow-[0_8px_35px_rgba(59,130,246,0.6)] flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer ${
+        className={`group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 shadow-[0_8px_30px_rgba(0,0,0,0.8),0_0_20px_rgba(59,130,246,0.35)] hover:shadow-[0_8px_35px_rgba(59,130,246,0.6)] flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer ${
           isFemaleCoach 
             ? 'border-pink-500/80 hover:border-pink-400' 
-            : 'border-blue-500/80 hover:border-blue-400'
+            : 'border-[#F0531B]/70 hover:border-[#F0531B]'
         } ${isOpen ? 'hidden' : 'flex'}`}
         aria-label="تحدث مع كوتش Apex Fit AI"
       >
@@ -311,27 +311,27 @@ export default function ChatWidget({
         </div>
 
         {/* Live Online Glowing Beacon */}
-        <span className="absolute bottom-0 right-0 w-4 h-4 bg-emerald-400 border-2 border-[#0E1013] rounded-full shadow-md animate-pulse"></span>
+        <span className="absolute bottom-0 right-0 w-4 h-4 bg-[#F0531B] border-2 border-[#0E1013] rounded-full shadow-md animate-pulse"></span>
 
         {/* Athletic AI Spark Capsule Badge */}
-        <span className={`absolute -top-1 -left-1 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-lg border border-white/20 flex items-center gap-0.5 ${
+        <span className={`absolute -top-1 -left-1 text-[#131316] text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-lg border border-[#E4E4E7] flex items-center gap-0.5 ${
           isQuotaExceeded 
             ? 'bg-gradient-to-r from-rose-600 to-red-600'
             : isFemaleCoach 
               ? 'bg-gradient-to-r from-pink-600 to-rose-600' 
-              : 'bg-gradient-to-r from-blue-600 to-indigo-600'
+              : 'bg-gradient-to-r from-[#F0531B] to-[#D9450F]'
         }`}>
           <span>{isQuotaExceeded ? '🔒' : '⚡'}</span>
           <span>{isQuotaExceeded ? '0/5' : 'AI'}</span>
         </span>
 
         {/* Hover Tooltip (Extends towards the left into empty space) */}
-        <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-[#0E1013]/95 border border-white/15 px-3 py-1.5 rounded-xl shadow-2xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 backdrop-blur-md hidden sm:block">
+        <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-white/95 border border-[#E9E9EB] px-3 py-1.5 rounded-xl shadow-2xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 backdrop-blur-md hidden sm:block">
           <div className="flex items-center gap-1.5 leading-none">
-            <span className="text-xs font-black text-white">{coachTitle}</span>
-            <span className="text-[9px] font-bold text-emerald-400">🟢 متصل</span>
+            <span className="text-xs font-black text-[#131316]">{coachTitle}</span>
+            <span className="text-[9px] font-bold text-[#F0531B]">🟢 متصل</span>
           </div>
-          <span className="text-[10px] text-gray-300 block mt-1">
+          <span className="text-[10px] text-[#4B4B54] block mt-1">
             {isQuotaExceeded ? 'انتهت كوتة الرسائل اليومية' : 'اضغط للتحدث مع الكوتش'}
           </span>
         </div>
@@ -339,7 +339,7 @@ export default function ChatWidget({
 
       {/* Chat Panel Window (Anchored cleanly to Far Bottom-Right) */}
       <div 
-        className={`w-[92vw] sm:w-96 bg-[#0E1013] border border-white/15 rounded-3xl shadow-2xl flex flex-col h-[520px] transition-all duration-300 ease-in-out origin-bottom-right overflow-hidden ${
+        className={`w-[92vw] sm:w-96 bg-white border border-[#E9E9EB] rounded-3xl shadow-2xl flex flex-col h-[520px] transition-all duration-300 ease-in-out origin-bottom-right overflow-hidden ${
           isOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'
         }`}
         style={{
@@ -349,10 +349,10 @@ export default function ChatWidget({
         }}
       >
         {/* Header */}
-        <div className="p-4 border-b border-white/10 flex justify-between items-center text-white bg-gradient-to-r from-[#171A21] to-[#0E1013]">
+        <div className="p-4 border-b border-[#E9E9EB] flex justify-between items-center text-[#131316] bg-gradient-to-r from-[#171A21] to-[#0E1013]">
           <div className="flex items-center gap-3">
             <div className={`relative w-10 h-10 rounded-full overflow-hidden border-2 shrink-0 ${
-              isFemaleCoach ? 'border-pink-500/60 shadow-[0_0_12px_rgba(236,72,153,0.3)]' : 'border-blue-500/60 shadow-[0_0_12px_rgba(59,130,246,0.3)]'
+              isFemaleCoach ? 'border-pink-500/60 shadow-[0_0_12px_rgba(236,72,153,0.3)]' : 'border-[#F0531B]/60 shadow-[0_0_12px_rgba(240,83,27,0.3)]'
             }`}>
               <Image 
                 src={coachImage} 
@@ -364,10 +364,10 @@ export default function ChatWidget({
             <div>
               <div className="flex items-center gap-1.5 leading-tight">
                 <span className="text-sm font-black">{coachTitle}</span>
-                <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded-full border border-emerald-500/30">Live AI</span>
+                <span className="text-[9px] bg-[#F0531B]/20 text-[#F0531B] px-1.5 py-0.2 rounded-full border border-[#F0531B]/30">Live AI</span>
               </div>
               <div className="flex items-center gap-2 mt-0.5">
-                <p className="text-[10px] text-gray-400 font-normal">
+                <p className="text-[10px] text-[#7B7B84] font-normal">
                   {userGender === 'female' ? '🌸 للمتدربات' : '⚡ للمتدربين'}
                 </p>
                 {isUnlimited ? (
@@ -379,7 +379,7 @@ export default function ChatWidget({
                   <span className={`text-[9px] px-1.5 py-0.2 rounded-full border font-bold flex items-center gap-0.5 ${
                     remainingQuota === 0
                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-                      : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                      : 'bg-[#F0531B]/20 text-[#F0531B] border-[#F0531B]/30'
                   }`}>
                     <span>⚡</span>
                     <span>كوتة اليوم: {remainingQuota}/5</span>
@@ -391,7 +391,7 @@ export default function ChatWidget({
           <button 
             type="button"
             onClick={() => setIsOpen(false)} 
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-[#F4F4F5] hover:bg-[#E4E4E7] flex items-center justify-center transition-colors"
             aria-label="إغلاق المحادثة"
           >
             <CloseIcon />
@@ -405,12 +405,12 @@ export default function ChatWidget({
               <div className={`p-4 rounded-2xl text-xs border leading-relaxed ${
                 userGender === 'female'
                   ? 'bg-pink-950/20 border-pink-500/20 text-pink-100'
-                  : 'bg-blue-950/20 border-blue-500/20 text-blue-100'
+                  : 'bg-[#FFF0E9] border-[#F0531B]/25 text-[#8A3A16]'
               }`}>
                 <p className="font-black text-sm mb-1.5 flex items-center gap-1.5">
                   <span>{userGender === 'female' ? 'أهلاً بيكي يا بطلة! 💖' : 'أهلاً بيك يا وحش! ⚡'}</span>
                 </p>
-                <p className="text-gray-300 leading-relaxed">
+                <p className="text-[#4B4B54] leading-relaxed">
                   {userGender === 'female'
                     ? 'أنا معاكي خطوة بخطوة؛ اسأليني في أي وقت عن تكنيك التمارين، بدائل الأجهزة، أو تعديل السعرات والماكروز بدقة.'
                     : 'أنا معاك خطوة بخطوة؛ اسألني عن التكنيك الصح، أوزان التمارين، بدائل الأجهزة بالدمبل، أو تظبيط الماكروز والبروتين.'}
@@ -419,7 +419,7 @@ export default function ChatWidget({
 
               {/* Quick Prompt Chips */}
               <div className="space-y-1.5 pt-1">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <p className="text-[10px] font-bold text-[#7B7B84] uppercase tracking-wider">
                   💡 أسئلة سريعة للكوتش:
                 </p>
                 <div className="flex flex-col gap-1.5">
@@ -428,10 +428,10 @@ export default function ChatWidget({
                       key={idx}
                       type="button"
                       onClick={() => sendMessage(prompt)}
-                      className="text-right text-xs bg-[#16191F] hover:bg-[#1E232B] text-gray-300 hover:text-white p-2.5 rounded-xl border border-white/5 hover:border-blue-500/30 transition-all text-xs flex items-center justify-between group"
+                      className="text-right text-xs bg-[#F4F4F5] hover:bg-[#F4F4F5] text-[#4B4B54] hover:text-[#131316] p-2.5 rounded-xl border border-[#E9E9EB] hover:border-[#F0531B]/30 transition-all text-xs flex items-center justify-between group"
                     >
                       <span className="truncate">{prompt}</span>
-                      <span className="text-blue-400 group-hover:translate-x-[-2px] transition-transform text-[11px]">←</span>
+                      <span className="text-[#F0531B] group-hover:translate-x-[-2px] transition-transform text-[11px]">←</span>
                     </button>
                   ))}
                 </div>
@@ -444,8 +444,8 @@ export default function ChatWidget({
               key={i} 
               className={`p-3.5 rounded-2xl text-xs sm:text-sm max-w-[88%] leading-relaxed ${
                 m.role === 'user' 
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white mr-auto shadow-md' 
-                  : 'bg-[#16191F] border border-white/10 text-gray-200 ml-auto'
+                  ? 'bg-gradient-to-r from-[#F0531B] to-[#D9450F] text-[#131316] mr-auto shadow-md' 
+                  : 'bg-[#F4F4F5] border border-[#E9E9EB] text-[#4B4B54] ml-auto'
               }`}
             >
               {m.targets && <VerifiedTargetsCard targets={m.targets} />}
@@ -460,9 +460,9 @@ export default function ChatWidget({
           ))}
 
           {isLoading && (
-            <div className="flex items-center justify-between text-xs text-blue-300 bg-[#16191F] p-3 rounded-xl border border-blue-500/20 animate-pulse">
+            <div className="flex items-center justify-between text-xs text-[#F0531B] bg-[#F4F4F5] p-3 rounded-xl border border-[#F0531B]/25 animate-pulse">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+                <span className="w-2 h-2 rounded-full bg-[#F0531B] animate-ping"></span>
                 <span>الكوتش بيكتب رده المباشر...</span>
               </div>
               <button 
@@ -498,9 +498,9 @@ export default function ChatWidget({
             </button>
           </div>
         ) : (
-          <div className="p-3 border-t border-white/10 flex gap-2 bg-[#121418]">
+          <div className="p-3 border-t border-[#E9E9EB] flex gap-2 bg-white">
             <input 
-              className="flex-1 bg-[#0A0B0D] text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm outline-none border border-white/10 focus:border-blue-500 transition-colors disabled:opacity-50" 
+              className="flex-1 bg-[#F4F4F5] text-[#131316] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm outline-none border border-[#E9E9EB] focus:border-[#F0531B] transition-colors disabled:opacity-50" 
               value={input} 
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && sendMessage()}
@@ -510,7 +510,7 @@ export default function ChatWidget({
             <button 
               type="button"
               onClick={() => sendMessage()} 
-              className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold disabled:opacity-50 transition-all flex items-center gap-1.5 shadow-lg shadow-blue-600/30 shrink-0" 
+              className="bg-[#F0531B] hover:bg-[#F0531B] text-[#131316] px-4 py-2.5 rounded-xl text-xs font-bold disabled:opacity-50 transition-all flex items-center gap-1.5 shadow-lg shadow-[#F0531B]/30 shrink-0" 
               disabled={isLoading || !input.trim()}
             >
               <span>إرسال</span>
