@@ -47,7 +47,7 @@ export default function WorkoutSection({
       </div>
 
       {/* Day tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
+      <div className="flex gap-1 overflow-x-auto p-1 rounded-2xl bg-[#F4F4F5]">
         {schedule.map((day, i) => (
           <button
             key={i}
@@ -55,7 +55,7 @@ export default function WorkoutSection({
             className={`px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${
               activeDayIndex === i
                 ? 'bg-[#F0531B] text-white'
-                : 'bg-[#F4F4F5] text-[#7B7B84] hover:text-[#131316]'
+                : 'text-[#7B7B84] hover:text-[#131316]'
             }`}
           >
             {dayAr(day.day).title}
@@ -99,16 +99,6 @@ export default function WorkoutSection({
                 <span className="font-bold text-[12.5px] text-[#131316] bg-white px-2.5 py-1.5 rounded-lg whitespace-nowrap">
                   {setsRepsAr(ex.sets_reps)}
                 </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedGuideExercise(ex.exercise_name);
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg bg-white text-[#F0531B] border border-[#F0531B]/25 text-[11.5px] font-bold"
-                >
-                  التكنيك
-                </button>
                 <button
                   type="button"
                   onClick={(e) => {
