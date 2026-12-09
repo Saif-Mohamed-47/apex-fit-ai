@@ -33,46 +33,28 @@ export default function ExerciseTechniqueSheet({
         style={{ fontFamily: 'var(--font-tajawal), system-ui, sans-serif' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
-          <div className="min-w-0">
-            <h2 className="text-[19px] font-extrabold text-[#131316] leading-snug">
-              {exerciseAr(exerciseName)}
-            </h2>
-            {muscle ? <p className="text-[12px] text-[#7B7B84] mt-0.5">{muscleAr(muscle)}</p> : null}
-          </div>
+        <div className="relative px-5 pt-5 pb-4">
           <button
             type="button"
             onClick={onClose}
             aria-label="اقفل"
-            className="w-9 h-9 shrink-0 rounded-full bg-[#F4F4F5] text-[#7B7B84] flex items-center justify-center"
+            className="absolute top-4 left-4 w-9 h-9 rounded-full bg-[#F4F4F5] text-[#7B7B84] flex items-center justify-center"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-4 h-4">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
+
+          <div className="pe-12 sm:pe-0 sm:w-1/2">
+            <h2 className="text-[19px] font-extrabold text-[#131316] leading-snug">
+              {exerciseAr(exerciseName)}
+            </h2>
+            {muscle ? <p className="text-[12px] text-[#7B7B84] mt-0.5">{muscleAr(muscle)}</p> : null}
+          </div>
         </div>
 
-        <div className="px-5 pb-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {image ? (
-            <img
-              src={image}
-              alt={exerciseAr(exerciseName)}
-              className="w-full h-64 sm:h-80 object-cover rounded-2xl bg-[#F4F4F5]"
-            />
-          ) : (
-            <div className="w-full h-40 sm:h-80 rounded-2xl bg-[#F4F4F5] flex flex-col items-center justify-center gap-2 px-6 text-center">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#9A9AA2" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
-                <rect x="3" y="4.5" width="18" height="15" rx="3" />
-                <path d="m6 16 4-4 3 3 2-2 3 3" />
-                <circle cx="15.5" cy="9" r="1.3" />
-              </svg>
-              <p className="text-[12.5px] text-[#7B7B84] leading-relaxed">
-                الرسمة مش متوفرة للتمرين ده. الخطوات تحت كفاية تمشي بيها.
-              </p>
-            </div>
-          )}
-
-          <div className="space-y-4">
+        <div className="px-5 pb-6 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:items-start">
+          <div className="space-y-4 sm:order-1">
             <div>
               <p className="text-[12.5px] font-bold text-[#7B7B84] mb-2">الخطوات</p>
               <ol className="space-y-2.5">
@@ -93,6 +75,27 @@ export default function ExerciseTechniqueSheet({
                 <p className="text-[13px] text-[#131316] leading-relaxed">{c.mistake}</p>
               </div>
             ) : null}
+          </div>
+
+          <div className="sm:order-2">
+            {image ? (
+              <img
+                src={image}
+                alt={exerciseAr(exerciseName)}
+                className="w-full h-64 sm:h-80 object-cover rounded-2xl bg-[#F4F4F5]"
+              />
+            ) : (
+              <div className="w-full h-40 sm:h-80 rounded-2xl bg-[#F4F4F5] flex flex-col items-center justify-center gap-2 px-6 text-center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#9A9AA2" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
+                  <rect x="3" y="4.5" width="18" height="15" rx="3" />
+                  <path d="m6 16 4-4 3 3 2-2 3 3" />
+                  <circle cx="15.5" cy="9" r="1.3" />
+                </svg>
+                <p className="text-[12.5px] text-[#7B7B84] leading-relaxed">
+                  الرسمة مش متوفرة للتمرين ده. الخطوات تحت كفاية تمشي بيها.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
