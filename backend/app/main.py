@@ -1,10 +1,10 @@
-from fastapi import FastAPI, Depends, HTTPException, status, Query
+from fastapi import FastAPI, Depends, HTTPException, status, Query, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import date, timedelta
 import logging
-from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock
+from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .database import engine, get_db
@@ -21,17 +21,36 @@ app.include_router(supabase_router)
 app.include_router(payment_routes.router)
 
 @app.post("/login", response_model=schemas.Token)
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login(
+    request: Request,
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
     email = (form_data.username or "").strip().lower()
+
+    # Brute-force protection: 10 attempts per address+email per 15 minutes.
+    ratelimit.enforce(
+        ratelimit.login_limiter,
+        ratelimit.client_key(request, email),
+        "محاولات دخول كتير في وقت قصير. استنى شوية وجرب تاني.",
+    )
+
     user = db.query(models.User).filter(func.lower(models.User.email) == email).first()
-    if not user or not auth.verify_password(form_data.password, user.password_hash):
+    if not user or not user.password_hash or not auth.verify_password(form_data.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
     access_token = auth.create_access_token(data={"sub": user.email})
     return {"access_token": access_token, "token_type": "bearer"}
 
 @app.post("/users/", response_model=schemas.User)
-def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
+def create_user(request: Request, user: schemas.UserCreate, db: Session = Depends(get_db)):
+    # Signup spam protection: 5 new accounts per address per hour.
+    ratelimit.enforce(
+        ratelimit.signup_limiter,
+        ratelimit.client_key(request),
+        "عدد كبير من محاولات إنشاء الحساب. جرب تاني بعد شوية.",
+    )
+
     db_user = db.query(models.User).filter(func.lower(models.User.email) == user.email).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
