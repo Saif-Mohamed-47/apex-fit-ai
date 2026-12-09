@@ -21,3 +21,6 @@ frontend/.env.local
 backend/scripts/eval_results*.json
 backend/scripts/ab_test_results.json
 eval_review*.md
+
+# Local virtualenv (repo root)
+.venv/
