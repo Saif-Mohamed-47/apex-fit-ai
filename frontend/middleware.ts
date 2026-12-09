@@ -1,18 +1,24 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
-  const token = request.cookies.get('token');
+const ACCESS_COOKIE = 'token';
+const REFRESH_COOKIE = 'refresh_token';
 
-  // Protect routes starting with /dashboard
-  if (request.nextUrl.pathname.startsWith('/dashboard')) {
-    if (!token) {
-      return NextResponse.redirect(new URL('/auth', request.url));
-    }
+// Routes that need a signed-in user. The access token is short lived, so a
+// refresh token alone is enough to keep the session (lib/api.ts renews it).
+const PROTECTED = ['/dashboard', '/coach', '/onboarding'];
+
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const hasSession = Boolean(
+    request.cookies.get(ACCESS_COOKIE) || request.cookies.get(REFRESH_COOKIE)
+  );
+
+  if (PROTECTED.some((prefix) => pathname.startsWith(prefix)) && !hasSession) {
+    return NextResponse.redirect(new URL('/auth', request.url));
   }
 
-  // Redirect from auth if already authenticated
-  if (token && request.nextUrl.pathname === '/auth') {
+  if (hasSession && pathname === '/auth') {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
@@ -20,5 +26,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/auth'],
+  matcher: ['/dashboard/:path*', '/coach/:path*', '/onboarding', '/auth'],
 };
