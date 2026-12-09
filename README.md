@@ -24,8 +24,8 @@ Apex Fit AI is an AI-powered fitness coaching web application designed to help u
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/Sarab-47/apex-fit-ai.git
-cd "Apex Fit Ai"
+git clone https://github.com/Saif-Mohamed-47/apex-fit-ai.git
+cd apex-fit-ai
 ```
 
 ### 2. Database Setup (Local Dev Only)
