@@ -2,6 +2,17 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Legacy goal labels written before the canonical set was fixed (see docs/EVAL.md).
+GOAL_ALIASES = {
+    "fat_loss": "lose_fat",
+}
+
+
+def normalize_goal(goal):
+    """Maps legacy goal labels onto the canonical set used by the calculator."""
+    clean = str(goal).lower().strip() if goal else ""
+    return GOAL_ALIASES.get(clean, clean)
+
 def calculate_tdee(weight_kg, height_cm, age, gender, activity_level):
     # Mifflin-St Jeor
     if gender.lower() == 'male':
@@ -24,7 +35,7 @@ def calculate_tdee(weight_kg, height_cm, age, gender, activity_level):
 def calculate_macros(weight_kg, age, height_cm, gender, activity_level, goal):
     tdee = calculate_tdee(weight_kg, height_cm, age, gender, activity_level)
     
-    clean_goal = str(goal).lower().strip() if goal else ""
+    clean_goal = normalize_goal(goal)
 
     if clean_goal == "lose_fat":
         target_calories = max(1200, tdee - 500) # Floor at 1200
@@ -70,3 +81,19 @@ def calculate_macros(weight_kg, age, height_cm, gender, activity_level, goal):
         "fat_g": round(fat_g),
         "target_calories": round(target_calories)
     }
+
+
+def safe_calculate_macros(weight_kg, age, height_cm, gender, activity_level, goal, user_id=None):
+    """calculate_macros with a graceful fallback for unusable stored goals.
+
+    A single bad goal value in the database must not take down the coach chat or
+    the nutrition endpoint, so unknown labels fall back to 'maintain' and are logged.
+    """
+    try:
+        return calculate_macros(weight_kg, age, height_cm, gender, activity_level, goal)
+    except ValueError:
+        logger.warning(
+            "Unrecognised goal %r (user %s); falling back to 'maintain' targets.",
+            goal, user_id,
+        )
+        return calculate_macros(weight_kg, age, height_cm, gender, activity_level, "maintain")

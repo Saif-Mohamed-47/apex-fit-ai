@@ -3,7 +3,7 @@ import json
 import httpx
 import logging
 from typing import List, Dict, Any, AsyncGenerator, Optional
-from .base import BaseLLMProvider
+from .base import BaseLLMProvider, LLMProviderError
 
 logger = logging.getLogger(__name__)
 
@@ -45,11 +45,11 @@ class OllamaProvider(BaseLLMProvider):
             response.raise_for_status()
             data = response.json()
             return data.get("message", {}).get("content", "")
-        except httpx.TimeoutException:
-            return "The coach is taking too long to respond, please try again."
+        except httpx.TimeoutException as e:
+            raise LLMProviderError(f"Ollama request timed out after {self.timeout}s: {e}") from e
         except Exception as e:
             logger.error("Ollama provider error: %s", e)
-            return f"Error connecting to coach (Ollama): {e}"
+            raise LLMProviderError(f"Ollama request failed: {e}") from e
 
     async def stream_response(self, messages: List[Dict[str, str]]) -> AsyncGenerator[str, None]:
         url = f"{self.base_url}/api/chat"
@@ -68,8 +68,8 @@ class OllamaProvider(BaseLLMProvider):
                         chunk = data.get("message", {}).get("content", "")
                         if chunk:
                             yield chunk
-        except httpx.TimeoutException:
-            yield "The coach is taking too long to respond, please try again."
+        except httpx.TimeoutException as e:
+            raise LLMProviderError(f"Ollama stream timed out after {self.timeout}s: {e}") from e
         except Exception as e:
             logger.error("Ollama stream error: %s", e)
-            yield f"Error streaming from coach (Ollama): {e}"
+            raise LLMProviderError(f"Ollama stream failed: {e}") from e

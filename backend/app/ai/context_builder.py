@@ -114,8 +114,9 @@ def build_user_context_block(user: models.User, db: Session, max_budget_chars: O
     else:
         schedule_str = sanitize_user_data("; ".join([f"{day['day']}: {', '.join([ex['exercise_name'] for ex in day['exercises']])}" for day in schedule]))
     
-    targets = nutrition.calculate_macros(
-        user.weight_kg, user.age, user.height_cm, user.gender, user.activity_level, user.goal
+    targets = nutrition.safe_calculate_macros(
+        user.weight_kg, user.age, user.height_cm, user.gender, user.activity_level, user.goal,
+        user_id=getattr(user, "id", None)
     )
     
     today = date.today()

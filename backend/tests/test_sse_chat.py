@@ -132,6 +132,35 @@ async def test_sse_stream_graceful_client_disconnect(db_session, dummy_user):
     assert events[0]["event"] == "targets"
     assert events[1]["event"] == "chunk"
 
+@pytest.mark.asyncio
+async def test_sse_stream_emits_error_event_when_provider_fails(db_session, dummy_user):
+    db_session.add(dummy_user)
+    db_session.commit()
+
+    class FailingProvider(BaseLLMProvider):
+        async def generate_response(self, messages):
+            raise RuntimeError("provider down")
+
+        async def stream_response(self, messages):
+            raise RuntimeError("provider down")
+            yield ""  # pragma: no cover
+
+    events = []
+
+    async for event_line in stream_chat_with_coach(
+        user_message="Test provider failure",
+        conversation_history=[],
+        user=dummy_user,
+        db=db_session,
+        provider=FailingProvider()
+    ):
+        if event_line.startswith("data: "):
+            events.append(json.loads(event_line[6:].strip()))
+
+    # Targets are still deterministic and sent first, then a dedicated error event.
+    assert [e["event"] for e in events] == ["targets", "error"]
+    assert events[1]["message"]
+
 def test_sse_history_drops_system_role(db_session, dummy_user):
     from app.ai.context_builder import build_coach_messages
     db_session.add(dummy_user)

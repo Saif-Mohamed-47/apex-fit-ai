@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, HTTPException, status, Query
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from datetime import date, timedelta
 from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin
 from .database import engine, get_db
@@ -14,7 +15,8 @@ app.include_router(checkin.router)
 
 @app.post("/login", response_model=schemas.Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    user = db.query(models.User).filter(models.User.email == form_data.username).first()
+    email = (form_data.username or "").strip().lower()
+    user = db.query(models.User).filter(func.lower(models.User.email) == email).first()
     if not user or not auth.verify_password(form_data.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
@@ -23,7 +25,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 
 @app.post("/users/", response_model=schemas.User)
 def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
-    db_user = db.query(models.User).filter(models.User.email == user.email).first()
+    db_user = db.query(models.User).filter(func.lower(models.User.email) == user.email).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
 
@@ -68,13 +70,14 @@ def get_nutrition_target(current_user: models.User = Depends(auth.get_current_us
             "target_calories": round(current_user.custom_calories),
             "is_custom_coach_override": True
         }
-    target = nutrition.calculate_macros(
+    target = nutrition.safe_calculate_macros(
         current_user.weight_kg,
         current_user.age,
         current_user.height_cm,
         current_user.gender,
         current_user.activity_level,
-        current_user.goal
+        current_user.goal,
+        user_id=current_user.id
     )
     target["is_custom_coach_override"] = False
     return target
@@ -185,15 +188,6 @@ def get_adaptive_recommendation_endpoint(
 ):
     return adaptive.get_adaptive_recommendation(current_user.id, exercise_name, db)
 
-@app.delete("/workout-logs/test-cleanup/", status_code=status.HTTP_204_NO_CONTENT)
-def cleanup_workout_logs(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(auth.get_current_user)
-):
-    db.query(models.WorkoutLog).filter(models.WorkoutLog.user_id == current_user.id).delete()
-    db.commit()
-    return None
-
 from fastapi.responses import StreamingResponse
 
 def check_and_increment_ai_quota(current_user: models.User, db: Session):
@@ -225,12 +219,18 @@ async def chat_with_coach_endpoint(
     current_user: models.User = Depends(auth.get_current_user)
 ):
     check_and_increment_ai_quota(current_user, db)
-    reply = await ai_chat.chat_with_coach(
-        user_message=request.message, 
-        conversation_history=request.history, 
-        user=current_user, 
-        db=db
-    )
+    try:
+        reply = await ai_chat.chat_with_coach(
+            user_message=request.message, 
+            conversation_history=request.history, 
+            user=current_user, 
+            db=db
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="تعذر الوصول إلى المدرب الذكي الآن. جرّب مرة أخرى بعد لحظات."
+        ) from exc
     return {"reply": reply}
 
 @app.post("/chat/stream")
@@ -256,6 +256,9 @@ def checkout_subscription(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
+    if req.plan_id not in ("pro", "vip_coach"):
+        raise HTTPException(status_code=400, detail="Unknown plan_id. Expected 'pro' or 'vip_coach'.")
+
     txn_id = f"APEX-TXN-{secrets.token_hex(4).upper()}"
     coach_code = None
 
@@ -266,29 +269,11 @@ def checkout_subscription(
 
     if req.plan_id == "vip_coach":
         coach = db.query(models.User).filter(models.User.role == "coach").first()
-        if not coach:
-            coach = models.User(
-                email="master_coach@apexfit.ai",
-                password_hash=auth.get_password_hash("CoachPass123!"),
-                role="coach",
-                age=32,
-                weight_kg=85.0,
-                height_cm=180.0,
-                gender="male",
-                goal="gain_muscle",
-                activity_level="very_active",
-                training_experience_months=72,
-                days_per_week=5,
-                invite_code="COACH-VIP-ELITE"
-            )
-            db.add(coach)
+        if coach:
+            current_user.coach_id = coach.id
+            coach_code = coach.invite_code or "COACH-VIP-ACTIVE"
             db.commit()
-            db.refresh(coach)
-
-        current_user.coach_id = coach.id
-        coach_code = coach.invite_code or "COACH-VIP-ACTIVE"
-        db.commit()
-        db.refresh(current_user)
+            db.refresh(current_user)
 
     return {
         "status": "success",
@@ -296,7 +281,8 @@ def checkout_subscription(
         "payment_method": req.payment_method,
         "transaction_id": txn_id,
         "assigned_coach_code": coach_code,
-        "message": "تم تأكيد عملية الدفع وتفعيل الاشتراك بنجاح!"
+        "message": "تم تأكيد عملية الدفع وتفعيل الاشتراك بنجاح!" if coach_code or req.plan_id == "pro"
+        else "تم تفعيل الباقة، وسيتم تعيين كابتن مدرب لحسابك في أقرب وقت."
     }
 
 

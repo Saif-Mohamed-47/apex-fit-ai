@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional
 from datetime import date, datetime
 from enum import Enum
@@ -34,9 +34,28 @@ class UserBase(BaseModel):
     invite_code: Optional[str] = None
     coach_id: Optional[int] = None
 
+MIN_PASSWORD_LENGTH = 8
+
 class UserCreate(UserBase):
     password: str
     coach_invite_code: Optional[str] = None
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        """Emails are matched case-insensitively, so store one canonical form."""
+        cleaned = (value or "").strip().lower()
+        local, _, domain = cleaned.partition("@")
+        if not local or "." not in domain:
+            raise ValueError("Invalid email address")
+        return cleaned
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_length(cls, value: str) -> str:
+        if len(value) < MIN_PASSWORD_LENGTH:
+            raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+        return value
 
 class User(UserBase):
     id: int

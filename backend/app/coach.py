@@ -146,7 +146,7 @@ def add_client_by_email(
     db: Session = Depends(database.get_db),
     coach: models.User = Depends(get_current_coach)
 ):
-    target = db.query(models.User).filter(models.User.email == req.email.strip().lower()).first()
+    target = db.query(models.User).filter(func.lower(models.User.email) == req.email.strip().lower()).first()
     if not target:
         raise HTTPException(status_code=404, detail="البريد الإلكتروني غير مسجل في منصة Apex Fit AI. يرجى تسجيل المتدرب أولاً.")
     if target.role == "coach":

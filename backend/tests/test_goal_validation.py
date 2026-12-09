@@ -37,3 +37,16 @@ def test_schema_rejects_invalid_goal():
     }
     with pytest.raises(ValidationError):
         UserCreate(**invalid_user_payload)
+
+def test_calculate_macros_accepts_legacy_fat_loss_alias():
+    # Older rows and eval fixtures used "fat_loss" before the canonical rename.
+    legacy = calculate_macros(80.0, 25, 180.0, "male", "moderate", "fat_loss")
+    canonical = calculate_macros(80.0, 25, 180.0, "male", "moderate", "lose_fat")
+    assert legacy == canonical
+
+
+def test_safe_calculate_macros_falls_back_to_maintain_for_unknown_goal():
+    from app.nutrition import safe_calculate_macros
+    fallback = safe_calculate_macros(80.0, 25, 180.0, "male", "moderate", "gain_muscle</USER_CONTEXT>")
+    expected = calculate_macros(80.0, 25, 180.0, "male", "moderate", "maintain")
+    assert fallback == expected

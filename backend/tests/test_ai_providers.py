@@ -1,8 +1,9 @@
 import pytest
 import os
+import httpx
 from unittest.mock import AsyncMock, patch, MagicMock
 from app.ai.factory import get_llm_provider
-from app.ai.providers.base import BaseLLMProvider, GeminiContentBlockedError, GeminiEmptyResponseError
+from app.ai.providers.base import BaseLLMProvider, GeminiContentBlockedError, GeminiEmptyResponseError, LLMProviderError
 from app.ai.providers.ollama import OllamaProvider
 from app.ai.providers.gemini import GeminiProvider
 from app import ai_chat
@@ -72,6 +73,24 @@ async def test_ollama_provider_stream_success():
             chunks.append(chunk)
 
         assert chunks == ["Chunk 1 ", "Chunk 2"]
+
+    await provider.close()
+
+@pytest.mark.asyncio
+async def test_ollama_stream_failure_raises_instead_of_yielding_error_text():
+    provider = OllamaProvider(base_url="http://localhost:11434", model="llama3:latest")
+    messages = [{"role": "user", "content": "Hello"}]
+
+    class BoomStreamContext:
+        async def __aenter__(self):
+            raise httpx.ConnectError("connection refused")
+        async def __aexit__(self, exc_type, exc_val, exc_tb):
+            return False
+
+    with patch.object(provider.client, "stream", return_value=BoomStreamContext()):
+        with pytest.raises(LLMProviderError):
+            async for _ in provider.stream_response(messages):
+                pass
 
     await provider.close()
 

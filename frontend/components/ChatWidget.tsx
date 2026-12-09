@@ -206,6 +206,18 @@ export default function ChatWidget({
                   }
                   return copy;
                 });
+              } else if (payload.event === 'error') {
+                // Upstream provider failure: never render it as coach prose
+                setMessages(prev => {
+                  const copy = [...prev];
+                  if (copy[assistantIndex]) {
+                    copy[assistantIndex] = {
+                      ...copy[assistantIndex],
+                      content: payload.message || 'تعذر الوصول إلى المدرب الذكي الآن. جرّب مرة أخرى بعد لحظات.'
+                    };
+                  }
+                  return copy;
+                });
               } else if (payload.event === 'flag') {
                 // Validator flag (only flags, never rewrites text)
                 if (payload.mismatch) {

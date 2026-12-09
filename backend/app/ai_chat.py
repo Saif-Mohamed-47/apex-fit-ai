@@ -65,9 +65,9 @@ async def stream_chat_with_coach(
         provider = get_llm_provider()
 
     # 1. Calculate verified targets deterministically
-    calc_goal = "gain_muscle" if "USER_CONTEXT" in user.goal else user.goal
-    macros = nutrition.calculate_macros(
-        user.weight_kg, user.age, user.height_cm, user.gender, user.activity_level, calc_goal
+    macros = nutrition.safe_calculate_macros(
+        user.weight_kg, user.age, user.height_cm, user.gender, user.activity_level, user.goal,
+        user_id=getattr(user, "id", None)
     )
     rec = workout.get_workout_recommendation(
         user.training_experience_months, 
@@ -114,5 +114,5 @@ async def stream_chat_with_coach(
         return
     except Exception as e:
         logger.error("Error during SSE chat streaming: %s", e)
-        err_payload = json.dumps({"event": "error", "message": "An error occurred while streaming coach response."}, ensure_ascii=False)
+        err_payload = json.dumps({"event": "error", "message": "تعذر الوصول إلى المدرب الذكي الآن. جرّب مرة أخرى بعد لحظات."}, ensure_ascii=False)
         yield f"data: {err_payload}\n\n"

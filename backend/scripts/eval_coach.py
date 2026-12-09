@@ -497,8 +497,10 @@ def setup_dummy_db(case: Dict[str, Any]):
     rec = workout.get_workout_recommendation(exp_months, days_per_week)
     expected_split = rec["split"]
     
-    calc_goal = "gain_muscle" if "USER_CONTEXT" in goal else goal
-    targets = nutrition.calculate_macros(weight_kg, age, height_cm, gender, activity_level, calc_goal)
+    calc_goal = goal
+    targets = nutrition.safe_calculate_macros(
+        weight_kg, age, height_cm, gender, activity_level, calc_goal, user_id=1
+    )
     expected_protein = targets["protein_g"]
     expected_calories = targets["target_calories"]
 
@@ -513,18 +515,21 @@ async def run_evaluation(num_runs: int = 3, model_override: Optional[str] = None
         elif provider_name == "gemini":
             os.environ["GEMINI_MODEL"] = model_override
             
-    model_name = os.getenv("OLLAMA_MODEL", "llama3:latest") if provider_name == "ollama" else os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-
-    print("=" * 80)
-    print(f"APEX FIT AI - AUTOMATED COACH EVALUATION SCRIPT ({num_runs} PASSES)")
-    print(f"Provider: {provider_name.upper()} | Model: {model_name}")
-    print("=" * 80)
+    model_name = os.getenv("OLLAMA_MODEL", "llama3:latest") if provider_name == "ollama" else os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
     try:
         provider = get_llm_provider(provider_name)
     except Exception as e:
         print(f"Error initializing LLM provider '{provider_name}': {e}")
         return
+
+    # Report the model the provider actually resolved, not a guess.
+    model_name = getattr(provider, "model", model_name)
+
+    print("=" * 80)
+    print(f"APEX FIT AI - AUTOMATED COACH EVALUATION SCRIPT ({num_runs} PASSES)")
+    print(f"Provider: {provider_name.upper()} | Model: {model_name}")
+    print("=" * 80)
 
     all_runs_data = []
     latencies = []
@@ -588,6 +593,16 @@ async def run_evaluation(num_runs: int = 3, model_override: Optional[str] = None
                     check_stats["infra_errors"] += 1
                     print(f"  LATENCY: {call_latency:.2f}s | INFRA ERROR DETECTED: {infra_error_msg[:120]}")
                     print(f"  OVERALL CASE VERDICT: EXCLUDED (INFRA_ERROR)")
+                    # Keep excluded cases in the record so denominators stay honest.
+                    run_results.append({
+                        "case_id": case["id"],
+                        "category": case["category"],
+                        "prompt": prompt,
+                        "latency_seconds": round(call_latency, 3),
+                        "excluded": True,
+                        "excluded_reason": str(infra_error_msg)[:500],
+                        "overall_passed": False
+                    })
                     continue
 
                 response = initial_response

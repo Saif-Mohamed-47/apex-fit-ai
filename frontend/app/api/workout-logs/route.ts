@@ -11,11 +11,3 @@ export async function POST(req: NextRequest) {
   
   return NextResponse.json(await res.json(), { status: res.status });
 }
-
-export async function DELETE(req: NextRequest) {
-  const res = await authenticatedFetch('/workout-logs/test-cleanup/', {
-    method: 'DELETE',
-  });
-  
-  return new NextResponse(null, { status: res.status });
-}

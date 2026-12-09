@@ -1,8 +1,11 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
+import logging
 import os
 from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
 
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
 
@@ -15,8 +18,13 @@ try:
     # Test connection
     with engine.connect() as conn:
         pass
-except Exception:
+except Exception as exc:
     # Fallback to local SQLite if PostgreSQL container is not running
+    logger.warning(
+        "Could not connect to DATABASE_URL (%s): %s. Falling back to local SQLite ./apexfit.db.",
+        DATABASE_URL,
+        exc,
+    )
     DATABASE_URL = "sqlite:///./apexfit.db"
     engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 
@@ -57,7 +65,7 @@ def init_db_migrations():
                         conn.execute(text("ALTER TABLE users ADD COLUMN phone_number VARCHAR"))
                     conn.commit()
     except Exception as e:
-        pass
+        logger.warning("SQLite column migration skipped: %s", e)
 
 init_db_migrations()
 
