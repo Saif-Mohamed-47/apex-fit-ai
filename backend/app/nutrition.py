@@ -272,11 +272,14 @@ def calculate_macros(
 
     requested_calories = tdee + adjustment
     target_calories = max(MIN_CALORIES, requested_calories)
-    calorie_floor_applied = target_calories != round(requested_calories)
+    # The floor applied only when the goal would have gone below it. Comparing
+    # the rounded numbers instead flagged every target that was not a whole
+    # calorie, and told the user the floor moved a number it never touched.
+    calorie_floor_applied = requested_calories < MIN_CALORIES
     if calorie_floor_applied:
         notes.append(
             f"رفعنا التارجت لأقل حد آمن ({MIN_CALORIES} كالوري)، لأن هدفك كان "
-            "هيقل عنه."
+            f"هيطلعه {round(requested_calories)} كالوري."
         )
 
     # --- protein ---------------------------------------------------------

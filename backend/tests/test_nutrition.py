@@ -158,6 +158,20 @@ def test_a_calorie_target_is_never_planned_below_the_floor():
     )
     assert result["target_calories"] >= MIN_CALORIES
     assert result["calculation"]["calorie_floor_applied"] is True
+    assert any("أقل حد آمن" in note for note in result["notes"])
+
+
+def test_a_target_well_above_the_floor_does_not_claim_the_floor_moved_it():
+    # 2601 - (82.4 * 0.5% * 1100) = 2147.8, so the target lands between two
+    # whole calories. The floor must not take credit for a number it never
+    # touched just because that number is not round.
+    result = macros(
+        "lose_fat", weight_kg=82.4, lifestyle_activity="mixed", days_per_week=4,
+        measured_expenditure_kcal=2601,
+    )
+    assert result["target_calories"] > MIN_CALORIES
+    assert result["calculation"]["calorie_floor_applied"] is False
+    assert not any("أقل حد آمن" in note for note in result["notes"])
 
 
 # --- macros ------------------------------------------------------------------
