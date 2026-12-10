@@ -592,16 +592,6 @@ export default function CoachDashboardPage() {
                             </div>
                           </div>
                         </div>
-
-                        {/* Expel / Remove Client Action */}
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveClient(client)}
-                          title="طرد / إلغاء اشتراك المتدرب"
-                          className="w-8 h-8 rounded-xl bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30 flex items-center justify-center transition-all hover:scale-105 shrink-0"
-                        >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                        </button>
                       </div>
 
                       <div className="space-y-1 text-[11.5px]">
@@ -661,6 +651,14 @@ export default function CoachDashboardPage() {
                           التفاصيل
                         </button>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveClient(client)}
+                        className="w-full pt-1 text-[11px] font-bold text-[#7B7B84] hover:text-[#131316] transition-colors"
+                      >
+                        إزالة المتدرب من قائمتي
+                      </button>
 
                     </div>
                   );
