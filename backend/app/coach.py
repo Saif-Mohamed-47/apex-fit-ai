@@ -203,7 +203,7 @@ def join_coach(
 
     current_user.coach_id = coach.id
     current_user.coach_joined_date = clock.app_today()
-    current_user.subscription_expires_at = clock.app_today() + timedelta(days=30)
+    current_user.subscription_expires_at = clock.add_months(clock.app_today(), 1)
     # The coach hears about it in the same transaction that links the trainee,
     # so a link that fails leaves no notice saying someone joined.
     db.add(notifications.trainee_joined_message(coach, current_user, invite.id))
@@ -249,7 +249,7 @@ def get_coach_clients(
         last_date = str(latest_log.logged_at.date()) if latest_log else None
 
         joined_str = str(client.coach_joined_date) if client.coach_joined_date else str(clock.app_today())
-        expiry_str = str(client.subscription_expires_at) if client.subscription_expires_at else str(clock.app_today() + timedelta(days=30))
+        expiry_str = str(client.subscription_expires_at) if client.subscription_expires_at else str(clock.add_months(clock.app_today(), 1))
 
         summaries.append(
             schemas.ClientSummary(

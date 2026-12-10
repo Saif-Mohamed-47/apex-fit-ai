@@ -97,7 +97,7 @@ def create_user(request: Request, user: schemas.UserCreate, db: Session = Depend
     if coach_id:
         user_data["coach_id"] = coach_id
         user_data["coach_joined_date"] = clock.app_today()
-        user_data["subscription_expires_at"] = clock.app_today() + timedelta(days=30)
+        user_data["subscription_expires_at"] = clock.add_months(clock.app_today(), 1)
 
     new_user = models.User(email=user.email, password_hash=hashed_password, **user_data)
     db.add(new_user)

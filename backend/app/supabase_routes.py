@@ -56,7 +56,7 @@ def create_supabase_profile(
     if coach_id:
         new_user.coach_id = coach_id
         new_user.coach_joined_date = clock.app_today()
-        new_user.subscription_expires_at = clock.app_today() + timedelta(days=30)
+        new_user.subscription_expires_at = clock.add_months(clock.app_today(), 1)
 
     db.add(new_user)
     # Flushed, not committed: the code and the coach's notice are written in the

@@ -10,6 +10,7 @@ shows the wrong day's meals late at night.
 warning instead of breaking every request.
 """
 
+import calendar
 import logging
 import os
 from datetime import date, datetime, time, timedelta
@@ -41,6 +42,22 @@ def app_now() -> datetime:
 def app_today() -> date:
     """The current date in the app timezone."""
     return app_now().date()
+
+
+def add_months(day: date, months: int) -> date:
+    """The same day some calendar months later, clamped to the month's end.
+
+    A license bought on 10 December ends on 10 January, not 9 January, and one
+    bought on 31 January ends on 28 (or 29) February instead of spilling into
+    March.
+    """
+    if months == 0:
+        return day
+    index = day.month - 1 + months
+    year = day.year + index // 12
+    month = index % 12 + 1
+    last = calendar.monthrange(year, month)[1]
+    return date(year, month, min(day.day, last))
 
 
 def app_day_bounds_utc(day: date = None) -> tuple:

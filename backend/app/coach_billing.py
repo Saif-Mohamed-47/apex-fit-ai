@@ -263,11 +263,26 @@ def approve_activation(
     today = clock.app_today()
     start = coach.subscription_expires_at if coach.subscription_expires_at and coach.subscription_expires_at > today else today
     coach.is_coach_active = True
-    coach.subscription_expires_at = start + timedelta(days=30 * max(row.plan_months, 1))
+    months = max(row.plan_months, 1)
+    coach.subscription_expires_at = clock.add_months(start, months)
 
     row.status = "approved"
     row.reviewed_at = datetime.utcnow()
     row.reviewed_by = admin.id
+
+    # The license history is what the owner reads months later to see who turned
+    # a license on and when, so an approval leaves the same row the manual path
+    # does instead of a hole in it.
+    db.add(
+        models.CoachLicenseLog(
+            coach_id=coach.id,
+            action="activate",
+            months=months,
+            reason=f"موافقة على طلب دفع #{row.id} — {row.method} {row.reference}",
+            admin_id=admin.id,
+            expires_at=coach.subscription_expires_at,
+        )
+    )
 
     # The coach hears it in the bell they already have.
     db.add(

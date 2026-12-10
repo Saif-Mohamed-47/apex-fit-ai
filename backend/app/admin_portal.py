@@ -368,7 +368,7 @@ def change_license(
             else today
         )
         coach.is_coach_active = True
-        coach.subscription_expires_at = start + timedelta(days=30 * months)
+        coach.subscription_expires_at = clock.add_months(start, months)
         expires_at = coach.subscription_expires_at
     else:
         raise HTTPException(status_code=400, detail="الإجراء لازم يكون activate أو extend أو cancel.")
