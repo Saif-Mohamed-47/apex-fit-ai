@@ -54,6 +54,9 @@ async function getDashboardData() {
     return { workoutData: null, meals: [], nutritionData: null, user: null, checkIns: [] };
   }
 
+  // An expired session goes back to sign-in, not to a "server is down" message.
+  if (userRes.status === 401) redirect('/api/auth/expired');
+
   // A 500 can answer with HTML, so a failed parse must not take the screen down.
   const workoutData = workoutRes.ok ? await workoutRes.json().catch(() => null) : null;
   const meals: MealEntry[] = mealsRes.ok ? await mealsRes.json().catch(() => []) : [];
