@@ -51,6 +51,33 @@ def food_as_dict(food: models.Food) -> Dict[str, Any]:
     }
 
 
+def loggable_item(food: Dict[str, Any]) -> Dict[str, Any]:
+    """One food the way the food screen logs it: its own default portion.
+
+    The screen adds a searched food to the same list the parser fills, so it has
+    to arrive with a portion it can be logged with. A food with no units falls
+    back to 100 grams, which the log always accepts.
+    """
+    units = food.get("units") or []
+    unit = units[0] if units else {"name_ar": "جرام", "grams": 100}
+    grams = float(unit.get("grams") or 100)
+    factor = grams / 100.0
+    return {
+        "food_id": food["id"],
+        "name_ar": food["name_ar"],
+        "name_en": food["name_en"],
+        "quantity": 1.0,
+        "unit": unit.get("name_ar", "جرام"),
+        "grams": round(grams, 1),
+        "kcal": round(float(food["kcal"]) * factor, 1),
+        "protein": round(float(food["protein_g"]) * factor, 1),
+        "carbs": round(float(food["carbs_g"]) * factor, 1),
+        "fat": round(float(food["fat_g"]) * factor, 1),
+        "confidence": 1.0,
+        "source_url": food["source_url"],
+    }
+
+
 def load_foods(db: Session) -> List[Dict[str, Any]]:
     return [food_as_dict(food) for food in db.query(models.Food).all()]
 
@@ -153,7 +180,14 @@ def search_foods(
             scored.append((best, payload))
 
     scored.sort(key=lambda item: (-item[0], item[1]["name_ar"]))
-    return {"query": q, "count": len(scored), "foods": [payload for _, payload in scored[:limit]]}
+    foods = [payload for _, payload in scored[:limit]]
+    return {
+        "query": q,
+        "count": len(foods),
+        "foods": foods,
+        # The same foods as a portion the screen can add to the meal and log.
+        "items": [loggable_item(food) for food in foods],
+    }
 
 
 @router.post("/log")

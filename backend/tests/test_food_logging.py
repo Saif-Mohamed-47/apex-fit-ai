@@ -245,6 +245,28 @@ def test_search_endpoint_finds_a_food_by_an_arabic_alias():
     assert "طعمية" in names
 
 
+def test_a_searched_food_can_be_added_to_the_meal_and_logged():
+    """The screen's "مش لاقي أكلة؟ دور عليها" adds a search result to the meal."""
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    items = client.get("/nutrition/search", params={"q": "كشري"}, headers=headers).json()["items"]
+    koshari = items[0]
+
+    assert koshari["food_id"]
+    assert koshari["unit"] == "طبق"
+    assert koshari["quantity"] == 1.0
+    assert koshari["grams"] == 300.0
+
+    logged = client.post("/nutrition/log", json={"items": [
+        {"food_id": koshari["food_id"], "quantity": 1, "unit": koshari["unit"]},
+    ]}, headers=headers)
+
+    assert logged.status_code == 200
+    assert logged.json()["logged"][0]["grams"] == 300.0
+
+
 def test_logging_a_meal_moves_the_day_and_the_remaining_macros():
     seed_foods()
     _user, token = create_user()

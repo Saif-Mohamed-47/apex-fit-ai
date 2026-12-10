@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
+import { arabicDate } from '@/lib/ar';
 import '@/app/dashboard/dashboard.css';
 
 // What the backend's /nutrition/parse returns for one food.
@@ -34,7 +35,6 @@ type MealRow = {
 type Targets = {
   target_calories?: number | null;
   protein_g?: number | null;
-  today?: string | null;
 };
 
 const EXAMPLES = [
@@ -62,8 +62,39 @@ function readableError(data: unknown, fallback: string): string {
   return fallback;
 }
 
-function today(): string {
-  return new Date().toLocaleDateString('en-CA');
+// The day comes from the backend (`today`), never from the browser clock: the
+// log is written on the server's date, so a device in another timezone would
+// otherwise read a different day than it wrote.
+function dateLabel(iso: string): string {
+  const parsed = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(parsed.getTime()) ? '' : arabicDate(parsed);
+}
+
+// Search results come from the food library, which uses the same item shape as
+// the parser. Anything missing gets a neutral default instead of a broken card.
+function toSearchItem(raw: unknown): ParsedItem | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const source = raw as Record<string, unknown>;
+  const name =
+    typeof source.name_ar === 'string' && source.name_ar.trim()
+      ? source.name_ar.trim()
+      : typeof source.name === 'string'
+        ? source.name.trim()
+        : '';
+  if (!name) return null;
+
+  return {
+    food_id: (source.food_id ?? source.id ?? null) as number | string | null,
+    name_ar: name,
+    quantity: num(source.quantity) || 1,
+    unit: typeof source.unit === 'string' && source.unit.trim() ? source.unit.trim() : 'حصة',
+    grams: num(source.grams) || 100,
+    kcal: num(source.kcal),
+    protein: num(source.protein),
+    carbs: num(source.carbs),
+    fat: num(source.fat),
+    confidence: num(source.confidence) || 1,
+  };
 }
 
 // "أكلة واحدة" / "أكلتين" / "5 أكلات" - counting the way a person says it.
@@ -101,35 +132,120 @@ export default function FoodLogPage() {
   const [rows, setRows] = useState<ParsedRow[]>([]);
   const [question, setQuestion] = useState<string | null>(null);
 
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState<ParsedItem[]>([]);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
   const [meals, setMeals] = useState<MealRow[]>([]);
   const [targets, setTargets] = useState<Targets | null>(null);
+  // null = the server's date is not known yet; '' = the server did not send one.
+  const [todayDate, setTodayDate] = useState<string | null>(null);
 
-  const loadToday = useCallback(async () => {
+  const loadMeals = useCallback(async (date: string) => {
     try {
-      // The server's day, not the device's: a phone on another timezone must not
-      // ask for a different date than the one the meal was saved into.
-      const targetsRes = await fetch('/api/nutrition-target');
-      const targetsData = targetsRes.ok ? await targetsRes.json() : null;
-      const day =
-        targetsData && typeof targetsData.today === 'string' && targetsData.today
-          ? targetsData.today
-          : today();
-
-      const mealsRes = await fetch(`/api/meals?date=${day}`);
-      const mealsData = mealsRes.ok ? await mealsRes.json() : null;
-
-      setMeals(Array.isArray(mealsData) ? mealsData : []);
-      setTargets(targetsData && typeof targetsData === 'object' ? targetsData : null);
+      const url = date ? `/api/meals?date=${encodeURIComponent(date)}` : '/api/meals';
+      const res = await fetch(url);
+      const data = res.ok ? await res.json() : null;
+      setMeals(Array.isArray(data) ? data : []);
     } catch {
       // The day's numbers stay as they were; the parse and save flows still work.
     }
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/nutrition-target');
+        const data = res.ok ? await res.json() : null;
+        if (cancelled) return;
+        if (data && typeof data === 'object') setTargets(data as Targets);
+        setTodayDate(typeof data?.today === 'string' && data.today ? data.today : '');
+      } catch {
+        if (!cancelled) setTodayDate('');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (todayDate === null) return;
     queueMicrotask(() => {
-      loadToday();
+      loadMeals(todayDate);
     });
-  }, [loadToday]);
+  }, [todayDate, loadMeals]);
+
+  useEffect(() => {
+    const term = searchTerm.trim();
+
+    if (term.length < 2) {
+      // Deferred like the rest of this screen's effects: a synchronous setState
+      // here would re-render on every keystroke before the timer even starts.
+      queueMicrotask(() => {
+        setSearchResults([]);
+        setSearchError(null);
+        setSearching(false);
+      });
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      setSearchError(null);
+      try {
+        const res = await fetch(`/api/nutrition/search?q=${encodeURIComponent(term)}`);
+        const data = await res.json().catch(() => null);
+        if (cancelled) return;
+
+        if (!res.ok) {
+          setSearchResults([]);
+          setSearchError(readableError(data, 'البحث مش شغال دلوقتي.'));
+          return;
+        }
+
+        const list: unknown[] = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.items)
+            ? data.items
+            : Array.isArray(data?.results)
+              ? data.results
+              : Array.isArray(data?.foods)
+                ? data.foods
+                : [];
+
+        setSearchResults(
+          list.map(toSearchItem).filter((item): item is ParsedItem => item !== null),
+        );
+      } catch {
+        if (!cancelled) setSearchError('في مشكلة في الاتصال. جرّب تاني.');
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [searchTerm]);
+
+  function addSearchResult(item: ParsedItem) {
+    const base: ParsedItem = { ...item };
+    setRows((current) => [...current, { ...base, qty: base.quantity, base }]);
+    // Close the panel so the added food is what the user sees next; the search
+    // link stays there for a second miss.
+    setSearchOpen(false);
+    setSearchTerm('');
+    setSearchResults([]);
+    setSearchError(null);
+    setQuestion(null);
+    setError(null);
+  }
 
   async function handleParse() {
     const trimmed = text.trim();
@@ -161,6 +277,10 @@ export default function FoodLogPage() {
         typeof data?.question === 'string' && data.question.trim() ? data.question.trim() : null;
 
       setQuestion(nextQuestion);
+
+      if (typeof data?.today === 'string' && data.today && data.today !== todayDate) {
+        setTodayDate(data.today);
+      }
 
       if (nextQuestion) {
         setRows([]);
@@ -240,11 +360,16 @@ export default function FoodLogPage() {
         return;
       }
 
+      if (typeof data?.today === 'string' && data.today && data.today !== todayDate) {
+        setTodayDate(data.today);
+      } else {
+        await loadMeals(todayDate ?? '');
+      }
+
       setRows([]);
       setQuestion(null);
       setText('');
       toast.success('اتسجل. حسبنا الباقي من النهاردة.');
-      await loadToday();
     } catch {
       setError('في مشكلة في الاتصال. جرّب تاني.');
     } finally {
@@ -294,6 +419,9 @@ export default function FoodLogPage() {
         </div>
 
         <h1 className="apx-h1">اكلت إيه النهاردة؟</h1>
+        {todayDate && dateLabel(todayDate) && (
+          <p className="mt-1 text-[11.5px] text-[#7B7B84]">{dateLabel(todayDate)}</p>
+        )}
         <p className="apx-sub">اكتبها بالمصري زي ما بتتكلم، وإحنا نحوّلها لسعرات وبروتين.</p>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
@@ -307,7 +435,7 @@ export default function FoodLogPage() {
                 rows={3}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder="مثال: أكلت طبق كشري ونص فرخة وكوباية شاي بلبن"
+                placeholder="مثال: أكلت طبق كشري ونص فرخة"
                 className="apx-input"
                 style={{ resize: 'vertical', lineHeight: 1.8 }}
               />
@@ -344,8 +472,107 @@ export default function FoodLogPage() {
                 disabled={parsing}
                 className={`apx-btn mt-3${hasDraft || question ? ' apx-btn-ghost' : ''}`}
               >
-                {parsing ? 'بنحلّل...' : hasDraft || question ? 'حلّل الكلام الجديد' : 'حلّل'}
+                {parsing ? 'بنحلّل...' : hasDraft || question ? 'حلّل تاني' : 'حلّل'}
               </button>
+            </div>
+
+            <div className="mt-3">
+              {!searchOpen ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  className="apx-link inline-flex items-center gap-1.5"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.2-3.2" />
+                  </svg>
+                  مش لاقي أكلة؟ دور عليها
+                </button>
+              ) : (
+                <div className="rounded-2xl border border-[#E9E9EB] bg-white p-3">
+                  <div className="flex items-center gap-2">
+                    <input
+                      autoFocus
+                      type="text"
+                      value={searchTerm}
+                      onChange={(event) => setSearchTerm(event.target.value)}
+                      placeholder="دوّر على الأكلة… مثال: كشري"
+                      aria-label="ابحث عن أكلة"
+                      className="apx-input"
+                      style={{ padding: '10px 12px', fontSize: 13.5 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchTerm('');
+                        setSearchResults([]);
+                        setSearchError(null);
+                      }}
+                      aria-label="اقفل البحث"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#7B7B84] transition-colors hover:text-[#F0531B]"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      >
+                        <path d="M18 6 6 18M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {searching && <p className="mt-2 text-[11.5px] text-[#7B7B84]">بندوّر...</p>}
+
+                  {searchError && (
+                    <p className="mt-2 text-[11.5px] leading-[1.7] text-[#F0531B]">{searchError}</p>
+                  )}
+
+                  {searchResults.length > 0 && (
+                    <div className="mt-2 flex max-h-[230px] flex-col gap-1.5 overflow-y-auto">
+                      {searchResults.map((item, index) => (
+                        <button
+                          key={`${item.food_id ?? item.name_ar}-${index}`}
+                          type="button"
+                          onClick={() => addSearchResult(item)}
+                          className="flex items-center justify-between gap-2 rounded-xl bg-[#F4F4F5] px-3 py-2.5 text-right transition-colors hover:bg-[#EFEFF1]"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-[13px] font-bold text-[#131316]">
+                              {item.name_ar}
+                            </span>
+                            <span className="block text-[11px] text-[#7B7B84]">
+                              {item.unit} · {item.grams} جم
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-[12px] text-[#7B7B84]">{item.kcal} سعرة</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {!searching &&
+                    !searchError &&
+                    searchTerm.trim().length >= 2 &&
+                    searchResults.length === 0 && (
+                      <p className="mt-2 text-[11.5px] text-[#7B7B84]">مفيش نتيجة بالاسم ده.</p>
+                    )}
+                </div>
+              )}
             </div>
 
             {question && (
