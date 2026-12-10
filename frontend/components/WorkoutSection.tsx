@@ -78,29 +78,52 @@ export default function WorkoutSection({
               key={j}
               className="bg-[#F4F4F5] p-4 sm:p-5 rounded-2xl hover:bg-[#EFEFF1] transition-all space-y-3"
             >
-              <button
-                type="button"
-                onClick={() => setTechniqueExercise({ name: ex.exercise_name, muscle: ex.target_muscle })}
-                className="flex w-full items-center gap-3 text-right"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold text-[#131316] text-[15px] leading-snug">
-                    {exerciseAr(ex.exercise_name)}
-                  </p>
-                  <p className="text-[11.5px] text-[#7B7B84] mt-0.5">{muscleAr(ex.target_muscle)}</p>
-                </div>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-4 h-4 shrink-0 text-[#9A9AA2]"
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTechniqueExercise({ name: ex.exercise_name, muscle: ex.target_muscle })}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-right"
                 >
-                  <path d="m14 6-6 6 6 6" />
-                </svg>
-              </button>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-[#131316] text-[15px] leading-snug">
+                      {exerciseAr(ex.exercise_name)}
+                    </p>
+                    <p className="text-[11.5px] text-[#7B7B84] mt-0.5">{muscleAr(ex.target_muscle)}</p>
+                  </div>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4 shrink-0 text-[#9A9AA2]"
+                  >
+                    <path d="m14 6-6 6 6 6" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedGuideExercise(ex.exercise_name)}
+                  className="w-9 h-9 shrink-0 rounded-xl bg-white border border-[#E4E4E7] text-[#7B7B84] hover:text-[#F0531B] hover:border-[#F0531B]/40 flex items-center justify-center transition-colors"
+                  aria-label="دليل التكنيك"
+                  title="دليل التكنيك"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-[18px] h-[18px]"
+                  >
+                    <path d="M4 5.5h6.2a1.8 1.8 0 011.8 1.8V19a2.5 2.5 0 00-2.5-2H4z" />
+                    <path d="M20 5.5h-6.2a1.8 1.8 0 00-1.8 1.8V19a2.5 2.5 0 012.5-2H20z" />
+                  </svg>
+                </button>
+              </div>
 
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-[12.5px] text-[#131316] bg-white px-2.5 py-1.5 rounded-lg whitespace-nowrap">
