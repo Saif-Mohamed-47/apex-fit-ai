@@ -1,4 +1,4 @@
-/* Note: Inter font is imported via next/font/google in layout.tsx */
+/* Note: fonts are self-hosted from app/fonts via next/font/local in layout.tsx */
 @import "tailwindcss";
 
 :root {

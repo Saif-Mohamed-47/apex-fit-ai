@@ -101,6 +101,10 @@ broken while it is only the dev server refusing to talk to itself.
 Signing up sends a confirmation email. The account is usable only after the
 link in that email is opened, so the project needs a working mailer.
 
+Fonts (Geist, Geist Mono, Inter, Tajawal) are stored in `frontend/app/fonts`
+and loaded with `next/font/local`, so `npm run build` needs no internet and
+never fails on a Google Fonts download.
+
 ---
 
 ## Running Tests & Evaluations

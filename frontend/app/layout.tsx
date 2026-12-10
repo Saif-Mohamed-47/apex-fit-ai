@@ -1,28 +1,42 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, Tajawal } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
-const geistSans = Geist({
+// Every font is served from app/fonts, so building or running the app never
+// reaches out to Google. Geist, Geist Mono and Inter are the latin variable
+// subsets; Tajawal is the arabic + latin files merged per weight.
+
+const geistSans = localFont({
+  src: "./fonts/Geist-latin-var.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/GeistMono-latin-var.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const inter = Inter({
+const inter = localFont({
+  src: "./fonts/Inter-latin-var.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "700", "900"],
+  weight: "400 900",
+  display: "swap",
 });
 
-const tajawal = Tajawal({
+const tajawal = localFont({
+  src: [
+    { path: "./fonts/Tajawal-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Tajawal-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Tajawal-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/Tajawal-800.woff2", weight: "800", style: "normal" },
+  ],
   variable: "--font-tajawal",
-  subsets: ["arabic"],
-  weight: ["400", "500", "700", "800"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
