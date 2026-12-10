@@ -298,17 +298,30 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
             confidence = min(confidence, 0.45)
             vague_foods.append(food.get("name_ar", ""))
 
+        kcal = _round(float(food.get("kcal") or 0) * grams / 100.0)
+        protein = _round(float(food.get("protein_g") or 0) * grams / 100.0)
+        carbs = _round(float(food.get("carbs_g") or 0) * grams / 100.0)
+        fat = _round(float(food.get("fat_g") or 0) * grams / 100.0)
+
         items.append({
             "food_id": food.get("id"),
             "food": food.get("name_ar"),
+            # The screen calls these name_ar/protein/carbs/fat and the rest of the
+            # API calls them food/protein_g. Both travel, so neither caller has to
+            # guess which spelling it gets.
+            "name_ar": food.get("name_ar"),
+            "name_en": food.get("name_en"),
             "quantity": round(quantity, 2),
             "unit": unit_name,
             "grams": _round(grams),
-            "kcal": _round(float(food.get("kcal") or 0) * grams / 100.0),
-            "protein_g": _round(float(food.get("protein_g") or 0) * grams / 100.0),
-            "carbs_g": _round(float(food.get("carbs_g") or 0) * grams / 100.0),
-            "fat_g": _round(float(food.get("fat_g") or 0) * grams / 100.0),
+            "kcal": kcal,
+            "protein_g": protein,
+            "carbs_g": carbs,
+            "fat_g": fat,
             "fiber_g": _round(float(food.get("fiber_g") or 0) * grams / 100.0),
+            "protein": protein,
+            "carbs": carbs,
+            "fat": fat,
             "confidence": confidence,
             "source_url": food.get("source_url"),
         })

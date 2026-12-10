@@ -215,6 +215,24 @@ def test_parse_endpoint_returns_items_and_a_question_when_needed():
     assert vague.json()["needs_clarification"] is True
 
 
+def test_parse_returns_the_field_names_the_food_screen_reads():
+    """The screen reads name_ar/protein/carbs/fat; a rename here breaks it silently."""
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    body = client.post("/nutrition/parse", json={"text": "طبق كشري"}, headers=headers).json()
+    item = body["items"][0]
+
+    for field in ("food_id", "name_ar", "quantity", "unit", "grams", "kcal",
+                  "protein", "carbs", "fat", "confidence"):
+        assert field in item, field
+    assert item["name_ar"] == item["food"]
+    assert item["protein"] == item["protein_g"]
+    assert item["carbs"] == item["carbs_g"]
+    assert item["fat"] == item["fat_g"]
+
+
 def test_search_endpoint_finds_a_food_by_an_arabic_alias():
     seed_foods()
     _user, token = create_user()
@@ -288,3 +306,54 @@ def test_the_logged_meal_is_what_the_coach_reads_today():
 
     assert len(meals) == 1 and meals[0].calories > 0
     assert len(items) == 1 and items[0].grams == 300.0
+
+
+def test_a_parsed_meal_reaches_the_day_the_dashboard_reads():
+    """The screen's whole promise: what was parsed is what /meals/ shows."""
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    parsed = client.post("/nutrition/parse", json={"text": "طبق كشري ونص فرخة"}, headers=headers).json()
+    assert parsed["needs_clarification"] is False
+    assert len(parsed["items"]) == 2
+
+    # The frontend posts the parser's own items back, with extra fields it renders.
+    items = [
+        {
+            "food_id": item["food_id"], "name_ar": item["food"], "quantity": item["quantity"],
+            "unit": item["unit"], "grams": item["grams"], "kcal": item["kcal"],
+            "protein": item["protein_g"], "carbs": item["carbs_g"], "fat": item["fat_g"],
+            "confidence": item["confidence"],
+        }
+        for item in parsed["items"]
+    ]
+    logged = client.post("/nutrition/log", json={"items": items, "text": "طبق كشري ونص فرخة"}, headers=headers)
+    assert logged.status_code == 200
+    body = logged.json()
+
+    day = client.get("/meals/", params={"date": body["date"]}, headers=headers).json()
+    assert len(day) == 1
+    assert day[0]["name"] == "طبق كشري ونص فرخة"
+    assert day[0]["calories"] == pytest.approx(parsed["totals"]["kcal"], abs=2)
+    assert day[0]["protein_g"] == pytest.approx(parsed["totals"]["protein_g"], abs=2)
+
+    today = client.get("/meals/", headers=headers).json()
+    assert [meal["id"] for meal in today] == [day[0]["id"]], "no date means today"
+
+
+def test_the_log_targets_are_the_same_numbers_the_dashboard_shows():
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+    koshari = client.get("/nutrition/search", params={"q": "كشري"}, headers=headers).json()["foods"][0]
+
+    logged = client.post("/nutrition/log", json={"items": [
+        {"food_id": koshari["id"], "quantity": 1, "unit": "طبق"},
+    ]}, headers=headers).json()
+    dashboard = client.get("/nutrition-target/", headers=headers).json()
+
+    assert logged["targets"]["kcal"] == pytest.approx(dashboard["target_calories"], abs=0.5)
+    assert logged["remaining"]["kcal"] == pytest.approx(
+        logged["targets"]["kcal"] - logged["day_totals"]["kcal"], abs=0.2
+    )

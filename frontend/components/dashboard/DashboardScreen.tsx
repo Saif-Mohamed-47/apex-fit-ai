@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import '@/app/dashboard/dashboard.css';
 import LevelNutritionPanel, { type LevelDetail, type NutritionTarget, type WeightResult } from '@/components/LevelNutritionPanel';
 
@@ -213,6 +214,27 @@ export default function DashboardScreen({
                 <span>مش متاحة دلوقتي</span>
               </div>
             )}
+
+            <Link href="/dashboard/food" className="dash-row" style={{ textDecoration: 'none' }}>
+              <div className="dash-row-l">
+                <b>سجّل أكل بالكلام</b>
+                اكتب «أكلت إيه» وإحنا نحسبها
+              </div>
+              <div className="dash-row-n">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ width: 20, height: 20, color: '#F0531B' }}
+                  aria-hidden="true"
+                >
+                  <path d="m14 6-6 6 6 6" />
+                </svg>
+              </div>
+            </Link>
 
             {vm.weight !== null && (
               <div className="dash-row">
