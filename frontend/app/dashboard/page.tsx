@@ -9,6 +9,7 @@ import ExportPlanPdfButton from '@/components/ExportPlanPdfButton';
 import PricingModal from '@/components/PricingModal';
 import LogoutButton from '@/components/LogoutButton';
 import CoachJoinCard from '@/components/CoachJoinCard';
+import TrainingProfileCard from '@/components/TrainingProfileCard';
 import Link from 'next/link';
 import DashboardScreen, { DashboardViewModel } from '@/components/dashboard/DashboardScreen';
 import type { LevelDetail, NutritionTarget, WeightResult } from '@/components/LevelNutritionPanel';
@@ -238,6 +239,12 @@ export default async function DashboardPage() {
               workoutData={workoutData}
             />
             <CoachJoinCard coachId={user?.coach_id ?? null} />
+            <TrainingProfileCard
+              injuries={user?.injuries}
+              equipment={user?.available_equipment}
+              preferredDays={user?.preferred_days}
+              preferredTimes={user?.preferred_times}
+            />
             <LogoutButton />
           </div>
         </div>

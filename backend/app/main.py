@@ -108,6 +108,27 @@ PROFILE_FIELDS = (
 )
 
 
+@app.put("/users/me/training-profile", response_model=schemas.User)
+def update_training_profile(
+    payload: schemas.TrainingProfileUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """Saves the training facts the trainee owns, and nobody else can edit.
+
+    These are what a coach programs from: a bad knee, the kit they actually have,
+    and the days they can show up. Every field is optional so a partial save does
+    not wipe the rest.
+    """
+    for field in ("injuries", "available_equipment", "preferred_days", "preferred_times", "avatar_url"):
+        value = getattr(payload, field)
+        if value is not None:
+            setattr(current_user, field, value.strip() or None)
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+
 @app.get("/users/me", response_model=schemas.User)
 def get_me(
     db: Session = Depends(get_db),

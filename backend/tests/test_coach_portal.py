@@ -263,3 +263,72 @@ def test_a_client_already_with_a_coach_is_not_switched_silently():
     refreshed = db.query(models.User).filter(models.User.id == user.id).first()
     db.close()
     assert refreshed.coach_id == first.id
+
+
+def test_a_trainee_saves_the_training_facts_only_they_know():
+    user, token = create_test_client("profile1@apex.fit")
+
+    res = client.put(
+        "/users/me/training-profile",
+        json={
+            "injuries": "ركبة يمين قديمة، مفيش قفز",
+            "available_equipment": "دمبل بس",
+            "preferred_days": "السبت والثلاثاء",
+            "preferred_times": "بعد المغرب",
+        },
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert res.status_code == 200
+    body = res.json()
+    assert body["injuries"] == "ركبة يمين قديمة، مفيش قفز"
+    assert body["available_equipment"] == "دمبل بس"
+
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == user.id).first()
+    db.close()
+    assert refreshed.preferred_days == "السبت والثلاثاء"
+
+
+def test_the_coach_sees_the_training_facts_and_keeps_a_plan():
+    coach, coach_token = create_test_coach("coach_note@apex.fit")
+    user, user_token = create_test_client("profile2@apex.fit", coach_id=coach.id)
+
+    client.put(
+        "/users/me/training-profile",
+        json={"injuries": "كتف حساس", "preferred_days": "الاثنين"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    saved = client.post(
+        f"/coach/clients/{user.id}/note",
+        json={"plan": "4 أيام دفع/سحب/رجل", "note": "يقلل ضغط الكتف"},
+        headers={"Authorization": f"Bearer {coach_token}"},
+    )
+    assert saved.status_code == 200
+    assert saved.json()["plan"] == "4 أيام دفع/سحب/رجل"
+
+    detail = client.get(f"/coach/clients/{user.id}", headers={"Authorization": f"Bearer {coach_token}"})
+    assert detail.status_code == 200
+    body = detail.json()
+    assert body["client"]["injuries"] == "كتف حساس"
+    assert body["coach_note"]["note"] == "يقلل ضغط الكتف"
+
+
+def test_a_coach_cannot_write_a_note_for_someone_elses_trainee():
+    other_coach, other_token = create_test_coach("coach_other@apex.fit")
+    # Each coach owns a different code; the helper's default is unique per table.
+    db = TestingSessionLocal()
+    db.query(models.User).filter(models.User.id == other_coach.id).update({"invite_code": "COACH-OTHER-9999"})
+    db.commit()
+    db.close()
+    first_coach, _ = create_test_coach("coach_owner@apex.fit")
+    user, _ = create_test_client("profile3@apex.fit", coach_id=first_coach.id)
+
+    res = client.post(
+        f"/coach/clients/{user.id}/note",
+        json={"plan": "حاجة"},
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
+
+    assert res.status_code == 404

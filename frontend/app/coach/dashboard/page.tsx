@@ -41,6 +41,11 @@ interface ClientDetail {
     activity_level: string;
     training_experience_months: number;
     days_per_week: number;
+    injuries?: string | null;
+    available_equipment?: string | null;
+    preferred_days?: string | null;
+    preferred_times?: string | null;
+    avatar_url?: string | null;
     custom_macros: {
       calories: number;
       protein_g: number;
@@ -50,6 +55,11 @@ interface ClientDetail {
   };
   recent_workouts: WorkoutLogEntry[];
   recent_checkins: CheckInRecord[];
+  coach_note?: {
+    plan: string | null;
+    note: string | null;
+    updated_at: string | null;
+  } | null;
 }
 
 const shortDate = (iso: string) => {
@@ -125,6 +135,10 @@ export default function CoachDashboardPage() {
   // Client Details Modal
   const [selectedClient, setSelectedClient] = useState<ClientDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  // The coach's own plan and notes for the open trainee, kept out of check-ins.
+  const [coachPlan, setCoachPlan] = useState('');
+  const [coachNoteText, setCoachNoteText] = useState('');
+  const [savingCoachNote, setSavingCoachNote] = useState(false);
 
   // Custom Macro Form Modal
   const [editMacroModal, setEditMacroModal] = useState<ClientSummary | null>(null);
@@ -405,6 +419,8 @@ export default function CoachDashboardPage() {
       if (res.ok) {
         const data = await res.json();
         setSelectedClient(data);
+        setCoachPlan(data.coach_note?.plan || '');
+        setCoachNoteText(data.coach_note?.note || '');
       } else {
         toast.error('فشل تحميل تفاصيل المتدرب');
       }
@@ -412,6 +428,28 @@ export default function CoachDashboardPage() {
       toast.error('خطأ في الاتصال بالسيرفر');
     } finally {
       setDetailLoading(false);
+    }
+  };
+
+  const handleSaveCoachNote = async () => {
+    if (!selectedClient) return;
+    setSavingCoachNote(true);
+    try {
+      const res = await fetch(`/api/coach/clients/${selectedClient.client.id}/note`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: coachPlan, note: coachNoteText }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        toast.error(body?.detail || 'مش قادرين نحفظ الملاحظات. جرّب تاني.');
+        return;
+      }
+      toast.success('تم حفظ ملاحظات المتدرب.');
+    } catch {
+      toast.error('خطأ في الاتصال بالسيرفر');
+    } finally {
+      setSavingCoachNote(false);
     }
   };
 
@@ -1204,6 +1242,56 @@ export default function CoachDashboardPage() {
                   <div className="text-[12.5px] font-black text-[#131316] mt-0.5">{f.value}</div>
                 </div>
               ))}
+            </div>
+
+            <div className="bg-white border border-[#E9E9EB] rounded-xl p-3 space-y-2">
+              <div className="text-[10px] font-bold text-[#6B6B74]">بيانات التدريب اللي المتدرب كتبها</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {[
+                  { label: 'إصابات أو قيود', value: selectedClient.client.injuries },
+                  { label: 'المعدات', value: selectedClient.client.available_equipment },
+                  { label: 'أيام مفضلة', value: selectedClient.client.preferred_days },
+                  { label: 'أوقات مفضلة', value: selectedClient.client.preferred_times },
+                ].map((f) => (
+                  <div key={f.label} className="bg-[#F4F4F5] rounded-lg px-3 py-2">
+                    <div className="text-[10px] font-bold text-[#6B6B74]">{f.label}</div>
+                    <div className="text-[12px] font-bold text-[#131316] mt-0.5 break-words">
+                      {f.value || 'مكتبش حاجة لسه'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-white border border-[#E9E9EB] rounded-xl p-3 space-y-2">
+              <div className="text-[10px] font-bold text-[#6B6B74]">خطة وملاحظات المدرب</div>
+              <textarea
+                value={coachPlan}
+                onChange={(e) => setCoachPlan(e.target.value)}
+                rows={3}
+                placeholder="الخطة: تمارين الأسبوع، التقسيم، الأوزان المستهدفة…"
+                className="w-full border border-[#E9E9EB] rounded-lg px-3 py-2 text-[12px] font-bold text-[#131316] outline-none focus:ring-2 focus:ring-[#F0531B]/25"
+              />
+              <textarea
+                value={coachNoteText}
+                onChange={(e) => setCoachNoteText(e.target.value)}
+                rows={2}
+                placeholder="ملاحظات: إيه اللي وقف معاه، إيه اللي نجح…"
+                className="w-full border border-[#E9E9EB] rounded-lg px-3 py-2 text-[12px] font-bold text-[#131316] outline-none focus:ring-2 focus:ring-[#F0531B]/25"
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveCoachNote}
+                  disabled={savingCoachNote}
+                  className="px-3 py-1.5 bg-[#F0531B] hover:bg-[#d94815] disabled:opacity-60 text-white font-bold rounded-lg text-[11.5px]"
+                >
+                  {savingCoachNote ? 'بنحفظ...' : 'احفظ الملاحظات'}
+                </button>
+                {selectedClient.coach_note?.updated_at && (
+                  <span className="text-[10px] text-[#6B6B74]">آخر تحديث: {selectedClient.coach_note.updated_at.slice(0, 10)}</span>
+                )}
+              </div>
             </div>
 
             {selectedClient.client.custom_macros && (

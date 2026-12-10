@@ -27,6 +27,14 @@ class User(Base):
     full_name = Column(String, nullable=True)
     phone_number = Column(String, nullable=True)
 
+    # What a coach needs to program for a person rather than for a spreadsheet:
+    # what hurts, what equipment they have, and when they can actually train.
+    injuries = Column(Text, nullable=True)
+    available_equipment = Column(Text, nullable=True)
+    preferred_days = Column(String, nullable=True)
+    preferred_times = Column(String, nullable=True)
+    avatar_url = Column(String, nullable=True)
+
     # Supabase Auth identity (null for legacy local-password accounts)
     supabase_user_id = Column(String, unique=True, nullable=True, index=True)
 
@@ -224,6 +232,25 @@ class CoachMessage(Base):
     created_at = Column(DateTime, default=func.now())
 
     user = relationship("User")
+
+
+class CoachNote(Base):
+    """The coach's plan and running notes for one trainee.
+
+    Check-ins carry the trainee's own report and a single feedback line; a real
+    program needs somewhere of its own, and it belongs to the coach, not to the
+    week it was written in.
+    """
+    __tablename__ = "coach_notes"
+    id = Column(Integer, primary_key=True, index=True)
+    coach_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    client_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    plan = Column(Text, nullable=True)
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+    __table_args__ = (UniqueConstraint("coach_id", "client_id", name="uq_coach_note_pair"),)
 
 
 class RamadanSettings(Base):

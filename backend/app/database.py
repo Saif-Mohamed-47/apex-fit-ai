@@ -89,6 +89,16 @@ def init_db_migrations():
                         conn.execute(text("ALTER TABLE users ADD COLUMN phone_number VARCHAR"))
                     if "supabase_user_id" not in cols:
                         conn.execute(text("ALTER TABLE users ADD COLUMN supabase_user_id VARCHAR"))
+                    if "injuries" not in cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN injuries TEXT"))
+                    if "available_equipment" not in cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN available_equipment TEXT"))
+                    if "preferred_days" not in cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN preferred_days VARCHAR"))
+                    if "preferred_times" not in cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN preferred_times VARCHAR"))
+                    if "avatar_url" not in cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR"))
                 # The coach's messages gained a read marker. A database created
                 # before it would answer 500 on /notifications until this runs.
                 res = conn.execute(text("PRAGMA table_info(coach_messages)"))

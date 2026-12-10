@@ -190,6 +190,46 @@ def remove_client(
     db.commit()
     return {"message": "تم إزالة المتدرب من قائمة تدريبك بنجاح.", "client_id": client_id}
 
+@router.post("/clients/{client_id}/note")
+def save_client_note(
+    client_id: int,
+    payload: schemas.CoachNoteRequest,
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    """Saves the coach's plan and notes for one trainee.
+
+    The row is per coach and client, so saving twice edits the same note instead
+    of piling up versions nobody can tell apart.
+    """
+    client = db.query(models.User).filter(
+        models.User.id == client_id, models.User.coach_id == coach.id
+    ).first()
+    if not client:
+        raise HTTPException(status_code=404, detail="المتدرب مش في قائمة تدريبك.")
+
+    note = (
+        db.query(models.CoachNote)
+        .filter(models.CoachNote.coach_id == coach.id, models.CoachNote.client_id == client.id)
+        .first()
+    )
+    if note is None:
+        note = models.CoachNote(coach_id=coach.id, client_id=client.id)
+        db.add(note)
+    if payload.plan is not None:
+        note.plan = payload.plan.strip() or None
+    if payload.note is not None:
+        note.note = payload.note.strip() or None
+    db.commit()
+    db.refresh(note)
+    return {
+        "message": "تم حفظ ملاحظات المتدرب.",
+        "plan": note.plan,
+        "note": note.note,
+        "updated_at": str(note.updated_at) if note.updated_at else None,
+    }
+
+
 @router.get("/clients/{client_id}")
 def get_client_details(
     client_id: int,
@@ -216,7 +256,18 @@ def get_client_details(
         .all()
     )
 
+    coach_note = (
+        db.query(models.CoachNote)
+        .filter(models.CoachNote.coach_id == coach.id, models.CoachNote.client_id == client.id)
+        .first()
+    )
+
     return {
+        "coach_note": {
+            "plan": coach_note.plan if coach_note else None,
+            "note": coach_note.note if coach_note else None,
+            "updated_at": str(coach_note.updated_at) if coach_note and coach_note.updated_at else None,
+        },
         "client": {
             "id": client.id,
             "email": client.email,
@@ -224,6 +275,11 @@ def get_client_details(
             "phone_number": client.phone_number,
             "gender": client.gender or "male",
             "age": client.age,
+            "injuries": client.injuries,
+            "available_equipment": client.available_equipment,
+            "preferred_days": client.preferred_days,
+            "preferred_times": client.preferred_times,
+            "avatar_url": client.avatar_url,
             "weight_kg": client.weight_kg,
             "height_cm": client.height_cm,
             "goal": client.goal,

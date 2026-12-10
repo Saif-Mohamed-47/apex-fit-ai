@@ -37,6 +37,11 @@ class UserBase(BaseModel):
     role: Optional[str] = "client"
     invite_code: Optional[str] = None
     coach_id: Optional[int] = None
+    injuries: Optional[str] = None
+    available_equipment: Optional[str] = None
+    preferred_days: Optional[str] = None
+    preferred_times: Optional[str] = None
+    avatar_url: Optional[str] = None
 
 MIN_PASSWORD_LENGTH = 8
 
@@ -181,6 +186,20 @@ class ClientSummary(BaseModel):
 class CoachProfileUpdate(BaseModel):
     bio: Optional[str] = None
     avatar_url: Optional[str] = None
+
+class TrainingProfileUpdate(BaseModel):
+    """The training facts a trainee owns: limits, kit, and when they can train."""
+    injuries: Optional[str] = None
+    available_equipment: Optional[str] = None
+    preferred_days: Optional[str] = None
+    preferred_times: Optional[str] = None
+    avatar_url: Optional[str] = None
+
+
+class CoachNoteRequest(BaseModel):
+    plan: Optional[str] = None
+    note: Optional[str] = None
+
 
 class CoachJoinRequest(BaseModel):
     """An existing trainee attaching to a coach with the coach's invite code."""
