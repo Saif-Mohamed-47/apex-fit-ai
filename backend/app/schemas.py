@@ -182,6 +182,11 @@ class CoachProfileUpdate(BaseModel):
     bio: Optional[str] = None
     avatar_url: Optional[str] = None
 
+class CoachJoinRequest(BaseModel):
+    """An existing trainee attaching to a coach with the coach's invite code."""
+    code: str
+
+
 class CoachActivationRequest(BaseModel):
     payment_method: str = "vodafone_cash"
     sender_phone: Optional[str] = None

@@ -194,3 +194,72 @@ def test_client_submit_checkin():
     res = client.post("/check-ins/", json=checkin_payload, headers={"Authorization": f"Bearer {trainee_token}"})
     assert res.status_code == 201
     assert res.json()["weight_kg"] == 79.2
+
+
+def create_test_client(email="joiner@apex.fit", coach_id=None):
+    db = TestingSessionLocal()
+    user = models.User(
+        email=email,
+        password_hash=auth.get_password_hash("ClientPass123!"),
+        role="client",
+        coach_id=coach_id,
+        age=25, weight_kg=75.0, height_cm=175.0,
+        gender="male", goal="lose_fat", activity_level="moderate",
+        training_experience_months=12, days_per_week=4,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    token = auth.create_access_token({"sub": user.email})
+    db.close()
+    return user, token
+
+
+def test_an_existing_client_can_join_a_coach_with_the_code():
+    """Onboarding was the only place a code fit, so a client who skipped it was stuck."""
+    coach, _ = create_test_coach("coach_join@apex.fit")
+    user, token = create_test_client("joiner1@apex.fit")
+
+    res = client.post("/coach/join", json={"code": "coach-test-1234"},
+                      headers={"Authorization": f"Bearer {token}"})
+
+    assert res.status_code == 200
+    assert res.json()["coach_id"] == coach.id
+
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == user.id).first()
+    db.close()
+    assert refreshed.coach_id == coach.id
+    assert refreshed.coach_joined_date is not None
+    assert refreshed.subscription_expires_at is not None
+
+
+def test_joining_with_a_wrong_code_changes_nothing():
+    user, token = create_test_client("joiner2@apex.fit")
+
+    res = client.post("/coach/join", json={"code": "COACH-NOPE-0000"},
+                      headers={"Authorization": f"Bearer {token}"})
+
+    assert res.status_code == 400
+    assert "كود المدرب غير صحيح" in res.json()["detail"]
+
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == user.id).first()
+    db.close()
+    assert refreshed.coach_id is None
+
+
+def test_a_client_already_with_a_coach_is_not_switched_silently():
+    first, _ = create_test_coach("coach_first@apex.fit")
+    user, token = create_test_client("joiner3@apex.fit", coach_id=first.id)
+
+    res = client.post("/coach/join", json={"code": "COACH-TEST-1234"},
+                      headers={"Authorization": f"Bearer {token}"})
+
+    assert res.status_code == 400
+    assert "متسجل مع مدرب بالفعل" in res.json()["detail"]
+
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == user.id).first()
+    db.close()
+    assert refreshed.coach_id == first.id

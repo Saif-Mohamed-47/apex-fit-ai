@@ -63,6 +63,58 @@ def activate_coach_license(
         detail=LICENSE_NEEDS_PAYMENT,
     )
 
+@router.post("/join")
+def join_coach(
+    payload: schemas.CoachJoinRequest,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    """Lets an existing trainee join a coach with the coach's invite code.
+
+    Onboarding is the only place a code used to fit, so anyone who skipped it
+    could never join a coach. The linking rule is the same one signup uses: the
+    code belongs to a coach, and the trainee gets that coach for 30 days.
+    """
+    if current_user.role != "client":
+        raise HTTPException(status_code=400, detail="الكود ده للمتدربين بس.")
+
+    if current_user.coach_id:
+        # Changing coaches silently is worse than saying no: the old coach keeps
+        # seeing a trainee who is no longer theirs.
+        raise HTTPException(
+            status_code=400,
+            detail="إنت متسجل مع مدرب بالفعل. كلم الدعم لو عايز تغيّر المدرب.",
+        )
+
+    code = (payload.code or "").strip().upper()
+    if not code:
+        raise HTTPException(status_code=400, detail="اكتب كود المدرب الأول.")
+
+    coach = (
+        db.query(models.User)
+        .filter(models.User.invite_code == code, models.User.role == "coach")
+        .first()
+    )
+    if not coach:
+        raise HTTPException(
+            status_code=400,
+            detail="كود المدرب غير صحيح أو غير مفعل. تأكد من كتابة الكود بشكل صحيح.",
+        )
+
+    current_user.coach_id = coach.id
+    current_user.coach_joined_date = clock.app_today()
+    current_user.subscription_expires_at = clock.app_today() + timedelta(days=30)
+    db.commit()
+    db.refresh(current_user)
+
+    return {
+        "message": "تم، إنت مع مدربك دلوقتي.",
+        "coach_id": coach.id,
+        "coach_name": coach.full_name,
+        "subscription_expires_at": str(current_user.subscription_expires_at),
+    }
+
+
 @router.put("/profile")
 def update_coach_profile(
     req: schemas.CoachProfileUpdate,
