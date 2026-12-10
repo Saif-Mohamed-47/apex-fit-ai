@@ -64,6 +64,34 @@ FRONTEND_REQUIRED = {
 _print_lock = threading.Lock()
 
 
+def _harden_output() -> None:
+    """A console that cannot encode a character must not kill the run."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(errors="replace")
+        except (ValueError, OSError):
+            pass
+
+
+def _encodable(text: str) -> bool:
+    encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+    try:
+        text.encode(encoding)
+    except (LookupError, UnicodeEncodeError):
+        return False
+    return True
+
+
+_harden_output()
+# Windows consoles and redirected output are often not UTF-8; these two marks
+# are the only non-ASCII characters this script prints on purpose.
+FAIL_MARK = "✗" if _encodable("✗") else "x"
+ARROW = "→" if _encodable("→") else "->"
+
+
 def say(message: str = "") -> None:
     with _print_lock:
         print(message, flush=True)
@@ -74,7 +102,7 @@ def step(message: str) -> None:
 
 
 def fail(message: str) -> NoReturn:
-    say(f"\n✗ {message}\n")
+    say(f"\n{FAIL_MARK} {message}\n")
     sys.exit(1)
 
 
@@ -151,7 +179,7 @@ def ensure_env_files() -> None:
 
     if problems:
         say("")
-        say("✗ These values are still empty or still the example text:")
+        say(f"{FAIL_MARK} These values are still empty or still the example text:")
         say("\n".join(problems))
         say("")
         say("Fill them in and run this again. Nothing was started.")
@@ -260,7 +288,7 @@ def ensure_ports_free() -> None:
         say(f"  {API_PORT} and {WEB_PORT} are free")
         return
     for port in busy:
-        say(f"  ✗ port {port} is already in use")
+        say(f"  {FAIL_MARK} port {port} is already in use")
     fail(
         "Close whatever is listening on those ports (a previous run of this script, "
         "or another dev server) and start again."
@@ -278,7 +306,17 @@ class Service:
         self.process = None
 
     def start(self) -> None:
-        kwargs = {"cwd": str(self.cwd), "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "text": True, "bufsize": 1}
+        # Both servers write UTF-8 (the Next.js banner is not ASCII); decode the
+        # same way on every platform instead of trusting the Windows locale.
+        kwargs = {
+            "cwd": str(self.cwd),
+            "stdout": subprocess.PIPE,
+            "stderr": subprocess.STDOUT,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+            "bufsize": 1,
+        }
         if IS_WINDOWS:
             kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
         else:
@@ -369,7 +407,7 @@ def main() -> int:
         wait_for(WEB_URL, web, 240, "The web app (first compile of the dev server is slow)")
         say("  web app is up")
         say("")
-        say(f"  → {WEB_URL}")
+        say(f"  {ARROW} {WEB_URL}")
         say("  Ctrl+C stops both.")
         if not args.no_browser:
             if not webbrowser.open(WEB_URL):
