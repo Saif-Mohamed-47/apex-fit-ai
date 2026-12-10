@@ -223,3 +223,48 @@ def test_system_instructions_gender_rules():
     assert "Progressive Overload" in en_male or "progressive overload" in en_male
     assert "male strength and conditioning coach" in en_male
 
+
+
+def test_arabic_prompt_asks_for_egyptian_dialect_not_fusha():
+    """Saif wants the coach to sound like the gym, not like a textbook."""
+    ar = build_system_instructions(language="ar")
+
+    for marker in ("عشان", "مش", "ازاي", "خليك", "دلوقتي", "متنساش"):
+        assert marker in ar
+    assert "العامية المصرية" in ar
+    assert "Never answer in formal/classical Arabic" in ar
+    assert "عشان تخس" in ar and "لكي تخسر" in ar
+    assert "If the user writes in English, reply in English." in ar
+    # The old instruction asked for the very thing that made the coach sound formal.
+    assert "standard fitness terminology" not in ar
+    assert "fluent, natural Arabic" not in ar
+    # Numbers must survive the dialect change untouched.
+    assert "never change, round or re-derive them" in ar
+
+
+def test_english_prompt_does_not_carry_the_arabic_dialect_rules():
+    en = build_system_instructions(language="en")
+
+    assert "Respond in clear, encouraging English." in en
+    assert "العامية المصرية" not in en
+
+
+def test_injury_rules_let_the_coach_help_but_force_a_doctor_referral():
+    for language in ("ar", "en"):
+        rules = build_system_instructions(language=language)
+
+        # Still refuses to diagnose or treat.
+        assert "NEVER give medical diagnoses" in rules
+        assert "medication, doses or injections" in rules
+        # May help with the practical, non-medical parts.
+        assert "stop the exercise or avoid the movement that hurts" in rules
+        assert "gentler alternative movement" in rules
+        assert "Ask where it hurts" in rules
+        # Must always point at a professional, twice, not as a throwaway line.
+        assert "MANDATORY in every reply that touches pain or injury" in rules
+        assert "doctor (physician) or a physiotherapist" in rules
+        assert "near the start and again at the end" in rules
+        # Red flags drop all training advice.
+        assert "RED FLAGS" in rules
+        assert "chest pain" in rules
+        assert "only tell them to see a doctor right away" in rules

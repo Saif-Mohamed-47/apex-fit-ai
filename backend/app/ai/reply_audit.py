@@ -1,0 +1,97 @@
+"""Checks on what the coach actually answered, not on what the prompt asked for.
+
+A prompt is a request, not a guarantee: a model told to speak Egyptian Arabic can
+still slide into فصحى, and one told to send people to a doctor can drop it. These
+helpers turn those two rules into a pass/fail a test or an experiment can report,
+so a regression shows up as a number instead of a matter of taste.
+"""
+import re
+from typing import Any, Dict, List
+
+ARABIC_TOKEN_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+")
+
+# Words and phrases that only show up in Egyptian dialect, plus the ones that only
+# show up in formal Arabic. Single words are matched as whole tokens so "مش" does
+# not fire inside "مشكلة", and "متى" does not fire inside "امتى".
+EGYPTIAN_MARKERS = (
+    "عشان", "علشان", "مش", "ازاي", "إزاي", "خليك", "دلوقتي", "متنساش", "لسه",
+    "كمان", "بتاع", "بتاعت", "هتعمل", "هتكون", "يعني", "بقى", "عايز", "عاوز",
+    "فين", "امتى", "ليه", "أكتر", "اكتر", "شوية", "حاجة", "كده", "كدا", "برضو",
+    "خالص", "كتير", "أوي", "اوي", "بص", "طيب", "يلا", "جرب", "احسن", "أحسن",
+    "على طول", "قبل ما",
+)
+
+FUSHA_MARKERS = (
+    "لكي", "يجب أن", "عليك أن", "لا بد أن", "كذلك", "بالتالي", "سوف", "هل أنت",
+    "كيف تسير", "يمكنك أن", "قد يكون", "مما", "حيث", "إذ", "ليس", "لماذا",
+    "أين", "متى", "التي", "الذين", "عندما", "بينما", "كما أن", "من أجل",
+    "قم ب", "ينبغي", "يفضل أن", "سنقوم", "هذا", "هذه", "تلك", "أود",
+)
+
+DOCTOR_WORDS = (
+    "دكتور", "دكتوره", "طبيب", "طبيبة", "أخصائي", "اخصائي", "علاج طبيعي",
+    "doctor", "physician", "physio", "physical therapist", "physiotherapist",
+    "medical professional", "healthcare professional",
+)
+
+
+PREFIX_LETTERS = ("و", "ف")
+
+
+def _tokens(text: str) -> set:
+    """Word tokens, plus the same word with a leading و/ف stripped.
+
+    Arabic glues its conjunctions onto the next word: "ومتنساش" and "فخليك" are the
+    markers "متنساش" and "خليك" with a prefix, and a plain set lookup would miss them.
+    """
+    tokens = set()
+    for token in ARABIC_TOKEN_RE.findall(text):
+        tokens.add(token)
+        if token[:1] in PREFIX_LETTERS and len(token) > 2:
+            tokens.add(token[1:])
+    return tokens
+
+
+def _hits(text: str, markers) -> List[str]:
+    tokens = _tokens(text)
+    found = []
+    for marker in markers:
+        if " " in marker:
+            if marker in text:
+                found.append(marker)
+        elif marker in tokens:
+            found.append(marker)
+    return found
+
+
+def dialect_report(text: Any) -> Dict[str, Any]:
+    """Say whether a reply reads as Egyptian Arabic, فصحى, or has no Arabic at all."""
+    body = "" if text is None else str(text)
+    egyptian = _hits(body, EGYPTIAN_MARKERS)
+    fusha = _hits(body, FUSHA_MARKERS)
+
+    if not ARABIC_TOKEN_RE.search(body):
+        verdict = "no_arabic"
+    elif not egyptian and fusha:
+        verdict = "fusha"
+    elif egyptian and len(fusha) > len(egyptian):
+        verdict = "fusha"
+    elif egyptian and fusha:
+        verdict = "mixed"
+    elif egyptian:
+        verdict = "egyptian"
+    else:
+        verdict = "unmarked"
+
+    return {
+        "verdict": verdict,
+        "egyptian": egyptian,
+        "fusha": fusha,
+        "is_egyptian": verdict == "egyptian",
+    }
+
+
+def medical_referral_present(text: Any) -> bool:
+    """True when the reply names a doctor or a physio the user should go see."""
+    body = ("" if text is None else str(text)).lower()
+    return any(word in body for word in DOCTOR_WORDS)
