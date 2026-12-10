@@ -11,7 +11,10 @@ export function authCookieOptions(maxAge: number) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict' as const,
+    // 'lax', not 'strict': a signed-in person who opens a dashboard link from
+    // WhatsApp or an email arrives on a cross-site navigation, and 'strict'
+    // would hide the cookie on that first request and bounce them to /auth.
+    sameSite: 'lax' as const,
     path: '/',
     maxAge,
   };

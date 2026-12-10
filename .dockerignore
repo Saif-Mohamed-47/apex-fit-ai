@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+backend/venv
+backend/.env
+backend/apexfit.db
+frontend/.env.local
+frontend/.env*.local
+*.patch
+*.png
