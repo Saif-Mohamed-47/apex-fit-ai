@@ -14,6 +14,7 @@ from .nutrition_routes import router as nutrition_router
 from .nutrition_seed import ensure_seeded
 from .notifications import router as notifications_router
 from . import notifications
+from .ramadan import router as ramadan_router
 from .database import engine, get_db
 from .ai.failover import AllProvidersFailedError
 
@@ -30,6 +31,7 @@ app.include_router(supabase_router)
 app.include_router(payment_routes.router)
 app.include_router(nutrition_router)
 app.include_router(notifications_router)
+app.include_router(ramadan_router)
 
 @app.post("/login", response_model=schemas.Token)
 def login(
@@ -118,7 +120,10 @@ def get_nutrition_target(
             "carbs_g": round(current_user.custom_carbs_g or 0),
             "fat_g": round(current_user.custom_fat_g or 0),
             "target_calories": round(current_user.custom_calories),
-            "is_custom_coach_override": True
+            "is_custom_coach_override": True,
+            # The day the server counts in: the screen reads meals for this date,
+            # never for the device's own idea of today.
+            "today": clock.app_today().isoformat(),
         }
 
     level = user_level.compute_user_level(current_user, db)
@@ -143,6 +148,7 @@ def get_nutrition_target(
         ),
     )
     target["is_custom_coach_override"] = False
+    target["today"] = clock.app_today().isoformat()
     target["training_level"] = level["level"]
     target["training_level_basis"] = level["basis"]
     target["measured_expenditure"] = measured

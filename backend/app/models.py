@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, Text, func, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, Text, Time, func, UniqueConstraint
 from sqlalchemy.orm import relationship
 from .database import Base
 
@@ -217,5 +217,29 @@ class CoachMessage(Base):
     sent_at = Column(DateTime, nullable=True)
     cancelled_reason = Column(String, nullable=True)
     created_at = Column(DateTime, default=func.now())
+
+    user = relationship("User")
+
+
+class RamadanSettings(Base):
+    """One user's Ramadan day: their times, their choice, and whether it is on.
+
+    Nothing here is filled in by the app: the mode is off until the user turns
+    it on, and the times are the ones they set. A row exists only because they
+    asked for one.
+    """
+    __tablename__ = "ramadan_settings"
+    __table_args__ = (
+        UniqueConstraint("user_id", name="uq_ramadan_settings_user"),
+    )
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    enabled = Column(Boolean, default=True, nullable=False)
+    fasting = Column(Boolean, default=True, nullable=False)
+    suhoor_time = Column(Time, nullable=False)
+    fajr_time = Column(Time, nullable=False)
+    iftar_time = Column(Time, nullable=False)
+    training_timing = Column(String, default="after_iftar", nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
     user = relationship("User")

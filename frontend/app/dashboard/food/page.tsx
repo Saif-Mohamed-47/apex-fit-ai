@@ -34,6 +34,7 @@ type MealRow = {
 type Targets = {
   target_calories?: number | null;
   protein_g?: number | null;
+  today?: string | null;
 };
 
 const EXAMPLES = [
@@ -105,12 +106,18 @@ export default function FoodLogPage() {
 
   const loadToday = useCallback(async () => {
     try {
-      const [mealsRes, targetsRes] = await Promise.all([
-        fetch(`/api/meals?date=${today()}`),
-        fetch('/api/nutrition-target'),
-      ]);
-      const mealsData = mealsRes.ok ? await mealsRes.json() : null;
+      // The server's day, not the device's: a phone on another timezone must not
+      // ask for a different date than the one the meal was saved into.
+      const targetsRes = await fetch('/api/nutrition-target');
       const targetsData = targetsRes.ok ? await targetsRes.json() : null;
+      const day =
+        targetsData && typeof targetsData.today === 'string' && targetsData.today
+          ? targetsData.today
+          : today();
+
+      const mealsRes = await fetch(`/api/meals?date=${day}`);
+      const mealsData = mealsRes.ok ? await mealsRes.json() : null;
+
       setMeals(Array.isArray(mealsData) ? mealsData : []);
       setTargets(targetsData && typeof targetsData === 'object' ? targetsData : null);
     } catch {

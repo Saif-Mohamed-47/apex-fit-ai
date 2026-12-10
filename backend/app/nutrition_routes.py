@@ -118,6 +118,8 @@ def parse_meal(
 
     result = parse_text(request.text, foods)
     result["text"] = request.text
+    # The client asks for this day's meals; it must not decide that itself.
+    result["today"] = clock.app_today().isoformat()
     return result
 
 

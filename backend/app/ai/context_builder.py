@@ -4,6 +4,7 @@ from typing import List, Dict, Any, Optional
 from datetime import date
 from sqlalchemy.orm import Session
 from .. import models, workout, nutrition, adaptive
+from .. import ramadan
 from .. import user_level
 from .. import clock
 
@@ -180,6 +181,10 @@ def build_user_context_block(user: models.User, db: Session, max_budget_chars: O
         else:
             meals_str = "No meals logged today."
 
+        # Ramadan mode changes what the coach may suggest and when, so it travels
+        # with the user's own numbers rather than being left to the model to guess.
+        ramadan_block = ramadan.coach_context(db, user)
+
         context_str = (
             "<USER_CONTEXT>\n"
             f"User Profile: goal={sanitize_user_data(user.goal)}, gender={sanitize_user_data(user.gender)}, age={user.age}, weight={user.weight_kg}kg, height={user.height_cm}cm, experience={user.training_experience_months} months.\n"
@@ -188,6 +193,7 @@ def build_user_context_block(user: models.User, db: Session, max_budget_chars: O
             f"Daily Nutrition Targets: {targets['target_calories']} kcal ({targets['protein_g']}g Protein, {targets['carbs_g']}g Carbs, {targets['fat_g']}g Fat)\n"
             f"Logged Today: {logged_calories} kcal across {len(meals_list)} meals ({meals_str})\n"
             f"Recent Performance Logs: {logs_str}\n"
+            f"{ramadan_block}"
             "</USER_CONTEXT>"
         )
 
