@@ -4,6 +4,24 @@
 والفرونت (Next.js) بيسمع على البورت اللي المنصة بتديه (`PORT`). المتصفح بيكلم
 الفرونت بس، فمفيش CORS ولا كوكيز بين دومينين.
 
+## ريندر
+
+`render.yaml` في الجذر بيوصف السيرفس كله (Docker، health check على `/auth`، وكل
+المتغيرات). القيم السرية مكتوبة `sync: false` فمش موجودة في الريبو — ريندر بيسأل
+عليها وقت الإنشاء، ولازم تتكتب مرة واحدة هناك:
+
+`DATABASE_URL`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`, `JWT_SECRET`,
+`NOTIFICATIONS_RUN_TOKEN`.
+
+`SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_URL` لازم يكونوا نفس القيمة، و
+`SUPABASE_PUBLISHABLE_KEY` و`NEXT_PUBLIC_SUPABASE_ANON_KEY` نفس المفتاح (ده مفتاح
+عام أصلًا، بس مش بنكتبه في الريبو).
+
+قيمتين منهم (`NEXT_PUBLIC_*`) لازم يوصلوا وقت الـbuild، لأن Next بيحطهم جوّه
+الجافاسكربت وقت البناء. ريندر بيبعت متغيرات السيرفس كـbuild args، والـ`Dockerfile`
+بيعرّفهم بـ`ARG` في مرحلة بناء الفرونت، والبناء بيفشل لو ناقصين.
+
 ## بناء الصورة
 
 قيمتين لازم يكونوا موجودين وقت البناء، لأن Next بيحطهم جوه ملفات الجافاسكربت
@@ -22,7 +40,7 @@ docker build \
 
 ```bash
 docker run -p 3000:3000 \
-  -e DATABASE_URL="postgresql://...@...:6543/postgres?sslmode=require" \
+  -e DATABASE_URL="postgresql://...@...:5432/postgres?sslmode=require" \
   -e APP_ENV=production \
   -e APP_TIMEZONE=Africa/Cairo \
   -e SUPABASE_URL="https://<project>.supabase.co" \
@@ -51,7 +69,7 @@ docker run -p 3000:3000 \
 
 | المتغير | إجباري | ملاحظة |
 | --- | --- | --- |
-| `DATABASE_URL` | أيوه | استخدم Session pooler بتاع Supabase (بورت 6543) مع `?sslmode=require` |
+| `DATABASE_URL` | أيوه | استخدم **Session pooler** بتاع Supabase (بورت **5432**) مع `?sslmode=require`. الـtransaction pooler (6543) مش مناسب هنا: مابيحافظش على حالة الجلسة، والسيرفر ده عملية طويلة عايشة. الـdirect connection (db.<ref>.supabase.co) بقى IPv6-only في المشاريع الجديدة. |
 | `APP_ENV` | أيوه | `production` |
 | `APP_TIMEZONE` | أيوه | `Africa/Cairo` |
 | `SUPABASE_URL` | أيوه | نفس مشروع الفرونت |

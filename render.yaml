@@ -1,0 +1,66 @@
+# Render Blueprint: one Docker service that runs the API and the site together.
+#
+# The image builds both halves and starts them in one container, so the browser
+# talks to a single origin: no CORS, no cookie domain setup, no tunnel.
+#
+# Values that are fixed and not secret are written here. Anything secret (or
+# anything that differs per environment) is `sync: false`, which makes Render ask
+# for it when the Blueprint is created and keeps it out of the repository.
+services:
+  - type: web
+    name: apexfit
+    runtime: docker
+    region: frankfurt
+    # free sleeps after 15 minutes idle; switch to `starter` to keep it awake.
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # /auth is the sign-in screen: it answers 200 without a session, so the
+    # health check does not need credentials and does not depend on the database.
+    healthCheckPath: /auth
+    autoDeploy: true
+    envVars:
+      # --- fixed, not secret ---
+      - key: APP_ENV
+        value: production
+      - key: APP_TIMEZONE
+        value: Africa/Cairo
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: ADMIN_EMAILS
+        value: saifmohamed1356@gmail.com
+      # The API listens on loopback inside the container; the web app is the only
+      # thing that talks to it.
+      - key: BACKEND_URL
+        value: http://127.0.0.1:8000
+
+      # --- secrets: Render asks for these, they are never committed ---
+      # Supabase project URL. SUPABASE_URL (server) and NEXT_PUBLIC_SUPABASE_URL
+      # (browser) must be the same value.
+      - key: SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      # Postgres from Supabase: use the Session pooler (port 5432) with
+      # ?sslmode=require. The transaction pooler (6543) does not keep session
+      # state and the direct host is IPv6-only on new projects.
+      - key: DATABASE_URL
+        sync: false
+      # Same publishable key on both sides: the server uses it, and the browser
+      # needs it as NEXT_PUBLIC_SUPABASE_ANON_KEY. The build inlines the
+      # NEXT_PUBLIC_* pair, so it has to be present while the image builds.
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      # Server only. Never exposed to the browser.
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      # The cron that hits POST /notifications/run sends this in
+      # X-Notifications-Token; both sides need the same value.
+      - key: NOTIFICATIONS_RUN_TOKEN
+        sync: false

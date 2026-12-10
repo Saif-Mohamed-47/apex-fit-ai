@@ -5,7 +5,7 @@
 **/*.pyc
 backend/venv
 backend/.env
-backend/apexfit.db
+**/*.db
 frontend/.env.local
 frontend/.env*.local
 *.patch
