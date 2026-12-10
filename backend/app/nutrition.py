@@ -340,9 +340,19 @@ def calculate_macros(
 
     protein_g = round(protein_g)
     fat_g = round(fat_g)
-    carbs_g = round(carbs_g)
     target_calories = round(target_calories)
+
+    # One number, not two. Carbohydrate fills what the rounded protein and fat
+    # leave, and the calorie target is then exactly what the three macros add up
+    # to, so the screen can never show a target and a macro total that disagree
+    # by a calorie.
+    carbs_g = round((target_calories - (4 * protein_g) - (9 * fat_g)) / 4.0)
     calories_from_macros = (4 * protein_g) + (4 * carbs_g) + (9 * fat_g)
+    # A gram of carbohydrate is 4 kcal, so the floor is met in whole grams.
+    while calories_from_macros < MIN_CALORIES:
+        carbs_g += 1
+        calories_from_macros += 4
+    target_calories = calories_from_macros
 
     return {
         "protein_g": protein_g,

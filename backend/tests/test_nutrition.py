@@ -121,7 +121,10 @@ def test_loss_calories_come_from_the_weekly_rate():
 
     assert calc["rate_of_change_pct_per_week"] == pct
     assert calc["rate_of_change_kg_per_week"] == pytest.approx(80 * pct / 100, abs=0.01)
-    assert result["target_calories"] == round(calc["tdee"] - delta)
+    # Macros are whole grams, so the target is the macro total, which lands
+    # within a few calories of the rate arithmetic.
+    assert result["target_calories"] == pytest.approx(calc["tdee"] - delta, abs=4)
+    assert result["target_calories"] == calc["calories_from_macros"]
     assert calc["goal_adjustment_kcal"] < 0
 
 
@@ -140,15 +143,18 @@ def test_a_gain_surplus_is_capped_against_maintenance():
                     lifestyle_activity="desk", days_per_week=0)
     calc = result["calculation"]
     cap = GAIN_SURPLUS_CAP_FRACTION * calc["tdee"]
-    assert calc["goal_adjustment_kcal"] <= round(cap) + 1
+    # Whole-gram macros move the applied surplus by a calorie or two.
+    assert calc["goal_adjustment_kcal"] <= round(cap) + 4
     assert any("قلّلنا الزيادة" in note for note in result["notes"])
 
 
 def test_maintenance_adds_nothing():
     result = macros("maintain", lifestyle_activity="mixed", days_per_week=4)
-    assert result["target_calories"] == result["calculation"]["tdee"]
-    assert result["calculation"]["goal_adjustment_kcal"] == 0
-    assert result["calculation"]["rate_of_change_pct_per_week"] == 0
+    calc = result["calculation"]
+    assert result["target_calories"] == pytest.approx(calc["tdee"], abs=4)
+    assert result["target_calories"] == calc["calories_from_macros"]
+    assert abs(calc["goal_adjustment_kcal"]) <= 4
+    assert calc["rate_of_change_pct_per_week"] == 0
 
 
 def test_a_calorie_target_is_never_planned_below_the_floor():
@@ -308,3 +314,29 @@ def test_a_bad_stored_value_is_never_repeated_back_to_the_user():
     for note in fallback["notes"]:
         assert "couch" not in note
         assert "recomp-ish" not in note
+
+
+def test_the_target_is_always_exactly_what_the_macros_add_up_to():
+    """One number on screen: the target and the macro total cannot disagree."""
+    profiles = [
+        (80, 25, 180, "male", "mixed", 4, "lose_fat", "beginner"),
+        (82.4, 25, 180, "male", "mixed", 4, "maintain", "intermediate"),
+        (55, 30, 165, "female", "desk", 2, "lose_fat", "beginner"),
+        (95, 40, 178, "male", "on_feet", 6, "gain_muscle", "advanced"),
+        (40, 60, 140, "female", "desk", 0, "lose_fat", "beginner"),
+        (120, 25, 180, "male", "desk", 4, "lose_fat", "beginner"),
+        (200, 30, 175, "male", "desk", 3, "lose_fat", "beginner"),
+    ]
+    for weight, age, height, gender, lifestyle, days, goal, level in profiles:
+        result = macros(
+            goal, weight_kg=weight, age=age, height_cm=height, gender=gender,
+            lifestyle_activity=lifestyle, days_per_week=days, level=level,
+        )
+        calc = result["calculation"]
+        assert result["target_calories"] == calc["calories_from_macros"], (
+            weight, goal, result["target_calories"], calc["calories_from_macros"]
+        )
+        assert result["target_calories"] == (
+            4 * result["protein_g"] + 4 * result["carbs_g"] + 9 * result["fat_g"]
+        )
+        assert result["target_calories"] >= MIN_CALORIES
