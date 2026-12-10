@@ -223,6 +223,14 @@ export default function LevelNutritionPanel({
             muted={level.days_since_last_session === null}
           />
         </div>
+
+        {level.notes.length > 0 && (
+          <ul className="mt-3 space-y-1">
+            {level.notes.map((line) => (
+              <li key={line} className="text-[11.5px] text-[#7B7B84] leading-relaxed">{line}</li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* Nutrition */}
