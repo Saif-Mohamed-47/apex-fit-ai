@@ -379,3 +379,66 @@ def test_the_log_targets_are_the_same_numbers_the_dashboard_shows():
     assert logged["remaining"]["kcal"] == pytest.approx(
         logged["targets"]["kcal"] - logged["day_totals"]["kcal"], abs=0.2
     )
+
+
+def _screen_items(parsed):
+    """The items the food screen posts back, with the fields it renders."""
+    return [
+        {
+            "food_id": item["food_id"], "name_ar": item["food"], "quantity": item["quantity"],
+            "unit": item["unit"], "grams": item["grams"], "kcal": item["kcal"],
+            "protein": item["protein_g"], "carbs": item["carbs_g"], "fat": item["fat_g"],
+            "confidence": item["confidence"],
+        }
+        for item in parsed["items"]
+    ]
+
+
+def test_the_total_under_the_button_is_the_total_that_gets_logged():
+    """The draft says 994, so the meal has to say 994.
+
+    The screen adds up the numbers it is showing: 492.6 + 501.8 = 994.4, shown
+    as 994. The log used to add the raw values and round after every item,
+    which landed on 995 and made the total disagree with the screen one tap
+    earlier.
+    """
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    parsed = client.post("/nutrition/parse", json={"text": "طبق كشري ونص فرخة"}, headers=headers).json()
+    shown_kcal = round(sum(round(item["kcal"], 1) for item in parsed["items"]), 1)
+
+    body = client.post(
+        "/nutrition/log", json={"items": _screen_items(parsed), "text": "طبق كشري ونص فرخة"},
+        headers=headers,
+    ).json()
+
+    assert body["day_totals"]["kcal"] == int(round(shown_kcal)), (
+        f"screen said {shown_kcal}, day said {body['day_totals']['kcal']}"
+    )
+    assert body["day_totals"]["kcal"] == int(round(sum(row["kcal"] for row in body["logged"])))
+    assert body["day_totals"]["kcal"] == 994
+
+
+def test_an_edited_quantity_keeps_the_screen_and_the_meal_in_step():
+    """Nudging a quantity up must move the draft and the logged meal together."""
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    parsed = client.post("/nutrition/parse", json={"text": "طبق كشري"}, headers=headers).json()
+    item = parsed["items"][0]
+    quantity = item["quantity"] * 1.5
+    # What the screen shows after the user presses + once: one decimal, the same
+    # rounding the log uses for an item.
+    shown_row = round(round(item["kcal"], 1) * 1.5, 1)
+
+    body = client.post(
+        "/nutrition/log",
+        json={"items": [{**_screen_items(parsed)[0], "quantity": quantity}], "text": "طبق كشري"},
+        headers=headers,
+    ).json()
+
+    assert body["logged"][0]["kcal"] == pytest.approx(shown_row, abs=0.1)
+    assert body["day_totals"]["kcal"] == int(round(shown_row))

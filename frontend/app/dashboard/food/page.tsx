@@ -110,17 +110,24 @@ function num(value: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+// One decimal, the way the API rounds a logged item. Rounding to a whole
+// number here would make an edited row say 502 while the server stores 501.8,
+// and the total under the button would stop matching what gets logged.
+function oneDecimal(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 function scaled(row: ParsedRow, qty: number): ParsedRow {
   const safeQty = Number.isFinite(qty) && qty > 0 ? qty : row.base.quantity;
   const factor = row.base.quantity > 0 ? safeQty / row.base.quantity : 1;
   return {
     ...row,
     qty: safeQty,
-    grams: Math.round(row.base.grams * factor),
-    kcal: Math.round(row.base.kcal * factor),
-    protein: Math.round(row.base.protein * factor),
-    carbs: Math.round(row.base.carbs * factor),
-    fat: Math.round(row.base.fat * factor),
+    grams: oneDecimal(row.base.grams * factor),
+    kcal: oneDecimal(row.base.kcal * factor),
+    protein: oneDecimal(row.base.protein * factor),
+    carbs: oneDecimal(row.base.carbs * factor),
+    fat: oneDecimal(row.base.fat * factor),
   };
 }
 

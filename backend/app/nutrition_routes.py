@@ -236,23 +236,28 @@ def log_meal(
             "fat_g": food["fat_g"] * grams / 100.0,
             "fiber_g": food["fiber_g"] * grams / 100.0,
         }
-        db.add(models.MealItem(
-            meal_id=meal.id, food_id=food["id"], quantity=item.quantity,
-            unit=unit["name_ar"], grams=round(grams, 1),
-            kcal=round(macros["kcal"], 1), protein_g=round(macros["protein_g"], 1),
-            carbs_g=round(macros["carbs_g"], 1), fat_g=round(macros["fat_g"], 1),
-            fiber_g=round(macros["fiber_g"], 1), raw_text=request.text,
-        ))
-        meal.calories = int(round((meal.calories or 0) + macros["kcal"]))
-        meal.protein_g = round((meal.protein_g or 0) + macros["protein_g"], 1)
-        meal.carbs_g = round((meal.carbs_g or 0) + macros["carbs_g"], 1)
-        meal.fat_g = round((meal.fat_g or 0) + macros["fat_g"], 1)
-        logged.append({
+        item_row = {
             "food_id": food["id"], "food": food["name_ar"], "quantity": item.quantity,
             "unit": unit["name_ar"], "grams": round(grams, 1),
             "kcal": round(macros["kcal"], 1), "protein_g": round(macros["protein_g"], 1),
             "carbs_g": round(macros["carbs_g"], 1), "fat_g": round(macros["fat_g"], 1),
-        })
+        }
+        db.add(models.MealItem(
+            meal_id=meal.id, food_id=food["id"], quantity=item.quantity,
+            unit=unit["name_ar"], grams=item_row["grams"],
+            kcal=item_row["kcal"], protein_g=item_row["protein_g"],
+            carbs_g=item_row["carbs_g"], fat_g=item_row["fat_g"],
+            fiber_g=round(macros["fiber_g"], 1), raw_text=request.text,
+        ))
+        logged.append(item_row)
+
+    # The meal total is the sum of the numbers the user just read on the screen,
+    # rounded once at the end. Adding the raw values and rounding on every step
+    # used to turn 492.6 + 501.8 into 995 while the screen said 994.
+    meal.calories = int(round(sum(row["kcal"] for row in logged)))
+    meal.protein_g = round(sum(row["protein_g"] for row in logged), 1)
+    meal.carbs_g = round(sum(row["carbs_g"] for row in logged), 1)
+    meal.fat_g = round(sum(row["fat_g"] for row in logged), 1)
 
     db.commit()
 
