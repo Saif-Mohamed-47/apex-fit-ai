@@ -201,7 +201,10 @@ def create_weight_entry(
     if measured_on > clock.app_today():
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="تاريخ القياس في المستقبل.",
+            detail=(
+                f"التاريخ اللي اخترته ({measured_on}) لسه مجاش. سجّل وزن النهاردة، "
+                "أو ارجع لتاريخ فات."
+            ),
         )
 
     problem = expenditure.check_new_weight_entry(

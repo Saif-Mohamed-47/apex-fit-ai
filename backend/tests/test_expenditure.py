@@ -116,11 +116,11 @@ def test_too_little_data_returns_no_number_and_says_what_is_missing():
     assert result["available"] is False
     assert result["expenditure_kcal"] is None
     assert result["confidence"] == expenditure.CONFIDENCE_INSUFFICIENT
-    assert any("weight entries" in item for item in result["missing"])
-    assert any("intake logged" in item for item in result["missing"])
+    assert any("قياسات الوزن" in item for item in result["missing"])
+    assert any("أكل مسجّل" in item for item in result["missing"])
     assert result["weight_entries"] == 2
     assert result["intake_days"] == 1
-    assert any("estimate is still in use" in note for note in result["notes"])
+    assert any("بالمعادلة" in note for note in result["notes"])
     db.close()
 
 
@@ -176,7 +176,7 @@ def test_one_wild_weigh_in_does_not_move_the_line():
     assert result["weight_entries_excluded"] == 1
     expected = 2400 + ((1.0 / 14.0) * KCAL_PER_KG_BODYWEIGHT)
     assert result["expenditure_kcal"] == pytest.approx(expected, abs=40)
-    assert any("outliers" in note for note in result["notes"])
+    assert any("من الحساب" in note for note in result["notes"])
     db.close()
 
 
@@ -230,4 +230,42 @@ def test_gaining_weight_means_burning_less_than_eaten():
     expected = 3000 - ((1.0 / 14.0) * KCAL_PER_KG_BODYWEIGHT)
     assert result["expenditure_kcal"] == pytest.approx(expected, abs=5)
     assert result["expenditure_kcal"] < result["mean_intake_kcal"]
+    db.close()
+
+
+def test_each_confidence_band_carries_its_own_plain_line():
+    db = Session()
+    user = make_user(db)
+
+    thin = expenditure.estimate_measured_expenditure(db, user)
+    assert thin["confidence"] == expenditure.CONFIDENCE_INSUFFICIENT
+    assert thin["confidence_note"] == expenditure.CONFIDENCE_NOTES[
+        expenditure.CONFIDENCE_INSUFFICIENT
+    ]
+
+    # Four weigh-ins across a fifteen-day span and ten intake days clear the
+    # guards but not the high bar.
+    for days_ago, weight in [(15, 80.0), (10, 79.8), (5, 79.6), (0, 79.4)]:
+        add_weight(db, user, days_ago, weight)
+    for days_ago in range(1, 11):
+        add_meals(db, user, days_ago, 2200)
+
+    medium = expenditure.estimate_measured_expenditure(db, user)
+    assert medium["available"] is True
+    assert medium["confidence"] == expenditure.CONFIDENCE_MEDIUM
+    assert medium["confidence_note"] == expenditure.CONFIDENCE_NOTES[
+        expenditure.CONFIDENCE_MEDIUM
+    ]
+
+    other = make_user(db, email="high@apex.fit")
+    fill_good_data(db, other)
+    high = expenditure.estimate_measured_expenditure(db, other)
+    assert high["confidence"] == expenditure.CONFIDENCE_HIGH
+    assert high["confidence_note"] == expenditure.CONFIDENCE_NOTES[
+        expenditure.CONFIDENCE_HIGH
+    ]
+
+    notes = {thin["confidence_note"], medium["confidence_note"], high["confidence_note"]}
+    assert len(notes) == 3  # three different lines, not one reused
+    assert all(note.strip() for note in notes)
     db.close()

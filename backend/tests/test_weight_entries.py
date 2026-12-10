@@ -210,3 +210,29 @@ def test_a_coach_override_is_untouched_by_the_measurement():
         "protein_g": 160, "carbs_g": 280, "fat_g": 65,
         "target_calories": 2400, "is_custom_coach_override": True,
     }
+
+
+def test_a_refused_reading_never_touches_the_profile_weight():
+    user_id, token = make_user(email="keeps@apex.fit", weight=80.0)
+    client.post(
+        "/weight-entries/",
+        json={"weight_kg": 80.0, "measured_on": str(clock.app_today() - timedelta(days=2))},
+        headers=auth_headers(token),
+    )
+
+    jump = client.post("/weight-entries/", json={"weight_kg": 95.0}, headers=auth_headers(token))
+    future = client.post(
+        "/weight-entries/",
+        json={"weight_kg": 78.0, "measured_on": str(clock.app_today() + timedelta(days=3))},
+        headers=auth_headers(token),
+    )
+
+    assert jump.status_code == 422
+    assert future.status_code == 422
+    # Both refusals read as a person talking, not a machine code.
+    assert "كجم" in jump.json()["detail"] and "مااتسجّلش" in jump.json()["detail"]
+    assert "لسه مجاش" in future.json()["detail"]
+
+    assert client.get("/users/me", headers=auth_headers(token)).json()["weight_kg"] == 80.0
+    listing = client.get("/weight-entries/", headers=auth_headers(token)).json()
+    assert [row["weight_kg"] for row in listing] == [80.0]

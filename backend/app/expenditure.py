@@ -63,6 +63,33 @@ CONFIDENCE_HIGH = "high"
 CONFIDENCE_MEDIUM = "medium"
 CONFIDENCE_INSUFFICIENT = "insufficient"
 
+# One plain line per band, shown next to the number so a medium figure is never
+# read as exact and an estimate is never read as a measurement.
+CONFIDENCE_NOTES = {
+    CONFIDENCE_HIGH: (
+        "الرقم ده محسوب من وزنك وأكلك المسجّل على مدى كافي، فاعتبره قياس حقيقي "
+        "مش تقدير."
+    ),
+    CONFIDENCE_MEDIUM: (
+        "الرقم ده محسوب من وزنك وأكلك، بس البيانات لسه قليلة شوية، فخُده كتقدير "
+        "قريب مش رقم مظبوط لآخر كالوري."
+    ),
+    CONFIDENCE_INSUFFICIENT: (
+        "لسه مفيش وزن وأكل مسجّلين كفاية، فالأرقام دي بالمعادلة مش بقياسك."
+    ),
+}
+
+
+def _ar_count(n, one, two, few, many):
+    """Egyptian Arabic counts: 1, 2, 3-10 and 11+ each take a different word."""
+    if n == 1:
+        return one
+    if n == 2:
+        return two
+    if 3 <= n <= 10:
+        return f"{n} {few}"
+    return f"{n} {many}"
+
 
 def _weight_entries(db, user_id, start, end):
     return (
@@ -158,22 +185,31 @@ def estimate_measured_expenditure(db, user, today=None):
 
     missing = []
     if len(kept) < MIN_WEIGHT_ENTRIES:
+        short = MIN_WEIGHT_ENTRIES - len(kept)
         missing.append(
-            f"weight entries: {len(kept)} of {MIN_WEIGHT_ENTRIES} needed"
+            f"قياسات الوزن: {len(kept)} من {MIN_WEIGHT_ENTRIES}، ناقص "
+            f"{_ar_count(short, 'قياس واحد', 'قياسين', 'قياسات', 'قياس')}."
         )
     if span_days < MIN_WINDOW_DAYS:
+        short = MIN_WINDOW_DAYS - span_days
         missing.append(
-            f"days between weigh-ins: {span_days} of {MIN_WINDOW_DAYS} needed"
+            f"المدة بين أول وآخر قياس: "
+            f"{_ar_count(span_days, 'يوم واحد', 'يومين', 'أيام', 'يوم')} من "
+            f"{MIN_WINDOW_DAYS}، ناقص "
+            f"{_ar_count(short, 'يوم واحد', 'يومين', 'أيام', 'يوم')}."
         )
     if len(intake_by_day) < MIN_INTAKE_DAYS:
+        short = MIN_INTAKE_DAYS - len(intake_by_day)
         missing.append(
-            f"days with intake logged: {len(intake_by_day)} of {MIN_INTAKE_DAYS} needed"
+            f"أيام فيها أكل مسجّل: {len(intake_by_day)} من {MIN_INTAKE_DAYS}، ناقص "
+            f"{_ar_count(short, 'يوم واحد', 'يومين', 'أيام', 'يوم')}."
         )
 
     result = {
         "available": False,
         "expenditure_kcal": None,
         "confidence": CONFIDENCE_INSUFFICIENT,
+        "confidence_note": CONFIDENCE_NOTES[CONFIDENCE_INSUFFICIENT],
         "window_days": WINDOW_DAYS,
         "span_days": span_days,
         "weight_entries": len(kept),
@@ -189,17 +225,21 @@ def estimate_measured_expenditure(db, user, today=None):
 
     if dropped:
         result["notes"].append(
-            f"{len(dropped)} weigh-in(s) left out of the trend as outliers."
+            "شيلنا "
+            f"{_ar_count(len(dropped), 'قياس وزن واحد', 'قياسين وزن', 'قياسات وزن', 'قياس وزن')} "
+            "من الحساب لأنهم بعيدين عن باقي القياسات."
         )
     if excluded_intake_days:
         result["notes"].append(
-            f"{len(excluded_intake_days)} day(s) of logged intake left out as implausible."
+            "شيلنا "
+            f"{_ar_count(len(excluded_intake_days), 'يوم واحد', 'يومين', 'أيام', 'يوم')} "
+            "من الحساب لأن سعراتهم مش منطقية."
         )
 
     slope = weight_trend(kept)
     if missing or slope is None:
         result["notes"].append(
-            "Not enough data to measure expenditure, so the estimate is still in use."
+            "مفيش بيانات كفاية لقياس الحرق، فالأرقام اللي شايفها لسه بالمعادلة."
         )
         return result
 
@@ -209,20 +249,21 @@ def estimate_measured_expenditure(db, user, today=None):
     expenditure = mean_intake - (slope * KCAL_PER_KG_BODYWEIGHT)
     if expenditure <= 0:
         result["notes"].append(
-            "The measured expenditure came out at or below zero, which is not usable; "
-            "the estimate is still in use."
+            "الحساب طلع صفر أو أقل، وده مش رقم صالح، فالأرقام لسه بالمعادلة."
         )
         return result
 
+    confidence = (
+        CONFIDENCE_HIGH
+        if len(kept) >= HIGH_CONFIDENCE_WEIGHT_ENTRIES
+        and len(intake_by_day) >= HIGH_CONFIDENCE_INTAKE_DAYS
+        else CONFIDENCE_MEDIUM
+    )
     result.update({
         "available": True,
         "expenditure_kcal": round(expenditure),
-        "confidence": (
-            CONFIDENCE_HIGH
-            if len(kept) >= HIGH_CONFIDENCE_WEIGHT_ENTRIES
-            and len(intake_by_day) >= HIGH_CONFIDENCE_INTAKE_DAYS
-            else CONFIDENCE_MEDIUM
-        ),
+        "confidence": confidence,
+        "confidence_note": CONFIDENCE_NOTES[confidence],
         "mean_intake_kcal": round(mean_intake),
         "weight_change_kg": round(kept[-1].weight_kg - kept[0].weight_kg, 2),
         "weight_change_per_week_kg": round(slope * 7, 2),
@@ -252,7 +293,8 @@ def check_new_weight_entry(db, user_id, weight_kg, measured_on):
     jump = abs(weight_kg - previous.weight_kg)
     if jump > MAX_DAILY_WEIGHT_JUMP_KG:
         return (
-            f"الوزن المسجّل مختلف عن آخر قياس ({previous.weight_kg:g} كجم يوم "
-            f"{previous.measured_on}) بفارق {jump:.1f} كجم. راجع الرقم قبل الحفظ."
+            f"الرقم ده بعيد عن آخر قياس ({previous.weight_kg:g} كجم يوم "
+            f"{previous.measured_on}) بفارق {jump:.1f} كجم، والقياس مااتسجّلش. "
+            "راجع الرقم أو الميزان الأول."
         )
     return None
