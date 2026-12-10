@@ -1,0 +1,48 @@
+name: Coach messages
+
+# The coach's own messages (a nudge when the day's food is not logged, a nudge on
+# a training day, one message after three silent days) are sent by one call to
+# POST /notifications/run. This workflow is that call, once an hour.
+#
+# Nothing is sent until the API is deployed and these two repository secrets are
+# set (Settings > Secrets and variables > Actions):
+#
+#   API_BASE_URL              the deployed API, no trailing slash, e.g. https://api.apexfit.app
+#   NOTIFICATIONS_RUN_TOKEN   exactly the API's NOTIFICATIONS_RUN_TOKEN value
+#
+# Until both exist, every run stops at the guard and sends nothing. That is the
+# safe default: no token, no messages.
+#
+# Two GitHub facts worth knowing: scheduled workflows only run from the default
+# branch, and GitHub disables them after 60 days without repository activity, so
+# check the Actions tab if the messages ever go quiet.
+
+on:
+  schedule:
+    # Every hour on the hour. The rules inside the API decide what is due; this
+    # only asks. It can run as often as you like without double-sending.
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: coach-messages
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Ask the API to send what is due
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the notifications tick
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          NOTIFICATIONS_RUN_TOKEN: ${{ secrets.NOTIFICATIONS_RUN_TOKEN }}
+        run: |
+          if [ -z "${API_BASE_URL}" ] || [ -z "${NOTIFICATIONS_RUN_TOKEN}" ]; then
+            echo "::notice::API_BASE_URL or NOTIFICATIONS_RUN_TOKEN is not set; the API is not deployed yet, so nothing was sent."
+            exit 0
+          fi
+
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -X POST "${API_BASE_URL%/}/notifications/run" \
+            -H "X-Notifications-Token: ${NOTIFICATIONS_RUN_TOKEN}"
