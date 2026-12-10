@@ -819,28 +819,30 @@ body:has(.apx) {
   color: var(--d-primary);
 }
 
-.apx-dark {
-  background: var(--d-dark);
-  color: #fff;
+.apx-authpanel {
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  color: var(--d-ink);
   border-radius: 24px;
   padding: 26px;
 }
 
-.apx-dark h2 {
+.apx-authpanel h2 {
   font-size: 24px;
   font-weight: 800;
   line-height: 1.45;
   margin: 0 0 10px;
+  color: var(--d-ink);
 }
 
-.apx-dark p {
+.apx-authpanel p {
   font-size: 13px;
-  color: var(--d-on-dark-muted);
+  color: var(--d-muted);
   line-height: 1.8;
   margin: 0;
 }
 
-.apx-dark ul {
+.apx-authpanel ul {
   list-style: none;
   margin: 20px 0 0;
   padding: 0;
@@ -849,12 +851,12 @@ body:has(.apx) {
   gap: 12px;
 }
 
-.apx-dark li {
+.apx-authpanel li {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   font-size: 13px;
-  color: #e9e9ee;
+  color: var(--d-ink);
   line-height: 1.6;
 }
 

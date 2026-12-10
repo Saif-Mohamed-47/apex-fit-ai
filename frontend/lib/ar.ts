@@ -23,6 +23,17 @@ const EXERCISE_AR: Record<string, string> = {
   'Calf Raises': 'رفع سمانة',
   'Hanging Leg Raises': 'رفع أرجل معلق',
   'Hip Thrusts': 'هب ثرست',
+  // Singular aliases: the same movements sometimes arrive without the plural
+  // "s" (a custom plan, an edited log). Same Arabic label either way.
+  'Squat': 'سكوات',
+  'Deadlift': 'ديدليفت',
+  'Romanian Deadlift': 'رومانيان ديدليفت',
+  'Hip Thrust': 'هب ثرست',
+  'Cable Flyes': 'تفتيح صدر كابل',
+  'Lateral Raise': 'رفرفة جانبي',
+  'Bicep Curl': 'بايسبس بالبار',
+  'Calf Raise': 'رفع سمانة',
+  'Bench Press (Barbell)': 'بنش برس',
 };
 
 const MUSCLE_AR: Record<string, string> = {

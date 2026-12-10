@@ -7,6 +7,7 @@ import LogoutButton from '@/components/LogoutButton';
 import ApexLogo from '@/components/ApexLogo';
 import '@/app/dashboard/dashboard.css';
 import { errorMessage } from '@/lib/errors';
+import { exerciseAr } from '@/lib/ar';
 import type { CheckInRecord, WorkoutLogEntry } from '@/lib/types';
 
 interface ClientSummary {
@@ -49,6 +50,23 @@ interface ClientDetail {
   recent_workouts: WorkoutLogEntry[];
   recent_checkins: CheckInRecord[];
 }
+
+const shortDate = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(d);
+};
+
+const goalAr = (goal?: string) => {
+  const map: Record<string, string> = {
+    gain_muscle: 'تضخيم',
+    lose_fat: 'تنشيف',
+    maintain: 'ثبات',
+    fitness: 'لياقة',
+    recomp: 'إعادة تشكيل',
+  };
+  return map[goal || ''] || 'غير محدد';
+};
 
 const AVATAR_PRESETS = [
   { id: 'preset_1', title: 'كابتن كمال أجسام', src: '/images/landing_hero_bodybuilder.jpg', gender: 'male' },
@@ -692,7 +710,7 @@ export default function CoachDashboardPage() {
                   }`}
                   title="اضغط هنا لتغيير صورتك الشخصية"
                 >
-                  <Image src={currentAvatar} alt="Coach Avatar" fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <Image src={currentAvatar} alt="" fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
                   <div className="absolute inset-0 bg-[#131316]/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-white">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1L9 4h6l1.5 2h1A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
                     <span className="text-[10px] font-black">تغيير الصورة</span>
@@ -705,7 +723,7 @@ export default function CoachDashboardPage() {
                   </h2>
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                     <span className="px-3 py-1 bg-[#FFF0E9] text-[#F0531B] rounded-full text-xs font-black">
-                      <span dir="ltr">{coachRating.toFixed(1)} / 5.0</span> ({coachRatingCount} تقييم)
+                      <span>{coachRating.toFixed(1)} من 5</span> ({coachRatingCount} تقييم)
                     </span>
                     <span className="px-3 py-1 bg-[#F4F4F5] text-[#7B7B84] rounded-full text-xs font-bold">
                       معتمد رسمياً
@@ -736,7 +754,7 @@ export default function CoachDashboardPage() {
                         setSelectedAvatarPreview(currentAvatar);
                         setAvatarModal(true);
                       }}
-                      className="px-4 py-2.5 rounded-xl font-black text-xs text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors flex items-center gap-1.5"
+                      className="px-4 py-2.5 rounded-xl font-black text-xs text-[#131316] bg-white border border-[#E9E9EB] hover:bg-[#F4F4F5] transition-colors flex items-center gap-1.5"
                     >
                       <span>تغيير الصورة أو اختيار أفتار</span>
                     </button>
@@ -1022,6 +1040,49 @@ export default function CoachDashboardPage() {
               </button>
             </div>
 
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { label: 'الهدف', value: goalAr(selectedClient.client.goal) },
+                { label: 'الوزن الحالي', value: `${selectedClient.client.weight_kg} كجم` },
+                { label: 'الطول', value: `${selectedClient.client.height_cm} سم` },
+                { label: 'أيام التمرين', value: `${selectedClient.client.days_per_week} أيام في الأسبوع` },
+              ].map((f) => (
+                <div key={f.label} className="bg-[#F4F4F5] rounded-xl p-3">
+                  <div className="text-[10px] font-bold text-[#7B7B84]">{f.label}</div>
+                  <div className="text-[12.5px] font-black text-[#131316] mt-0.5">{f.value}</div>
+                </div>
+              ))}
+            </div>
+
+            {selectedClient.client.custom_macros && (
+              <div className="bg-[#FFF0E9] border border-[#F0531B]/25 rounded-xl p-3">
+                <div className="text-[10px] font-bold text-[#7B7B84]">الخطة اللي ماشي عليها</div>
+                <div className="text-[12.5px] font-black text-[#131316] mt-0.5">
+                  {selectedClient.client.custom_macros.calories} سعرة · {selectedClient.client.custom_macros.protein_g} جم بروتين ·{' '}
+                  {selectedClient.client.custom_macros.carbs_g} جم كارب · {selectedClient.client.custom_macros.fat_g} جم دهون
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <h4 className="text-sm font-bold text-[#F0531B]">آخر المتابعات</h4>
+              {selectedClient.recent_checkins.length === 0 ? (
+                <p className="text-xs text-[#7B7B84]">مفيش متابعات مسجلة لسه.</p>
+              ) : (
+                <div className="space-y-2">
+                  {selectedClient.recent_checkins.map((c) => (
+                    <div key={c.id} className="bg-[#F4F4F5] p-3 rounded-xl border border-[#E9E9EB] flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-[#131316]">{c.weight_kg} كجم</span>
+                      <span className="text-[#7B7B84]">
+                        {typeof c.sleep_hours === 'number' ? `${c.sleep_hours} ساعات نوم` : 'مفيش بيانات نوم'}
+                      </span>
+                      <span className="text-[#7B7B84] text-[10px]">{shortDate(c.logged_at)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-[#F0531B]">آخر التمارين المسجلة</h4>
               {selectedClient.recent_workouts.length === 0 ? (
@@ -1030,9 +1091,9 @@ export default function CoachDashboardPage() {
                 <div className="space-y-2">
                   {selectedClient.recent_workouts.map((w: WorkoutLogEntry, idx: number) => (
                     <div key={idx} className="bg-[#F4F4F5] p-3 rounded-xl border border-[#E9E9EB] flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#131316]">{w.exercise_name}</span>
-                      <span className="text-[#7B7B84] font-mono">{w.actual_weight_kg} كجم × {w.actual_reps} عدات</span>
-                      <span className="text-[#7B7B84] text-[10px]">{new Date(w.logged_at).toLocaleDateString('ar-EG')}</span>
+                      <span className="font-bold text-[#131316]">{exerciseAr(w.exercise_name)}</span>
+                      <span className="text-[#7B7B84]">{w.actual_weight_kg} كجم × {w.actual_reps} عدة</span>
+                      <span className="text-[#7B7B84] text-[10px]">{shortDate(w.logged_at)}</span>
                     </div>
                   ))}
                 </div>

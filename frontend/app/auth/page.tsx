@@ -185,7 +185,7 @@ export default function AuthPage() {
         </div>
 
         <div className="apx-authgrid">
-          <div className="apx-authhero apx-dark">
+          <div className="apx-authhero apx-authpanel">
             <h2>
               تمرينك، أكلك،
               <br />
