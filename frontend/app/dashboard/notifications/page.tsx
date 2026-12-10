@@ -33,6 +33,21 @@ type Feed = {
   messages: Message[];
 };
 
+const REASON_LABEL: Record<string, string> = {
+  coach_sent_plan: 'الكوتش بعتلك خطة',
+  meal_missing: 'مفيش أكل مسجل',
+  workout_missing: 'مفيش تمرين مسجل',
+  comeback: 'رجع بعد غياب',
+};
+
+function reasonAr(message: Message): string {
+  const raw = (message.reason || '').trim();
+  if (!raw) return 'تنبيه من الكوتش';
+  if (REASON_LABEL[raw]) return REASON_LABEL[raw];
+  // The server sends Arabic prose today; only English-looking codes are replaced.
+  return /^[a-z_]+$/i.test(raw) ? 'تنبيه من الكوتش' : raw;
+}
+
 const KIND_LABEL: Record<string, string> = {
   meal_missing: 'تنبيه أكل',
   workout_missing: 'تنبيه تمرين',
@@ -58,12 +73,34 @@ export default function NotificationsPage() {
   const [readIds, setReadIds] = useState<number[]>([]);
   const [openId, setOpenId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
+  const [needProfile, setNeedProfile] = useState(false);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const res = await fetch('/api/notifications', { cache: 'no-store' });
+      if (res.status === 403) {
+        // A Supabase user with no profile row yet: the API says so and we point at onboarding.
+        const body = await res.json().catch(() => null);
+        const code = (body as { detail?: { code?: string } } | null)?.detail?.code;
+        setNeedProfile(code === 'profile_required');
+        setError(
+          code === 'profile_required'
+            ? 'حسابك لسه مش مكتمل. كمّل بياناتك الأول وترجع تلاقي رسايلك هنا.'
+            : 'مش مسموح نعرض الرسايل دلوقتي.'
+        );
+        return;
+      }
+      if (res.status === 401) {
+        setError('الجلسة خلصت. سجّل دخول تاني وارجع للصفحة دي.');
+        return;
+      }
       if (!res.ok) throw new Error('failed');
-      setFeed((await res.json()) as Feed);
+      const payload = (await res.json()) as Feed;
+      if (!payload || !Array.isArray(payload.messages)) throw new Error('bad shape');
+      setFeed(payload);
+      setNeedProfile(false);
+      setError(null);
     } catch {
       setError('مش قادرين نجيب الرسايل دلوقتي. جرّب تحدّث الصفحة.');
     } finally {
@@ -98,7 +135,7 @@ export default function NotificationsPage() {
     }
   };
 
-  const messages = feed?.messages ?? [];
+  const messages = Array.isArray(feed?.messages) ? feed!.messages : [];
   const isRead = (message: Message) => Boolean(message.read_at) || readIds.includes(message.id);
   const unread = messages.filter((message) => !isRead(message)).length;
 
@@ -152,37 +189,41 @@ export default function NotificationsPage() {
 
         {loading && <p className="apx-sub mt-4">بنحمّل...</p>}
 
-        {!loading && feed && (
+        {!loading && (
           <>
             <div className="apx-card mt-5">
               <div className="apx-row">
                 <div>
                   <b className="text-[15px] text-[#131316]">تنبيهات الكوتش</b>
                   <p className="apx-sub mt-0.5">
-                    {feed.enabled
-                      ? `تنبيه واحد في اليوم بالكتير، ومش بالليل.`
-                      : 'التنبيهات مقفولة. مش هيوصلك أي رسالة.'}
+                    {!feed
+                      ? 'مش قادرين نعرف إعداد التنبيهات دلوقتي.'
+                      : feed.enabled
+                        ? `تنبيه واحد في اليوم بالكتير، ومش بالليل.`
+                        : 'التنبيهات مقفولة. مش هيوصلك رسايل جديدة، والرسايل القديمة زي ما هي.'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={feed.enabled}
-                  aria-label="تنبيهات الكوتش"
-                  onClick={toggle}
-                  disabled={saving}
-                  className="apx-switch"
-                  data-on={feed.enabled ? '1' : '0'}
-                >
-                  <i />
-                </button>
+                {feed && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={feed.enabled}
+                    aria-label="تنبيهات الكوتش"
+                    onClick={toggle}
+                    disabled={saving}
+                    className="apx-switch"
+                    data-on={feed.enabled ? '1' : '0'}
+                  >
+                    <i />
+                  </button>
+                )}
               </div>
 
-              {feed.enabled && (
+              {feed?.enabled && (
                 <p className="mt-3 rounded-2xl bg-[#F4F4F5] px-3.5 py-3 text-[12.5px] leading-[1.8] text-[#131316]">
-                  {feed.quiet_now
-                    ? `دلوقتي وقت هدوء (من ${feed.quiet_hours.start_hour} بالليل لـ${feed.quiet_hours.end_hour} الصبح). أول رسالة ممكنة ${clock(
-                        feed.next_allowed_at
+                  {feed!.quiet_now
+                    ? `دلوقتي وقت هدوء (من ${feed!.quiet_hours.start_hour} بالليل لـ${feed!.quiet_hours.end_hour} الصبح). أول رسالة ممكنة ${clock(
+                        feed!.next_allowed_at
                       )}.`
                     : `وصلتك ${feed.sent_today} رسالة النهاردة من ${feed.max_per_day} مسموحين.`}
                 </p>
@@ -195,6 +236,20 @@ export default function NotificationsPage() {
                   style={{ background: '#FFF0E9', border: '1px solid rgba(240,83,27,0.25)' }}
                 >
                   {error}
+                  <span className="mt-2 flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={load}
+                      className="text-[12.5px] font-bold text-[#F0531B]"
+                    >
+                      جرّب تاني
+                    </button>
+                    {needProfile && (
+                      <Link href="/onboarding" className="text-[12.5px] font-bold text-[#F0531B]">
+                        كمّل بياناتك
+                      </Link>
+                    )}
+                  </span>
                 </p>
               )}
             </div>
@@ -218,7 +273,7 @@ export default function NotificationsPage() {
                         disabled={markingAll}
                         className="text-[11.5px] font-bold text-[#F0531B] disabled:opacity-60"
                       >
-                        تعلّم الكل كمقروء
+                        علّم الكل كمقروء
                       </button>
                     )}
                   </div>
@@ -227,7 +282,11 @@ export default function NotificationsPage() {
 
               {messages.length === 0 ? (
                 <div className="apx-card">
-                  <p className="apx-sub">مفيش رسايل لسه. أول ما يحصل حاجة تستاهل تنبيه، هتلاقيها هنا.</p>
+                  <p className="apx-sub">
+                    {error
+                      ? 'الرسايل مش ظاهرة دلوقتي. جرّب تحدّث الصفحة، ولو المشكلة كملت كلّمنا.'
+                      : 'مفيش رسايل لسه. أول ما يحصل حاجة تستاهل تنبيه، هتلاقيها هنا.'}
+                  </p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
@@ -269,7 +328,7 @@ export default function NotificationsPage() {
                             ? `ملغية: ${message.cancelled_reason || 'مش محتاجة'}${
                                 message.for_date ? ` · ${shortDateAr(message.for_date)}` : ''
                               }`
-                            : `السبب: ${message.reason}${
+                            : `السبب: ${reasonAr(message)}${
                                 message.for_date ? ` · ${shortDateAr(message.for_date)}` : ''
                               }`}
                         </p>
