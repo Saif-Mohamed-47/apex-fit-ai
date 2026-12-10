@@ -9,6 +9,9 @@ from app.ai.providers.gemini import GeminiProvider
 from app import ai_chat
 
 def test_factory_default_ollama(monkeypatch):
+    # A deployment's own .env may name a chain; this test is about the provider.
+    monkeypatch.delenv("LLM_PRIMARY", raising=False)
+    monkeypatch.delenv("LLM_FALLBACKS", raising=False)
     monkeypatch.setenv("LLM_PROVIDER", "ollama")
     provider = get_llm_provider()
     assert isinstance(provider, OllamaProvider)

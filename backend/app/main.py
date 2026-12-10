@@ -6,6 +6,7 @@ from sqlalchemy import func
 from datetime import date, timedelta
 import json
 import logging
+import os
 import secrets
 from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit, user_level, expenditure
 from .payments import routes as payment_routes
@@ -17,6 +18,15 @@ from . import notifications
 from .ramadan import router as ramadan_router
 from .database import engine, get_db
 from .ai.failover import AllProvidersFailedError
+
+# Uvicorn configures its own loggers and leaves the root logger at WARNING, so
+# this app's INFO lines (which provider and model answered, which provider was
+# skipped) never reached the log, and a failed coach request had no trace of
+# where it went. One basicConfig makes them visible; LOG_LEVEL tunes it.
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
 
 logger = logging.getLogger(__name__)
 

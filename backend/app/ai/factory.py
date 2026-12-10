@@ -38,14 +38,43 @@ def build_provider(name: str, model: Optional[str] = None) -> BaseLLMProvider:
     )
 
 
-def provider_chain_from_env() -> Optional[FallbackLLMProvider]:
-    """Builds the failover chain from LLM_PRIMARY + LLM_FALLBACKS, if configured."""
-    primary = os.getenv("LLM_PRIMARY", "").strip()
-    if not primary:
+# A free tier runs out mid-day, and one model is not enough for a coach people
+# depend on. A Gemini deployment therefore gets a chain even when the
+# environment names none, so a restart or a fresh deploy keeps the second and
+# third model instead of quietly going back to a single one.
+DEFAULT_LLM_PRIMARY = "gemini:gemini-flash-latest"
+DEFAULT_LLM_FALLBACKS = "gemini:gemini-3.5-flash,gemini:gemini-flash-lite-latest"
+
+
+def _default_chain_specs() -> Optional[Tuple[str, str]]:
+    """The built-in chain, for the deployment it was written for only."""
+    if os.getenv("LLM_PROVIDER", "ollama").strip().lower() != "gemini":
         return None
+    if not os.getenv("GEMINI_API_KEY", "").strip():
+        # GeminiProvider refuses to build without a key, and a missing key is a
+        # configuration error the caller reports far more clearly on its own.
+        return None
+    return DEFAULT_LLM_PRIMARY, DEFAULT_LLM_FALLBACKS
+
+
+def provider_chain_from_env() -> Optional[FallbackLLMProvider]:
+    """Builds the failover chain from LLM_PRIMARY + LLM_FALLBACKS.
+
+    With no LLM_PRIMARY a Gemini deployment gets DEFAULT_LLM_PRIMARY and
+    DEFAULT_LLM_FALLBACKS, so the chain survives a restart that forgets the
+    environment. Every other provider keeps the single-provider behaviour.
+    """
+    primary = os.getenv("LLM_PRIMARY", "").strip()
+    fallbacks = os.getenv("LLM_FALLBACKS", "").strip()
+    if not primary:
+        defaults = _default_chain_specs()
+        if defaults is None:
+            return None
+        primary, default_fallbacks = defaults
+        fallbacks = fallbacks or default_fallbacks
 
     specs: List[str] = [primary]
-    specs.extend(part for part in os.getenv("LLM_FALLBACKS", "").split(",") if part.strip())
+    specs.extend(part for part in fallbacks.split(",") if part.strip())
     providers = [build_provider(*parse_provider_spec(spec)) for spec in specs]
     return FallbackLLMProvider(providers)
 

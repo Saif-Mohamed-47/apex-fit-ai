@@ -370,6 +370,34 @@ def test_without_a_primary_the_single_provider_is_untouched(monkeypatch):
     assert type(provider).__name__ == "OllamaProvider"
 
 
+def test_gemini_keeps_the_default_chain_without_env(monkeypatch):
+    """A restart that forgets LLM_PRIMARY must not leave the coach on one model."""
+    monkeypatch.delenv("LLM_PRIMARY", raising=False)
+    monkeypatch.delenv("LLM_FALLBACKS", raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy")
+
+    chain = get_llm_provider()
+
+    assert isinstance(chain, FallbackLLMProvider)
+    assert [provider.model for provider in chain.providers] == [
+        "gemini-flash-latest",
+        "gemini-3.5-flash",
+        "gemini-flash-lite-latest",
+    ]
+
+
+def test_default_chain_is_skipped_without_a_gemini_key(monkeypatch):
+    """No key is a configuration error, and the single provider reports it plainly."""
+    monkeypatch.delenv("LLM_PRIMARY", raising=False)
+    monkeypatch.delenv("LLM_FALLBACKS", raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    with pytest.raises(ValueError, match="GEMINI_API_KEY environment variable"):
+        get_llm_provider()
+
+
 def test_provider_spec_parsing():
     assert parse_provider_spec("gemini:gemini-4-hydrogen") == ("gemini", "gemini-4-hydrogen")
     assert parse_provider_spec(" ollama ") == ("ollama", None)
