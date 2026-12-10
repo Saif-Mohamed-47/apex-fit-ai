@@ -39,19 +39,27 @@ async function logWeight(body: {
 async function getDashboardData() {
   const today = new Date().toLocaleDateString('en-CA');
 
-  const [workoutRes, mealsRes, nutritionRes, userRes, checkInsRes] = await Promise.all([
-    authenticatedFetch('/workout-recommendation/'),
-    authenticatedFetch(`/meals/?date=${today}`),
-    authenticatedFetch('/nutrition-target/'),
-    authenticatedFetch('/users/me'),
-    authenticatedFetch('/check-ins/'),
-  ]);
+  // If the backend is down the fetch itself throws, so the whole block is guarded:
+  // the page then shows its own Arabic error instead of Next's server error page.
+  let workoutRes, mealsRes, nutritionRes, userRes, checkInsRes;
+  try {
+    [workoutRes, mealsRes, nutritionRes, userRes, checkInsRes] = await Promise.all([
+      authenticatedFetch('/workout-recommendation/'),
+      authenticatedFetch(`/meals/?date=${today}`),
+      authenticatedFetch('/nutrition-target/'),
+      authenticatedFetch('/users/me'),
+      authenticatedFetch('/check-ins/'),
+    ]);
+  } catch {
+    return { workoutData: null, meals: [], nutritionData: null, user: null, checkIns: [] };
+  }
 
-  const workoutData = workoutRes.ok ? await workoutRes.json() : null;
-  const meals: MealEntry[] = mealsRes.ok ? await mealsRes.json() : [];
-  const nutritionData = nutritionRes.ok ? await nutritionRes.json() : null;
-  const user = userRes.ok ? await userRes.json() : null;
-  const checkIns: CheckInRecord[] = checkInsRes.ok ? await checkInsRes.json() : [];
+  // A 500 can answer with HTML, so a failed parse must not take the screen down.
+  const workoutData = workoutRes.ok ? await workoutRes.json().catch(() => null) : null;
+  const meals: MealEntry[] = mealsRes.ok ? await mealsRes.json().catch(() => []) : [];
+  const nutritionData = nutritionRes.ok ? await nutritionRes.json().catch(() => null) : null;
+  const user = userRes.ok ? await userRes.json().catch(() => null) : null;
+  const checkIns: CheckInRecord[] = checkInsRes.ok ? await checkInsRes.json().catch(() => []) : [];
 
   return { workoutData, meals, nutritionData, user, checkIns };
 }
@@ -61,6 +69,26 @@ export default async function DashboardPage() {
 
   if (user?.role === 'coach') {
     redirect('/coach/dashboard');
+  }
+
+  // No user means the API answered with something we could not read. Say that
+  // instead of drawing a dashboard full of zeros that looks like real numbers.
+  if (!user) {
+    return (
+      <main className="apx" dir="rtl" lang="ar">
+        <div className="mx-auto w-full max-w-[560px] px-[18px] py-16">
+          <h1 className="apx-h1">مش قادرين نفتح لوحتك دلوقتي</h1>
+          <p className="apx-sub mt-2">
+            بياناتك زي ما هي، بس السيرفر مش رادّ. جرّب تحدّث الصفحة بعد شوية.
+          </p>
+          <div className="mt-5">
+            <a href="/dashboard" className="apx-link" style={{ textDecoration: 'none' }}>
+              جرّب تاني
+            </a>
+          </div>
+        </div>
+      </main>
+    );
   }
 
   const mealList: MealEntry[] = Array.isArray(meals) ? meals : [];
