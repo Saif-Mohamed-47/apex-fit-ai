@@ -6,12 +6,16 @@ profile response both read this, so the thresholds only exist here.
 The fourth tier exists because the workout programme already treated 36+ months
 differently from 18-36 (an Arnold split at six or more days a week), and
 collapsing it into "advanced" would silently change those users' splits.
+
+The fourth label is deliberately plain: three years of training is a lot of
+experience, but calling it elite would be wrong for almost everyone who lands
+there. User-facing labels are not decided here.
 """
 
 LEVEL_BEGINNER = "beginner"
 LEVEL_INTERMEDIATE = "intermediate"
 LEVEL_ADVANCED = "advanced"
-LEVEL_ELITE = "elite"
+LEVEL_EXPERIENCED = "experienced"
 
 # Inclusive upper bound in months for each level, checked in order.
 LEVEL_THRESHOLDS = (
@@ -20,13 +24,13 @@ LEVEL_THRESHOLDS = (
     (36, LEVEL_ADVANCED),
 )
 
-LEVELS = (LEVEL_BEGINNER, LEVEL_INTERMEDIATE, LEVEL_ADVANCED, LEVEL_ELITE)
+LEVELS = (LEVEL_BEGINNER, LEVEL_INTERMEDIATE, LEVEL_ADVANCED, LEVEL_EXPERIENCED)
 
 LEVEL_LABELS = {
     LEVEL_BEGINNER: "Beginner",
     LEVEL_INTERMEDIATE: "Intermediate",
     LEVEL_ADVANCED: "Advanced",
-    LEVEL_ELITE: "Elite",
+    LEVEL_EXPERIENCED: "Experienced",
 }
 
 
@@ -48,7 +52,7 @@ def training_level(experience_months) -> str:
     for upper_bound, level in LEVEL_THRESHOLDS:
         if months <= upper_bound:
             return level
-    return LEVEL_ELITE
+    return LEVEL_EXPERIENCED
 
 
 def training_level_label(experience_months) -> str:

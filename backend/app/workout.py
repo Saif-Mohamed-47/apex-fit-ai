@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from datetime import date
 from . import clock
 from . import exercise_format
-from .training_level import LEVEL_ADVANCED, LEVEL_BEGINNER, LEVEL_ELITE, LEVEL_INTERMEDIATE, training_level
+from .training_level import LEVEL_ADVANCED, LEVEL_BEGINNER, LEVEL_EXPERIENCED, LEVEL_INTERMEDIATE, training_level
 
 def get_workout_recommendation(experience_months: int, days_per_week: int, gender: str = "male"):
     clean_gender = str(gender).lower().strip() if gender else "male"
@@ -57,7 +57,7 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
 
     # Male / Standard Workout Splits. The level comes from training_level so the
     # month thresholds live in one place. Beginner -> Full Body; Intermediate ->
-    # Full Body or PPL; Advanced -> PPL with extra volume; Elite -> Arnold split
+    # Full Body or PPL; Advanced -> PPL with extra volume; Experienced -> Arnold split
     # at 6+ days.
     if level == LEVEL_BEGINNER:
         return {
@@ -101,7 +101,7 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
             "schedule": ppl_schedule
         }
 
-    else:  # LEVEL_ELITE
+    else:  # LEVEL_EXPERIENCED
         if days_per_week >= 6:
             arnold_chest_back = copy.deepcopy(EXERCISES["push"][:3] + EXERCISES["pull"][:3])
             arnold_shoulders_arms = copy.deepcopy([EXERCISES["push"][3], EXERCISES["push"][4], EXERCISES["pull"][3]] + EXERCISES["pull"][4:] + EXERCISES["push"][5:])

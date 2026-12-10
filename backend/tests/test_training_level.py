@@ -6,7 +6,7 @@ from app import training_level as levels
 from app.training_level import (
     LEVEL_ADVANCED,
     LEVEL_BEGINNER,
-    LEVEL_ELITE,
+    LEVEL_EXPERIENCED,
     LEVEL_INTERMEDIATE,
     LEVEL_LABELS,
     LEVELS,
@@ -23,7 +23,7 @@ def test_each_threshold_is_inclusive_and_the_next_month_moves_up():
         following = (
             LEVEL_THRESHOLDS[index + 1][1]
             if index + 1 < len(LEVEL_THRESHOLDS)
-            else LEVEL_ELITE
+            else LEVEL_EXPERIENCED
         )
         assert training_level(upper_bound + 1) == following
 
@@ -34,8 +34,8 @@ def test_zero_missing_and_negative_experience_are_beginner():
     assert training_level(-12) == LEVEL_BEGINNER
 
 
-def test_a_very_long_career_is_elite():
-    assert training_level(500) == LEVEL_ELITE
+def test_a_very_long_career_is_the_experienced_tier():
+    assert training_level(500) == LEVEL_EXPERIENCED
 
 
 def test_every_level_has_a_label():
