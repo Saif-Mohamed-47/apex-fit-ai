@@ -102,6 +102,16 @@ def spacing_defects(text: Any) -> List[str]:
     return [match.group(0) for match in SPACE_BEFORE_PUNCTUATION_RE.finditer(body)]
 
 
+def normalize_punctuation_spacing(text: Any) -> str:
+    """The same sentence with the space in front of each mark taken away.
+
+    Used only where a retry is not possible or did not help: removing that space
+    cannot change a word, so it is safe to do without asking the model again.
+    """
+    body = "" if text is None else str(text)
+    return SPACE_BEFORE_PUNCTUATION_RE.sub(lambda match: match.group(0).lstrip(" \t\u00A0"), body)
+
+
 def medical_referral_present(text: Any) -> bool:
     """True when the reply names a doctor or a physio the user should go see."""
     body = ("" if text is None else str(text)).lower()

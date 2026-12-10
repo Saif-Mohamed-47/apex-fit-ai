@@ -114,3 +114,9 @@ def test_a_retry_that_still_has_the_spacing_keeps_the_first_answer():
         keep_it_egyptian("تمرين سحب ، ظهر.", [{"role": "user", "content": "ايه النهاردة"}], NoFix())
     )
     assert result == "تمرين سحب ، ظهر."
+
+
+def test_the_punctuation_tidy_only_moves_the_space():
+    assert reply_audit.normalize_punctuation_spacing("تمرين دفع ، صدر وكتف .") == "تمرين دفع، صدر وكتف."
+    assert reply_audit.normalize_punctuation_spacing("خد بروتينك، متسيبهوش.") == "خد بروتينك، متسيبهوش."
+    assert reply_audit.normalize_punctuation_spacing("") == ""

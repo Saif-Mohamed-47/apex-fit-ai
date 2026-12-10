@@ -139,9 +139,10 @@ async def test_sse_stream_graceful_client_disconnect(db_session, dummy_user):
         if event_line.startswith("data: "):
             events.append(json.loads(event_line[6:].strip()))
 
-    assert len(events) == 2
-    assert events[0]["event"] == "targets"
-    assert events[1]["event"] == "chunk"
+    # The reply is held until it is complete so a فصحى sentence or a space before
+    # a comma never reaches the screen, which also means a cancelled stream leaves
+    # no half sentence behind: the targets event is all the client keeps.
+    assert [event["event"] for event in events] == ["targets"]
 
 @pytest.mark.asyncio
 async def test_sse_stream_emits_error_event_when_provider_fails(db_session, dummy_user):
@@ -201,3 +202,66 @@ def test_sse_unauthenticated_request_parity(db_session):
         # Calling get_current_user without token raises 401
         get_current_user(token=None)
     assert excinfo.value.status_code == 401
+
+
+class RecordingProvider(MockStreamProvider):
+    """Streams one reply and remembers whether the retry door was used."""
+
+    def __init__(self, text_chunks, retry_reply=None):
+        super().__init__(text_chunks)
+        self.retry_reply = retry_reply
+        self.retry_calls = 0
+
+    async def generate_response(self, messages):
+        self.retry_calls += 1
+        if self.retry_reply is None:
+            raise AssertionError("the retry must not run for a clean reply")
+        return self.retry_reply
+
+
+async def _streamed_text(provider, db_session, dummy_user):
+    if dummy_user not in db_session:
+        db_session.add(dummy_user)
+        db_session.commit()
+    shown = []
+    async for event_line in stream_chat_with_coach(
+        user_message="ايه النهاردة", conversation_history=[], user=dummy_user,
+        db=db_session, provider=provider,
+    ):
+        if event_line.startswith("data: "):
+            payload = json.loads(event_line[6:].strip())
+            if payload["event"] == "chunk":
+                shown.append(payload["content"])
+    return "".join(shown)
+
+
+@pytest.mark.asyncio
+async def test_a_streamed_reply_with_bad_spacing_is_asked_again_once(db_session, dummy_user):
+    provider = RecordingProvider(
+        ["تمرين دفع ، صدر وكتف."], retry_reply="تمرين دفع، صدر وكتف."
+    )
+
+    assert await _streamed_text(provider, db_session, dummy_user) == "تمرين دفع، صدر وكتف."
+    assert provider.retry_calls == 1
+
+
+@pytest.mark.asyncio
+async def test_a_streamed_reply_that_stays_bad_keeps_its_words_and_loses_the_space(db_session, dummy_user):
+    provider = RecordingProvider(
+        ["تمرين سحب ، ظهر. ولا سيت متسجل ."], retry_reply="تمرين سحب ، ظهر. ولا سيت متسجل ."
+    )
+
+    shown = await _streamed_text(provider, db_session, dummy_user)
+
+    assert shown == "تمرين سحب، ظهر. ولا سيت متسجل."
+    assert provider.retry_calls == 1
+
+
+@pytest.mark.asyncio
+async def test_a_clean_stream_never_uses_the_retry(db_session, dummy_user):
+    provider = RecordingProvider(["خد بروتينك، متسيبهوش. فاضلك 40 جرام."])
+
+    shown = await _streamed_text(provider, db_session, dummy_user)
+
+    assert shown == "خد بروتينك، متسيبهوش. فاضلك 40 جرام."
+    assert provider.retry_calls == 0

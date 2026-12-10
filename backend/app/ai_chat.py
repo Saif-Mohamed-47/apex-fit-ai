@@ -88,6 +88,52 @@ async def keep_it_egyptian(reply: str, messages: List[Any], provider: BaseLLMPro
     return reply
 
 
+async def keep_the_stream_egyptian(reply: str, messages: List[Any], provider: BaseLLMProvider) -> str:
+    """The reply the stream should show, after the same checks the plain chat gets.
+
+    A streamed answer cannot be taken back once a token has left, so the reply is
+    held until it is complete and then checked: فصحى or a space in front of a
+    comma or a stop earns one retry. A retry that comes back clean is used; one
+    that is still فصحى leaves the first answer in place. Either way the spacing is
+    tidied mechanically at the end, because that edit cannot change a word.
+    """
+    if not needs_another_try(reply):
+        return reply
+    try:
+        second = await provider.generate_response(
+            list(messages)
+            + [
+                {"role": "assistant", "content": reply},
+                {"role": "user", "content": RETRY_INSTRUCTION},
+            ]
+        )
+    except Exception as exc:  # a failed retry must not lose the first answer
+        logger.warning("streamed reply retry failed: %s", exc)
+        return reply_audit.normalize_punctuation_spacing(reply)
+    if second and reply_audit.dialect_report(second)["verdict"] != "fusha":
+        return reply_audit.normalize_punctuation_spacing(second)
+    logger.info("streamed reply kept its فصحى after one retry")
+    return reply_audit.normalize_punctuation_spacing(reply)
+
+
+def _stream_pieces(text: str, size: int = 60) -> List[str]:
+    """The finished reply cut into the pieces the screen receives."""
+    if not text:
+        return []
+    pieces: List[str] = []
+    current = ""
+    for word in text.split(" "):
+        candidate = word if not current else current + " " + word
+        if len(candidate) > size and current:
+            pieces.append(current + " ")
+            current = word
+        else:
+            current = candidate
+    if current:
+        pieces.append(current)
+    return pieces
+
+
 async def stream_chat_with_coach(
     user_message: str,
     conversation_history: List[Any],
@@ -98,7 +144,8 @@ async def stream_chat_with_coach(
     """
     Streams AI coach response over SSE:
     1. Emits 'targets' event first with verified macros & split.
-    2. Streams 'chunk' events with text tokens directly.
+    2. Streams 'chunk' events with the reply, checked for dialect and punctuation
+       spacing first (one retry, like the plain chat).
     3. Evaluates number validator at end and emits 'flag' event (flag only, no rewrite).
     4. Handles client disconnects gracefully.
     """
@@ -145,14 +192,18 @@ async def stream_chat_with_coach(
 
         accumulated_text = ""
 
-        # Stream tokens
+        # Collect the reply first: a token that has left cannot be taken back, and
+        # a فصحى sentence or a space before a comma should never reach the screen.
         async for chunk in provider.stream_response(messages):
             accumulated_text += chunk
-            chunk_payload = json.dumps({"event": "chunk", "content": chunk}, ensure_ascii=False)
+
+        shown_text = await keep_the_stream_egyptian(accumulated_text, messages, provider)
+        for piece in _stream_pieces(shown_text):
+            chunk_payload = json.dumps({"event": "chunk", "content": piece}, ensure_ascii=False)
             yield f"data: {chunk_payload}\n\n"
 
         # Final Event: Flag mismatches if unit-adjacent numbers differ from verified targets
-        mismatch, msg = validate_number_fidelity(accumulated_text, verified_targets)
+        mismatch, msg = validate_number_fidelity(shown_text, verified_targets)
         flag_payload = json.dumps({"event": "flag", "mismatch": mismatch, "message": msg}, ensure_ascii=False)
         yield f"data: {flag_payload}\n\n"
 
