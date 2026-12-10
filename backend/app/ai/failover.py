@@ -42,6 +42,13 @@ STREAM_INTERRUPTED_MESSAGE = (
     "ابعت السؤال تاني وأنا أجاوبك من الأول."
 )
 
+# Said when the only thing that went wrong is a free tier running out. "تعذر
+# الوصول" reads as a broken app; this reads as "come back in a bit", which is
+# what actually happened.
+QUOTA_EXHAUSTED_MESSAGE = (
+    "المدرب الذكي وصل لحد الرسائل المجاني دلوقتي، جرّب بعد شوية."
+)
+
 RETRY_AFTER_WAIT_LIMIT_SECONDS = 5.0
 TRANSIENT_RETRY_BACKOFF_SECONDS = 0.5
 
@@ -69,6 +76,16 @@ class AllProvidersFailedError(LLMProviderError):
         self.failures = failures or []
         summary = "; ".join(f"{name}={reason}" for name, reason in self.failures) or "no provider tried"
         super().__init__(f"Every LLM provider failed ({summary}).")
+
+
+def failures_are_all_quota(exc: AllProvidersFailedError) -> bool:
+    """True when every provider that was actually asked had run out of quota.
+
+    A circuit-broken provider is not a quota failure: it was never asked, so the
+    day's quota is not what stopped this answer.
+    """
+    reasons = [reason for _, reason in exc.failures]
+    return bool(reasons) and all(reason == ErrorKind.QUOTA.value for reason in reasons)
 
 
 _RETRY_DELAY_JSON_RE = re.compile(r'"retryDelay"\s*:\s*"?([\d.]+)s"?')

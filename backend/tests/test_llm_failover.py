@@ -10,6 +10,7 @@ from app import models
 from app.ai.context_builder import build_coach_messages
 from app.ai.failover import (
     AllProvidersFailedError,
+    failures_are_all_quota,
     CircuitBreaker,
     ErrorKind,
     FallbackLLMProvider,
@@ -396,6 +397,18 @@ def test_default_chain_is_skipped_without_a_gemini_key(monkeypatch):
 
     with pytest.raises(ValueError, match="GEMINI_API_KEY environment variable"):
         get_llm_provider()
+
+
+def test_failures_are_all_quota_only_when_every_provider_ran_out():
+    quota = AllProvidersFailedError([("gemini:gemini-flash-latest", "quota"), ("gemini:gemini-3.5-flash", "quota")])
+    mixed = AllProvidersFailedError([("gemini:gemini-flash-latest", "quota"), ("gemini:gemini-3.5-flash", "transient")])
+    skipped = AllProvidersFailedError([("gemini:gemini-flash-latest", "quota"), ("gemini:gemini-3.5-flash", "circuit_open")])
+
+    assert failures_are_all_quota(quota) is True
+    assert failures_are_all_quota(mixed) is False
+    # A provider nobody asked cannot be the one that ran out of quota.
+    assert failures_are_all_quota(skipped) is False
+    assert failures_are_all_quota(AllProvidersFailedError([])) is False
 
 
 def test_provider_spec_parsing():

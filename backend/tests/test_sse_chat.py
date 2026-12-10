@@ -10,6 +10,7 @@ from app import models
 from app import nutrition, user_level
 from app.ai_chat import stream_chat_with_coach
 from app.ai.validator import validate_number_fidelity
+from app.ai.failover import AllProvidersFailedError, QUOTA_EXHAUSTED_MESSAGE
 from app.ai.providers.base import BaseLLMProvider
 
 class MockStreamProvider(BaseLLMProvider):
@@ -265,3 +266,53 @@ async def test_a_clean_stream_never_uses_the_retry(db_session, dummy_user):
 
     assert shown == "خد بروتينك، متسيبهوش. فاضلك 40 جرام."
     assert provider.retry_calls == 0
+
+
+class QuotaExhaustedProvider(BaseLLMProvider):
+    """Every provider the chain could reach ran out of its free tier."""
+
+    def __init__(self, reasons):
+        self.reasons = reasons
+
+    async def generate_response(self, messages):
+        raise AllProvidersFailedError(self.reasons)
+
+    async def stream_response(self, messages):
+        raise AllProvidersFailedError(self.reasons)
+        yield ""  # pragma: no cover - makes this an async generator
+
+
+@pytest.mark.asyncio
+async def test_stream_tells_the_user_the_free_quota_ran_out(db_session, dummy_user):
+    """A used-up free tier is not a broken coach, and must not read like one."""
+    provider = QuotaExhaustedProvider([
+        ("gemini:gemini-flash-latest", "quota"),
+        ("gemini:gemini-3.5-flash", "quota"),
+    ])
+
+    events = [
+        event
+        async for event in stream_chat_with_coach(
+            "اديني تمرين صدر", [], user=dummy_user, db=db_session, provider=provider
+        )
+    ]
+
+    payload = "".join(events)
+    assert QUOTA_EXHAUSTED_MESSAGE in payload
+    assert "الخدمة مشغولة" not in payload
+
+
+@pytest.mark.asyncio
+async def test_stream_still_says_busy_when_the_cause_was_not_quota(db_session, dummy_user):
+    provider = QuotaExhaustedProvider([("gemini:gemini-flash-latest", "transient")])
+
+    events = [
+        event
+        async for event in stream_chat_with_coach(
+            "اديني تمرين صدر", [], user=dummy_user, db=db_session, provider=provider
+        )
+    ]
+
+    payload = "".join(events)
+    assert "الخدمة مشغولة دلوقتي" in payload
+    assert QUOTA_EXHAUSTED_MESSAGE not in payload

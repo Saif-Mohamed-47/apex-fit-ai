@@ -17,7 +17,7 @@ from .notifications import router as notifications_router
 from . import notifications
 from .ramadan import router as ramadan_router
 from .database import engine, get_db
-from .ai.failover import AllProvidersFailedError
+from .ai.failover import AllProvidersFailedError, QUOTA_EXHAUSTED_MESSAGE, failures_are_all_quota
 
 # Uvicorn configures its own loggers and leaves the root logger at WARNING, so
 # this app's INFO lines (which provider and model answered, which provider was
@@ -493,12 +493,14 @@ async def chat_with_coach_endpoint(
             db=db
         )
     except AllProvidersFailedError as exc:
-        # Every provider is down, rate-limited or out of quota. Say the service is
-        # busy; never dress this up as a coach answer.
+        # Every provider is down, rate-limited or out of quota. Never dress this
+        # up as a coach answer, and say which of the two it was: a free tier that
+        # ran out is not a broken app.
         logger.error("Coach chat failed for user %s: %s", current_user.id, exc)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="الخدمة مشغولة دلوقتي، جرّب تاني بعد شوية."
+            detail=QUOTA_EXHAUSTED_MESSAGE if failures_are_all_quota(exc)
+            else "الخدمة مشغولة دلوقتي، جرّب تاني بعد شوية."
         ) from exc
     except Exception as exc:
         # The user only ever sees a short sentence, so the real cause has to reach

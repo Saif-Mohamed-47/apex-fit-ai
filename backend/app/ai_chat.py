@@ -7,7 +7,7 @@ from . import models, nutrition, workout
 from . import user_level
 from .ai.factory import get_llm_provider
 from .ai.providers.base import BaseLLMProvider
-from .ai.failover import AllProvidersFailedError
+from .ai.failover import AllProvidersFailedError, QUOTA_EXHAUSTED_MESSAGE, failures_are_all_quota
 from .ai.context_builder import build_coach_messages, build_system_instructions, build_user_context_block
 from .ai.validator import validate_number_fidelity
 from .ai import reply_audit
@@ -212,7 +212,8 @@ async def stream_chat_with_coach(
         return
     except AllProvidersFailedError as e:
         logger.error("Every LLM provider failed during SSE streaming: %s", e)
-        busy_payload = json.dumps({"event": "error", "message": "الخدمة مشغولة دلوقتي، جرّب تاني بعد شوية."}, ensure_ascii=False)
+        message = QUOTA_EXHAUSTED_MESSAGE if failures_are_all_quota(e) else "الخدمة مشغولة دلوقتي، جرّب تاني بعد شوية."
+        busy_payload = json.dumps({"event": "error", "message": message}, ensure_ascii=False)
         yield f"data: {busy_payload}\n\n"
     except Exception as e:
         logger.error("Error during SSE chat streaming: %s", e)
