@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, func, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, Text, func, UniqueConstraint
 from sqlalchemy.orm import relationship
 from .database import Base
 
@@ -65,6 +65,7 @@ class Meal(Base):
     fat_g = Column(Float)
     date = Column(Date)
     user = relationship("User", back_populates="meals")
+    items = relationship("MealItem", back_populates="meal")
 
 class WorkoutLog(Base):
     __tablename__ = "workout_logs"
@@ -135,3 +136,54 @@ class Transaction(Base):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
     user = relationship("User")
+
+
+class Food(Base):
+    """One Egyptian food with its macros per 100 g and its own portion units.
+
+    Every row carries the source it was read from: a USDA FoodData Central entry,
+    or (for dishes USDA does not publish) a weighted sum of USDA entries listed in
+    components. Nothing here is a guessed number.
+    """
+    __tablename__ = "foods"
+    id = Column(Integer, primary_key=True, index=True)
+    name_ar = Column(String, unique=True, index=True, nullable=False)
+    name_en = Column(String, nullable=False)
+    aliases = Column(Text, default="[]")
+    category = Column(String, index=True)
+    kcal = Column(Float, nullable=False)
+    protein_g = Column(Float, nullable=False)
+    carbs_g = Column(Float, nullable=False)
+    fat_g = Column(Float, nullable=False)
+    fiber_g = Column(Float, nullable=False)
+    units = Column(Text, default="[]")
+    source_type = Column(String, nullable=False)
+    source_url = Column(String, nullable=False)
+    source_note = Column(Text, nullable=True)
+    components = Column(Text, default="[]")
+
+    items = relationship("MealItem", back_populates="food")
+
+
+class MealItem(Base):
+    """What one logged meal was made of, in grams and macros.
+
+    The meal row keeps the day total the dashboard and the coach read; the items
+    keep the detail, so "طبق كشري ونص فرخة" can be shown and corrected later.
+    """
+    __tablename__ = "meal_items"
+    id = Column(Integer, primary_key=True, index=True)
+    meal_id = Column(Integer, ForeignKey("meals.id"), index=True, nullable=False)
+    food_id = Column(Integer, ForeignKey("foods.id"), index=True, nullable=False)
+    quantity = Column(Float, nullable=False)
+    unit = Column(String, nullable=False)
+    grams = Column(Float, nullable=False)
+    kcal = Column(Float, nullable=False)
+    protein_g = Column(Float, nullable=False)
+    carbs_g = Column(Float, nullable=False)
+    fat_g = Column(Float, nullable=False)
+    fiber_g = Column(Float, default=0.0)
+    raw_text = Column(String, nullable=True)
+
+    meal = relationship("Meal", back_populates="items")
+    food = relationship("Food", back_populates="items")

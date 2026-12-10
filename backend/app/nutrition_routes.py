@@ -1,0 +1,234 @@
+"""Egyptian food logging: read the sentence, show the numbers, save the meal."""
+import json
+from datetime import date
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from . import auth, clock, models, nutrition, user_level
+from .database import get_db
+from .nutrition_parse import normalize, parse_text
+
+router = APIRouter(prefix="/nutrition", tags=["Nutrition"])
+
+NO_FOODS_YET = "قايمة الأكل لسه مش متحمّلة على السيرفر. جرّب تاني بعد شوية أو كلّم الدعم."
+NOT_YOUR_MEAL = "الوجبة دي مش بتاعتك."
+
+
+class FoodParseRequest(BaseModel):
+    text: str
+
+
+class MealLogItem(BaseModel):
+    food_id: int
+    quantity: float = 1.0
+    unit: Optional[str] = None
+
+
+class MealLogRequest(BaseModel):
+    items: List[MealLogItem]
+    text: Optional[str] = None
+
+
+def food_as_dict(food: models.Food) -> Dict[str, Any]:
+    return {
+        "id": food.id,
+        "name_ar": food.name_ar,
+        "name_en": food.name_en,
+        "aliases": json.loads(food.aliases or "[]"),
+        "category": food.category,
+        "units": json.loads(food.units or "[]"),
+        "kcal": food.kcal,
+        "protein_g": food.protein_g,
+        "carbs_g": food.carbs_g,
+        "fat_g": food.fat_g,
+        "fiber_g": food.fiber_g,
+        "source_type": food.source_type,
+        "source_url": food.source_url,
+    }
+
+
+def load_foods(db: Session) -> List[Dict[str, Any]]:
+    return [food_as_dict(food) for food in db.query(models.Food).all()]
+
+
+def resolve_unit(food: Dict[str, Any], unit_name: Optional[str]) -> Dict[str, Any]:
+    """Finds the portion the user confirmed, or the food's default one."""
+    units = food.get("units") or []
+    if not units:
+        return {"name_ar": "جرام", "grams": 1.0}
+    if unit_name:
+        wanted = normalize(unit_name)
+        for unit in units:
+            names = [unit.get("name_ar", ""), unit.get("name_en", "")] + list(unit.get("aliases") or [])
+            if any(normalize(name) == wanted for name in names):
+                return unit
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"الوحدة «{unit_name}» مش معروفة لـ«{food['name_ar']}». استخدم: "
+            + "، ".join(unit.get("name_ar", "") for unit in units),
+        )
+    return units[0]
+
+
+def day_totals(db: Session, user: models.User) -> Dict[str, float]:
+    today = clock.app_today()
+    meals = db.query(models.Meal).filter(models.Meal.user_id == user.id, models.Meal.date == today).all()
+    return {
+        "kcal": round(sum(meal.calories or 0 for meal in meals), 1),
+        "protein_g": round(sum(meal.protein_g or 0 for meal in meals), 1),
+        "carbs_g": round(sum(meal.carbs_g or 0 for meal in meals), 1),
+        "fat_g": round(sum(meal.fat_g or 0 for meal in meals), 1),
+    }
+
+
+def daily_targets(db: Session, user: models.User) -> Dict[str, float]:
+    level = user_level.compute_user_level(user, db)
+    macros = nutrition.safe_calculate_macros(
+        user.weight_kg, user.age, user.height_cm, user.gender, user.activity_level, user.goal,
+        user_id=getattr(user, "id", None),
+        level=level["level"],
+        days_per_week=user.days_per_week or 0,
+        lifestyle_activity=user.lifestyle_activity,
+        session_minutes=user.session_minutes,
+    )
+    return {
+        "kcal": round(macros["target_calories"], 1),
+        "protein_g": round(macros["protein_g"], 1),
+        "carbs_g": round(macros["carbs_g"], 1),
+        "fat_g": round(macros["fat_g"], 1),
+    }
+
+
+@router.post("/parse")
+def parse_meal(
+    request: FoodParseRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    """Reads an Egyptian sentence and returns the foods, amounts and macros.
+
+    When the amount is vague or a word matches nothing, the answer carries a
+    question instead of a guessed number.
+    """
+    foods = load_foods(db)
+    if not foods:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=NO_FOODS_YET)
+
+    result = parse_text(request.text, foods)
+    result["text"] = request.text
+    return result
+
+
+@router.get("/search")
+def search_foods(
+    q: str = Query(..., min_length=1, description="اسم الأكل بالمصري أو الإنجليزي"),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    wanted = normalize(q)
+    if not wanted:
+        return {"query": q, "count": 0, "foods": []}
+
+    scored = []
+    for food in db.query(models.Food).all():
+        payload = food_as_dict(food)
+        names = [payload["name_ar"], payload["name_en"]] + payload["aliases"]
+        best = 0
+        for name in names:
+            key = normalize(name)
+            if not key:
+                continue
+            if key == wanted:
+                best = max(best, 3)
+            elif key.startswith(wanted) or wanted in key:
+                best = max(best, 2)
+            elif wanted in key.split():
+                best = max(best, 1)
+        if best:
+            scored.append((best, payload))
+
+    scored.sort(key=lambda item: (-item[0], item[1]["name_ar"]))
+    return {"query": q, "count": len(scored), "foods": [payload for _, payload in scored[:limit]]}
+
+
+@router.post("/log")
+def log_meal(
+    request: MealLogRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    """Saves the meal the user confirmed and returns what is left of the day.
+
+    Macros are recomputed here from the food and the portion, never taken from
+    the client, so a wrong number cannot be written into the day.
+    """
+    if not request.items:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="مفيش أكل في الرسالة. ابعت الأكل اللي اتأكل.")
+
+    foods = {food.id: food_as_dict(food) for food in db.query(models.Food).all()}
+    if not foods:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=NO_FOODS_YET)
+
+    meal = models.Meal(
+        user_id=current_user.id,
+        name=request.text or "وجبة",
+        calories=0, protein_g=0.0, carbs_g=0.0, fat_g=0.0,
+        date=clock.app_today(),
+    )
+    db.add(meal)
+    db.flush()
+
+    logged = []
+    for item in request.items:
+        food = foods.get(item.food_id)
+        if food is None:
+            db.rollback()
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"الأكل رقم {item.food_id} مش موجود في القايمة.")
+        if item.quantity <= 0:
+            db.rollback()
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="الكمية لازم تكون أكبر من صفر.")
+
+        unit = resolve_unit(food, item.unit)
+        grams = float(unit["grams"]) * item.quantity
+        macros = {
+            "kcal": food["kcal"] * grams / 100.0,
+            "protein_g": food["protein_g"] * grams / 100.0,
+            "carbs_g": food["carbs_g"] * grams / 100.0,
+            "fat_g": food["fat_g"] * grams / 100.0,
+            "fiber_g": food["fiber_g"] * grams / 100.0,
+        }
+        db.add(models.MealItem(
+            meal_id=meal.id, food_id=food["id"], quantity=item.quantity,
+            unit=unit["name_ar"], grams=round(grams, 1),
+            kcal=round(macros["kcal"], 1), protein_g=round(macros["protein_g"], 1),
+            carbs_g=round(macros["carbs_g"], 1), fat_g=round(macros["fat_g"], 1),
+            fiber_g=round(macros["fiber_g"], 1), raw_text=request.text,
+        ))
+        meal.calories = int(round((meal.calories or 0) + macros["kcal"]))
+        meal.protein_g = round((meal.protein_g or 0) + macros["protein_g"], 1)
+        meal.carbs_g = round((meal.carbs_g or 0) + macros["carbs_g"], 1)
+        meal.fat_g = round((meal.fat_g or 0) + macros["fat_g"], 1)
+        logged.append({
+            "food_id": food["id"], "food": food["name_ar"], "quantity": item.quantity,
+            "unit": unit["name_ar"], "grams": round(grams, 1),
+            "kcal": round(macros["kcal"], 1), "protein_g": round(macros["protein_g"], 1),
+            "carbs_g": round(macros["carbs_g"], 1), "fat_g": round(macros["fat_g"], 1),
+        })
+
+    db.commit()
+
+    totals = day_totals(db, current_user)
+    targets = daily_targets(db, current_user)
+    remaining = {key: round(targets[key] - totals[key], 1) for key in targets}
+    return {
+        "meal_id": meal.id,
+        "date": meal.date.isoformat(),
+        "logged": logged,
+        "day_totals": totals,
+        "targets": targets,
+        "remaining": remaining,
+    }

@@ -1,0 +1,4157 @@
+[
+ {
+  "name_ar": "عيش بلدي",
+  "name_en": "Baladi (whole wheat) bread",
+  "aliases": [
+   "عيش اسمر",
+   "خبز بلدي",
+   "عيش بلدى",
+   "بلدي",
+   "عيش"
+  ],
+  "category": "خبز",
+  "kcal": 262.0,
+  "protein_g": 9.8,
+  "carbs_g": 55.9,
+  "fat_g": 1.7,
+  "fiber_g": 6.1,
+  "units": [
+   {
+    "name_ar": "رغيف بلدي",
+    "name_en": "baladi loaf",
+    "grams": 90,
+    "aliases": [
+     "رغيف"
+    ]
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2707730/nutrients",
+  "components": [],
+  "source_note": "USDA whole-wheat pita stands in for Egyptian baladi bread."
+ },
+ {
+  "name_ar": "عيش سياحي",
+  "name_en": "Siyasi (white) pita bread",
+  "aliases": [
+   "خبز سياحي",
+   "عيش ابيض"
+  ],
+  "category": "خبز",
+  "kcal": 275.0,
+  "protein_g": 9.1,
+  "carbs_g": 55.7,
+  "fat_g": 1.2,
+  "fiber_g": 2.2,
+  "units": [
+   {
+    "name_ar": "رغيف سياحي",
+    "name_en": "siyasi loaf",
+    "grams": 70,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174915/nutrients",
+  "components": [],
+  "source_note": "USDA white pita, enriched."
+ },
+ {
+  "name_ar": "عيش فينو",
+  "name_en": "Fino roll",
+  "aliases": [
+   "فينو",
+   "عيش فينو"
+  ],
+  "category": "خبز",
+  "kcal": 279.0,
+  "protein_g": 9.8,
+  "carbs_g": 50.1,
+  "fat_g": 3.9,
+  "fiber_g": 1.8,
+  "units": [
+   {
+    "name_ar": "رغيف فينو",
+    "name_en": "fino roll",
+    "grams": 70,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2707654/nutrients",
+  "components": [],
+  "source_note": "USDA soft white roll."
+ },
+ {
+  "name_ar": "توست",
+  "name_en": "Toast bread",
+  "aliases": [
+   "عيش توست",
+   "توست ابيض"
+  ],
+  "category": "خبز",
+  "kcal": 270.0,
+  "protein_g": 9.4,
+  "carbs_g": 49.2,
+  "fat_g": 3.6,
+  "fiber_g": 2.3,
+  "units": [
+   {
+    "name_ar": "شريحة توست",
+    "name_en": "slice",
+    "grams": 25,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/325871/nutrients",
+  "components": [],
+  "source_note": "USDA commercially prepared white bread."
+ },
+ {
+  "name_ar": "رز ابيض",
+  "name_en": "Cooked white rice",
+  "aliases": [
+   "ارز",
+   "رز",
+   "أرز"
+  ],
+  "category": "نشويات",
+  "kcal": 130.0,
+  "protein_g": 2.7,
+  "carbs_g": 28.2,
+  "fat_g": 0.3,
+  "fiber_g": 0.4,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 250,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 160,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+  "components": [],
+  "source_note": "USDA cooked enriched long-grain rice."
+ },
+ {
+  "name_ar": "مكرونة مسلوقة",
+  "name_en": "Boiled pasta",
+  "aliases": [
+   "مكرونة",
+   "معكرونة"
+  ],
+  "category": "نشويات",
+  "kcal": 158.0,
+  "protein_g": 5.8,
+  "carbs_g": 30.9,
+  "fat_g": 0.9,
+  "fiber_g": 1.8,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 250,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 140,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169737/nutrients",
+  "components": [],
+  "source_note": "USDA cooked pasta."
+ },
+ {
+  "name_ar": "شوفان",
+  "name_en": "Oats (dry)",
+  "aliases": [
+   "شوفان",
+   "oatmeal"
+  ],
+  "category": "نشويات",
+  "kcal": 379.0,
+  "protein_g": 13.2,
+  "carbs_g": 67.7,
+  "fat_g": 6.5,
+  "fiber_g": 10.1,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 80,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 10,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2708489/nutrients",
+  "components": [],
+  "source_note": "USDA raw oats, dry weight."
+ },
+ {
+  "name_ar": "برغل",
+  "name_en": "Cooked bulgur",
+  "aliases": [
+   "برغل"
+  ],
+  "category": "نشويات",
+  "kcal": 83.0,
+  "protein_g": 3.1,
+  "carbs_g": 18.6,
+  "fat_g": 0.2,
+  "fiber_g": 4.5,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170287/nutrients",
+  "components": [],
+  "source_note": "USDA cooked bulgur."
+ },
+ {
+  "name_ar": "سميد",
+  "name_en": "Semolina",
+  "aliases": [
+   "سميد"
+  ],
+  "category": "نشويات",
+  "kcal": 360.0,
+  "protein_g": 12.7,
+  "carbs_g": 72.8,
+  "fat_g": 1.1,
+  "fiber_g": 3.9,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 160,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169715/nutrients",
+  "components": [],
+  "source_note": "USDA enriched semolina, dry."
+ },
+ {
+  "name_ar": "دقيق",
+  "name_en": "Wheat flour",
+  "aliases": [
+   "دقيق",
+   "طحين"
+  ],
+  "category": "نشويات",
+  "kcal": 364.0,
+  "protein_g": 10.3,
+  "carbs_g": 76.3,
+  "fat_g": 1.0,
+  "fiber_g": 2.7,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 125,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients",
+  "components": [],
+  "source_note": "USDA all-purpose flour."
+ },
+ {
+  "name_ar": "فول مدمس",
+  "name_en": "Cooked fava beans",
+  "aliases": [
+   "فول",
+   "فول مدمس",
+   "foul"
+  ],
+  "category": "بقوليات",
+  "kcal": 110.0,
+  "protein_g": 7.6,
+  "carbs_g": 19.6,
+  "fat_g": 0.4,
+  "fiber_g": 5.4,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 170,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173798/nutrients",
+  "components": [],
+  "source_note": "USDA boiled fava beans, plain. Oil and lemon added at the table are logged separately."
+ },
+ {
+  "name_ar": "طعمية",
+  "name_en": "Falafel",
+  "aliases": [
+   "فلافل",
+   "طعمية",
+   "طعميه"
+  ],
+  "category": "بقوليات",
+  "kcal": 333.0,
+  "protein_g": 13.3,
+  "carbs_g": 31.8,
+  "fat_g": 17.8,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "قرص",
+    "name_en": "patty",
+    "grams": 30,
+    "aliases": [
+     "حبة",
+     "قرص طعمية"
+    ]
+   },
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 250,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/172455/nutrients",
+  "components": [],
+  "source_note": "USDA home-prepared falafel, the closest published entry to the fried Egyptian patty."
+ },
+ {
+  "name_ar": "عدس مطبوخ",
+  "name_en": "Cooked lentils",
+  "aliases": [
+   "عدس"
+  ],
+  "category": "بقوليات",
+  "kcal": 116.0,
+  "protein_g": 9.0,
+  "carbs_g": 20.1,
+  "fat_g": 0.4,
+  "fiber_g": 7.9,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/172421/nutrients",
+  "components": [],
+  "source_note": "USDA boiled lentils."
+ },
+ {
+  "name_ar": "شوربة عدس",
+  "name_en": "Lentil soup",
+  "aliases": [
+   "شوربة عدس"
+  ],
+  "category": "شوربة",
+  "kcal": 60.0,
+  "protein_g": 3.8,
+  "carbs_g": 10.2,
+  "fat_g": 0.7,
+  "fiber_g": 3.7,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "bowl",
+    "grams": 250,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2707462/nutrients",
+  "components": [],
+  "source_note": "USDA lentil soup."
+ },
+ {
+  "name_ar": "حمص مسلوق",
+  "name_en": "Cooked chickpeas",
+  "aliases": [
+   "حمص"
+  ],
+  "category": "بقوليات",
+  "kcal": 164.0,
+  "protein_g": 8.9,
+  "carbs_g": 27.4,
+  "fat_g": 2.6,
+  "fiber_g": 7.6,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 164,
+    "aliases": []
+   },
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173799/nutrients",
+  "components": [],
+  "source_note": "USDA boiled chickpeas."
+ },
+ {
+  "name_ar": "فاصوليا بيضاء",
+  "name_en": "Cooked white beans",
+  "aliases": [
+   "فاصوليا",
+   "فاصوليا بيضا"
+  ],
+  "category": "بقوليات",
+  "kcal": 139.0,
+  "protein_g": 9.7,
+  "carbs_g": 25.1,
+  "fat_g": 0.3,
+  "fiber_g": 6.3,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/175249/nutrients",
+  "components": [],
+  "source_note": "USDA boiled white beans."
+ },
+ {
+  "name_ar": "لوبيا",
+  "name_en": "Cooked black-eyed peas",
+  "aliases": [
+   "لوبيا"
+  ],
+  "category": "بقوليات",
+  "kcal": 116.0,
+  "protein_g": 7.7,
+  "carbs_g": 20.8,
+  "fat_g": 0.5,
+  "fiber_g": 6.5,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/175252/nutrients",
+  "components": [],
+  "source_note": "USDA boiled cowpeas."
+ },
+ {
+  "name_ar": "بسلة",
+  "name_en": "Cooked green peas",
+  "aliases": [
+   "بسلة",
+   "بازلاء"
+  ],
+  "category": "بقوليات",
+  "kcal": 84.0,
+  "protein_g": 5.4,
+  "carbs_g": 15.6,
+  "fat_g": 0.2,
+  "fiber_g": 5.5,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170102/nutrients",
+  "components": [],
+  "source_note": "USDA boiled green peas."
+ },
+ {
+  "name_ar": "ترمس",
+  "name_en": "Cooked lupins",
+  "aliases": [
+   "ترمس"
+  ],
+  "category": "بقوليات",
+  "kcal": 116.0,
+  "protein_g": 15.6,
+  "carbs_g": 9.3,
+  "fat_g": 2.9,
+  "fiber_g": 2.8,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173804/nutrients",
+  "components": [],
+  "source_note": "USDA boiled lupins."
+ },
+ {
+  "name_ar": "لبن كامل",
+  "name_en": "Whole milk",
+  "aliases": [
+   "لبن",
+   "حليب"
+  ],
+  "category": "ألبان",
+  "kcal": 61.0,
+  "protein_g": 3.1,
+  "carbs_g": 4.8,
+  "fat_g": 3.2,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية صغيرة",
+    "name_en": "small cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients",
+  "components": [],
+  "source_note": "USDA whole milk 3.25%."
+ },
+ {
+  "name_ar": "لبن خالي الدسم",
+  "name_en": "Skim milk",
+  "aliases": [
+   "لبن خالي الدسم",
+   "حليب خالي الدسم"
+  ],
+  "category": "ألبان",
+  "kcal": 35.0,
+  "protein_g": 3.4,
+  "carbs_g": 4.8,
+  "fat_g": 0.2,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169868/nutrients",
+  "components": [],
+  "source_note": "USDA nonfat milk."
+ },
+ {
+  "name_ar": "زبادي",
+  "name_en": "Plain yogurt",
+  "aliases": [
+   "زبادي",
+   "روب"
+  ],
+  "category": "ألبان",
+  "kcal": 61.0,
+  "protein_g": 3.5,
+  "carbs_g": 4.7,
+  "fat_g": 3.2,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   },
+   {
+    "name_ar": "علبة",
+    "name_en": "cup container",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171284/nutrients",
+  "components": [],
+  "source_note": "USDA plain whole-milk yogurt."
+ },
+ {
+  "name_ar": "جبنة بيضاء",
+  "name_en": "White cheese (feta type)",
+  "aliases": [
+   "جبنة بيضا",
+   "جبنة تركية",
+   "جبنة"
+  ],
+  "category": "ألبان",
+  "kcal": 273.0,
+  "protein_g": 19.7,
+  "carbs_g": 5.6,
+  "fat_g": 19.1,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 30,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2705714/nutrients",
+  "components": [],
+  "source_note": "USDA feta, the closest published entry to Egyptian white cheese."
+ },
+ {
+  "name_ar": "جبنة رومي",
+  "name_en": "Aged hard cheese (romano type)",
+  "aliases": [
+   "رومي",
+   "جبنة رومى"
+  ],
+  "category": "ألبان",
+  "kcal": 387.0,
+  "protein_g": 31.8,
+  "carbs_g": 3.6,
+  "fat_g": 26.9,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 30,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171249/nutrients",
+  "components": [],
+  "source_note": "USDA romano, the closest published entry to Egyptian romy cheese."
+ },
+ {
+  "name_ar": "جبنة قريش",
+  "name_en": "Cottage cheese",
+  "aliases": [
+   "قريش",
+   "جبنة قريش"
+  ],
+  "category": "ألبان",
+  "kcal": 72.0,
+  "protein_g": 12.4,
+  "carbs_g": 2.7,
+  "fat_g": 1.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173417/nutrients",
+  "components": [],
+  "source_note": "USDA low-fat cottage cheese."
+ },
+ {
+  "name_ar": "جبنة شيدر",
+  "name_en": "Cheddar cheese",
+  "aliases": [
+   "شيدر",
+   "جبنة شيدر"
+  ],
+  "category": "ألبان",
+  "kcal": 409.0,
+  "protein_g": 23.3,
+  "carbs_g": 2.4,
+  "fat_g": 34.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "شريحة",
+    "name_en": "slice",
+    "grams": 20,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2705709/nutrients",
+  "components": [],
+  "source_note": "USDA cheddar."
+ },
+ {
+  "name_ar": "زبدة",
+  "name_en": "Butter",
+  "aliases": [
+   "زبدة",
+   "زبده"
+  ],
+  "category": "دهون",
+  "kcal": 717.0,
+  "protein_g": 0.8,
+  "carbs_g": 0.1,
+  "fat_g": 81.1,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 14,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173410/nutrients",
+  "components": [],
+  "source_note": "USDA salted butter."
+ },
+ {
+  "name_ar": "سمنة",
+  "name_en": "Ghee",
+  "aliases": [
+   "سمنة",
+   "سمن بلدي"
+  ],
+  "category": "دهون",
+  "kcal": 876.0,
+  "protein_g": 0.3,
+  "carbs_g": 0.0,
+  "fat_g": 99.5,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 13,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients",
+  "components": [],
+  "source_note": "USDA ghee."
+ },
+ {
+  "name_ar": "كريمة",
+  "name_en": "Cream",
+  "aliases": [
+   "كريمة",
+   "قشطة"
+  ],
+  "category": "ألبان",
+  "kcal": 292.0,
+  "protein_g": 2.2,
+  "carbs_g": 3.0,
+  "fat_g": 30.9,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170858/nutrients",
+  "components": [],
+  "source_note": "USDA light whipping cream."
+ },
+ {
+  "name_ar": "بيضة مسلوقة",
+  "name_en": "Boiled egg",
+  "aliases": [
+   "بيض مسلوق",
+   "بيض",
+   "بيضة",
+   "بيضات",
+   "بيضه"
+  ],
+  "category": "بيض",
+  "kcal": 155.0,
+  "protein_g": 12.6,
+  "carbs_g": 1.1,
+  "fat_g": 10.6,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "بيضة",
+    "name_en": "egg",
+    "grams": 50,
+    "aliases": [
+     "حبة"
+    ]
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173424/nutrients",
+  "components": [],
+  "source_note": "USDA hard-boiled egg."
+ },
+ {
+  "name_ar": "بيض مقلي",
+  "name_en": "Fried egg",
+  "aliases": [
+   "بيض مقلي"
+  ],
+  "category": "بيض",
+  "kcal": 196.0,
+  "protein_g": 13.6,
+  "carbs_g": 0.8,
+  "fat_g": 14.8,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "بيضة",
+    "name_en": "egg",
+    "grams": 50,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173423/nutrients",
+  "components": [],
+  "source_note": "USDA fried egg."
+ },
+ {
+  "name_ar": "صدر فرخة",
+  "name_en": "Chicken breast",
+  "aliases": [
+   "فراخ",
+   "صدور فراخ",
+   "صدور دجاج"
+  ],
+  "category": "لحوم",
+  "kcal": 165.0,
+  "protein_g": 31.0,
+  "carbs_g": 0.0,
+  "fat_g": 3.6,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "صدر",
+    "name_en": "breast",
+    "grams": 150,
+    "aliases": [
+     "صدر فرخة"
+    ]
+   },
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171477/nutrients",
+  "components": [],
+  "source_note": "USDA roasted skinless chicken breast."
+ },
+ {
+  "name_ar": "فرخة مشوية",
+  "name_en": "Roast chicken (meat and skin)",
+  "aliases": [
+   "فرخة",
+   "فرخه",
+   "دجاجة مشوية",
+   "فراخ مشوية",
+   "فراخ مشويه",
+   "دجاج مشوي"
+  ],
+  "category": "لحوم",
+  "kcal": 223.0,
+  "protein_g": 24.0,
+  "carbs_g": 0.0,
+  "fat_g": 13.4,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "فرخة",
+    "name_en": "whole roast chicken",
+    "grams": 450,
+    "aliases": [
+     "فرخة كاملة"
+    ]
+   },
+   {
+    "name_ar": "نص فرخة",
+    "name_en": "half chicken",
+    "grams": 225,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173635/nutrients",
+  "components": [],
+  "source_note": "USDA roast chicken meat and skin. The 450 g whole-bird portion is the edible meat and skin of a small roast chicken."
+ },
+ {
+  "name_ar": "وراك فرخة",
+  "name_en": "Chicken thigh",
+  "aliases": [
+   "وراك",
+   "وراك فراخ"
+  ],
+  "category": "لحوم",
+  "kcal": 179.0,
+  "protein_g": 24.8,
+  "carbs_g": 0.0,
+  "fat_g": 8.2,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "وراكة",
+    "name_en": "thigh",
+    "grams": 120,
+    "aliases": [
+     "حبة"
+    ]
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/172388/nutrients",
+  "components": [],
+  "source_note": "USDA roasted skinless chicken thigh."
+ },
+ {
+  "name_ar": "لحمة مفرومة",
+  "name_en": "Ground beef (85% lean)",
+  "aliases": [
+   "لحمة مفرومة",
+   "لحم مفروم"
+  ],
+  "category": "لحوم",
+  "kcal": 240.0,
+  "protein_g": 25.9,
+  "carbs_g": 0.0,
+  "fat_g": 14.4,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "patty",
+    "grams": 80,
+    "aliases": []
+   },
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174035/nutrients",
+  "components": [],
+  "source_note": "USDA cooked 85% lean ground beef."
+ },
+ {
+  "name_ar": "لحمة ضاني",
+  "name_en": "Roasted lamb leg",
+  "aliases": [
+   "ضاني",
+   "لحم ضاني",
+   "لحمة"
+  ],
+  "category": "لحوم",
+  "kcal": 191.0,
+  "protein_g": 28.3,
+  "carbs_g": 0.0,
+  "fat_g": 7.7,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 100,
+    "aliases": []
+   },
+   {
+    "name_ar": "قطعة كبيرة",
+    "name_en": "large piece",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174314/nutrients",
+  "components": [],
+  "source_note": "USDA roasted lamb leg, lean."
+ },
+ {
+  "name_ar": "كبدة",
+  "name_en": "Cooked beef liver",
+  "aliases": [
+   "كبدة",
+   "كبده"
+  ],
+  "category": "لحوم",
+  "kcal": 191.0,
+  "protein_g": 29.1,
+  "carbs_g": 5.1,
+  "fat_g": 5.3,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 50,
+    "aliases": []
+   },
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168626/nutrients",
+  "components": [],
+  "source_note": "USDA braised beef liver."
+ },
+ {
+  "name_ar": "سجق",
+  "name_en": "Beef sausage",
+  "aliases": [
+   "سجق",
+   "سجق اسكندراني"
+  ],
+  "category": "لحوم",
+  "kcal": 341.0,
+  "protein_g": 13.3,
+  "carbs_g": 3.4,
+  "fat_g": 28.7,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "link",
+    "grams": 50,
+    "aliases": []
+   },
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2706171/nutrients",
+  "components": [],
+  "source_note": "USDA beef sausage."
+ },
+ {
+  "name_ar": "سمك بلطي",
+  "name_en": "Tilapia",
+  "aliases": [
+   "بلطي",
+   "سمك"
+  ],
+  "category": "أسماك",
+  "kcal": 128.0,
+  "protein_g": 26.2,
+  "carbs_g": 0.0,
+  "fat_g": 2.6,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "سمكة",
+    "name_en": "fish",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "فيليه",
+    "name_en": "fillet",
+    "grams": 120,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/175177/nutrients",
+  "components": [],
+  "source_note": "USDA cooked tilapia."
+ },
+ {
+  "name_ar": "سمك بوري",
+  "name_en": "Mullet",
+  "aliases": [
+   "بوري",
+   "سمك بوري"
+  ],
+  "category": "أسماك",
+  "kcal": 150.0,
+  "protein_g": 24.8,
+  "carbs_g": 0.0,
+  "fat_g": 4.9,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "سمكة",
+    "name_en": "fish",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/175124/nutrients",
+  "components": [],
+  "source_note": "USDA cooked striped mullet."
+ },
+ {
+  "name_ar": "جمبري",
+  "name_en": "Shrimp",
+  "aliases": [
+   "جمبري",
+   "روبيان"
+  ],
+  "category": "أسماك",
+  "kcal": 99.0,
+  "protein_g": 24.0,
+  "carbs_g": 0.2,
+  "fat_g": 0.3,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 145,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/175180/nutrients",
+  "components": [],
+  "source_note": "USDA cooked shrimp."
+ },
+ {
+  "name_ar": "تونة",
+  "name_en": "Canned tuna in water",
+  "aliases": [
+   "تونة",
+   "تونة معلبة"
+  ],
+  "category": "أسماك",
+  "kcal": 90.0,
+  "protein_g": 19.0,
+  "carbs_g": 0.1,
+  "fat_g": 0.9,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "علبة",
+    "name_en": "can",
+    "grams": 120,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/334194/nutrients",
+  "components": [],
+  "source_note": "USDA light tuna canned in water, drained."
+ },
+ {
+  "name_ar": "طماطم",
+  "name_en": "Tomato",
+  "aliases": [
+   "طماطم",
+   "بندورة"
+  ],
+  "category": "خضار",
+  "kcal": 18.0,
+  "protein_g": 0.9,
+  "carbs_g": 3.9,
+  "fat_g": 0.2,
+  "fiber_g": 1.2,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "tomato",
+    "grams": 120,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 180,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+  "components": [],
+  "source_note": "USDA raw tomato."
+ },
+ {
+  "name_ar": "خيار",
+  "name_en": "Cucumber",
+  "aliases": [
+   "خيار"
+  ],
+  "category": "خضار",
+  "kcal": 15.0,
+  "protein_g": 0.7,
+  "carbs_g": 3.6,
+  "fat_g": 0.1,
+  "fiber_g": 0.5,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "cucumber",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 120,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+  "components": [],
+  "source_note": "USDA raw cucumber with peel."
+ },
+ {
+  "name_ar": "خس",
+  "name_en": "Lettuce",
+  "aliases": [
+   "خس"
+  ],
+  "category": "خضار",
+  "kcal": 17.0,
+  "protein_g": 1.2,
+  "carbs_g": 3.3,
+  "fat_g": 0.3,
+  "fiber_g": 2.1,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 50,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169247/nutrients",
+  "components": [],
+  "source_note": "USDA romaine lettuce."
+ },
+ {
+  "name_ar": "جزر",
+  "name_en": "Carrot",
+  "aliases": [
+   "جزر"
+  ],
+  "category": "خضار",
+  "kcal": 41.0,
+  "protein_g": 0.9,
+  "carbs_g": 9.6,
+  "fat_g": 0.2,
+  "fiber_g": 2.8,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "carrot",
+    "grams": 60,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 130,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+  "components": [],
+  "source_note": "USDA raw carrot."
+ },
+ {
+  "name_ar": "بطاطس مسلوقة",
+  "name_en": "Boiled potato",
+  "aliases": [
+   "بطاطس",
+   "بطاطا مسلوقة"
+  ],
+  "category": "خضار",
+  "kcal": 86.0,
+  "protein_g": 1.7,
+  "carbs_g": 20.0,
+  "fat_g": 0.1,
+  "fiber_g": 1.8,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "potato",
+    "grams": 170,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170440/nutrients",
+  "components": [],
+  "source_note": "USDA boiled potato flesh."
+ },
+ {
+  "name_ar": "بطاطس مقلية",
+  "name_en": "French fries",
+  "aliases": [
+   "شيبسي",
+   "بطاطس مقلية",
+   "فرايز"
+  ],
+  "category": "خضار",
+  "kcal": 168.0,
+  "protein_g": 2.7,
+  "carbs_g": 28.7,
+  "fat_g": 5.2,
+  "fiber_g": 2.6,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 150,
+    "aliases": []
+   },
+   {
+    "name_ar": "كيس",
+    "name_en": "bag",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170118/nutrients",
+  "components": [],
+  "source_note": "USDA french-fried potatoes, oven-heated."
+ },
+ {
+  "name_ar": "باذنجان",
+  "name_en": "Cooked eggplant",
+  "aliases": [
+   "باذنجان",
+   "باذنجانة"
+  ],
+  "category": "خضار",
+  "kcal": 51.0,
+  "protein_g": 1.0,
+  "carbs_g": 6.1,
+  "fat_g": 2.9,
+  "fiber_g": 3.1,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "حبة",
+    "name_en": "eggplant",
+    "grams": 250,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2709930/nutrients",
+  "components": [],
+  "source_note": "USDA eggplant cooked with fat."
+ },
+ {
+  "name_ar": "بامية",
+  "name_en": "Cooked okra",
+  "aliases": [
+   "بامية"
+  ],
+  "category": "خضار",
+  "kcal": 59.0,
+  "protein_g": 2.0,
+  "carbs_g": 7.8,
+  "fat_g": 2.9,
+  "fiber_g": 3.3,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2709947/nutrients",
+  "components": [],
+  "source_note": "USDA okra cooked with fat."
+ },
+ {
+  "name_ar": "كوسة",
+  "name_en": "Cooked zucchini",
+  "aliases": [
+   "كوسة"
+  ],
+  "category": "خضار",
+  "kcal": 15.0,
+  "protein_g": 1.1,
+  "carbs_g": 2.7,
+  "fat_g": 0.4,
+  "fiber_g": 1.0,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170534/nutrients",
+  "components": [],
+  "source_note": "USDA boiled zucchini."
+ },
+ {
+  "name_ar": "سبانخ",
+  "name_en": "Spinach",
+  "aliases": [
+   "سبانخ"
+  ],
+  "category": "خضار",
+  "kcal": 23.0,
+  "protein_g": 2.9,
+  "carbs_g": 3.6,
+  "fat_g": 0.4,
+  "fiber_g": 2.2,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 30,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+  "components": [],
+  "source_note": "USDA raw spinach."
+ },
+ {
+  "name_ar": "ورق ملوخية",
+  "name_en": "Jute leaves (raw)",
+  "aliases": [
+   "ورق ملوخية",
+   "ورق ملوخيه"
+  ],
+  "category": "خضار",
+  "kcal": 34.0,
+  "protein_g": 4.7,
+  "carbs_g": 5.8,
+  "fat_g": 0.2,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 30,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168419/nutrients",
+  "components": [],
+  "source_note": "USDA raw jute leaves, the leaf Egyptian molokhia is made from."
+ },
+ {
+  "name_ar": "كرنب",
+  "name_en": "Cabbage",
+  "aliases": [
+   "كرنب"
+  ],
+  "category": "خضار",
+  "kcal": 25.0,
+  "protein_g": 1.3,
+  "carbs_g": 5.8,
+  "fat_g": 0.1,
+  "fiber_g": 2.5,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 90,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+  "components": [],
+  "source_note": "USDA raw cabbage."
+ },
+ {
+  "name_ar": "فلفل اخضر",
+  "name_en": "Green pepper",
+  "aliases": [
+   "فلفل",
+   "فلفل رومي"
+  ],
+  "category": "خضار",
+  "kcal": 20.0,
+  "protein_g": 0.9,
+  "carbs_g": 4.6,
+  "fat_g": 0.2,
+  "fiber_g": 1.7,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "pepper",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170427/nutrients",
+  "components": [],
+  "source_note": "USDA raw sweet green pepper."
+ },
+ {
+  "name_ar": "بصل",
+  "name_en": "Onion",
+  "aliases": [
+   "بصل"
+  ],
+  "category": "خضار",
+  "kcal": 40.0,
+  "protein_g": 1.1,
+  "carbs_g": 9.3,
+  "fat_g": 0.1,
+  "fiber_g": 1.7,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "onion",
+    "grams": 110,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 160,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+  "components": [],
+  "source_note": "USDA raw onion."
+ },
+ {
+  "name_ar": "توم",
+  "name_en": "Garlic",
+  "aliases": [
+   "توم",
+   "ثوم"
+  ],
+  "category": "خضار",
+  "kcal": 149.0,
+  "protein_g": 6.4,
+  "carbs_g": 33.1,
+  "fat_g": 0.5,
+  "fiber_g": 2.1,
+  "units": [
+   {
+    "name_ar": "فص",
+    "name_en": "clove",
+    "grams": 3,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+  "components": [],
+  "source_note": "USDA raw garlic."
+ },
+ {
+  "name_ar": "فاصوليا خضراء",
+  "name_en": "Cooked green beans",
+  "aliases": [
+   "فاصوليا خضراء"
+  ],
+  "category": "خضار",
+  "kcal": 35.0,
+  "protein_g": 1.9,
+  "carbs_g": 7.9,
+  "fat_g": 0.3,
+  "fiber_g": 3.2,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169321/nutrients",
+  "components": [],
+  "source_note": "USDA boiled green beans."
+ },
+ {
+  "name_ar": "قرنبيط",
+  "name_en": "Cooked cauliflower",
+  "aliases": [
+   "قرنبيط"
+  ],
+  "category": "خضار",
+  "kcal": 49.0,
+  "protein_g": 1.9,
+  "carbs_g": 5.0,
+  "fat_g": 2.9,
+  "fiber_g": 2.0,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2709899/nutrients",
+  "components": [],
+  "source_note": "USDA cooked cauliflower."
+ },
+ {
+  "name_ar": "قلقاس",
+  "name_en": "Cooked taro",
+  "aliases": [
+   "قلقاس"
+  ],
+  "category": "خضار",
+  "kcal": 141.0,
+  "protein_g": 1.6,
+  "carbs_g": 27.6,
+  "fat_g": 3.0,
+  "fiber_g": 4.3,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2709567/nutrients",
+  "components": [],
+  "source_note": "USDA cooked taro."
+ },
+ {
+  "name_ar": "موز",
+  "name_en": "Banana",
+  "aliases": [
+   "موز"
+  ],
+  "category": "فواكه",
+  "kcal": 89.0,
+  "protein_g": 1.1,
+  "carbs_g": 22.8,
+  "fat_g": 0.3,
+  "fiber_g": 2.6,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "banana",
+    "grams": 118,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173944/nutrients",
+  "components": [],
+  "source_note": "USDA raw banana."
+ },
+ {
+  "name_ar": "تفاح",
+  "name_en": "Apple",
+  "aliases": [
+   "تفاح"
+  ],
+  "category": "فواكه",
+  "kcal": 61.0,
+  "protein_g": 0.1,
+  "carbs_g": 14.8,
+  "fat_g": 0.1,
+  "fiber_g": 2.1,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "apple",
+    "grams": 180,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/1750341/nutrients",
+  "components": [],
+  "source_note": "USDA raw apple with skin."
+ },
+ {
+  "name_ar": "برتقال",
+  "name_en": "Orange",
+  "aliases": [
+   "برتقال",
+   "برتقان"
+  ],
+  "category": "فواكه",
+  "kcal": 47.0,
+  "protein_g": 0.9,
+  "carbs_g": 11.8,
+  "fat_g": 0.1,
+  "fiber_g": 2.4,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "orange",
+    "grams": 130,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169097/nutrients",
+  "components": [],
+  "source_note": "USDA raw orange."
+ },
+ {
+  "name_ar": "مانجا",
+  "name_en": "Mango",
+  "aliases": [
+   "مانجا",
+   "مانجو"
+  ],
+  "category": "فواكه",
+  "kcal": 60.0,
+  "protein_g": 0.8,
+  "carbs_g": 15.0,
+  "fat_g": 0.4,
+  "fiber_g": 1.6,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "mango",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169910/nutrients",
+  "components": [],
+  "source_note": "USDA raw mango."
+ },
+ {
+  "name_ar": "جوافة",
+  "name_en": "Guava",
+  "aliases": [
+   "جوافة"
+  ],
+  "category": "فواكه",
+  "kcal": 68.0,
+  "protein_g": 2.5,
+  "carbs_g": 14.3,
+  "fat_g": 0.9,
+  "fiber_g": 5.4,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "guava",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173044/nutrients",
+  "components": [],
+  "source_note": "USDA raw guava."
+ },
+ {
+  "name_ar": "بطيخ",
+  "name_en": "Watermelon",
+  "aliases": [
+   "بطيخ"
+  ],
+  "category": "فواكه",
+  "kcal": 30.0,
+  "protein_g": 0.6,
+  "carbs_g": 7.5,
+  "fat_g": 0.1,
+  "fiber_g": 0.4,
+  "units": [
+   {
+    "name_ar": "شريحة",
+    "name_en": "slice",
+    "grams": 280,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/167765/nutrients",
+  "components": [],
+  "source_note": "USDA raw watermelon."
+ },
+ {
+  "name_ar": "عنب",
+  "name_en": "Grapes",
+  "aliases": [
+   "عنب"
+  ],
+  "category": "فواكه",
+  "kcal": 69.0,
+  "protein_g": 0.7,
+  "carbs_g": 18.1,
+  "fat_g": 0.2,
+  "fiber_g": 0.9,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174683/nutrients",
+  "components": [],
+  "source_note": "USDA raw grapes."
+ },
+ {
+  "name_ar": "فراولة",
+  "name_en": "Strawberry",
+  "aliases": [
+   "فراولة"
+  ],
+  "category": "فواكه",
+  "kcal": 32.0,
+  "protein_g": 0.7,
+  "carbs_g": 7.7,
+  "fat_g": 0.3,
+  "fiber_g": 2.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/167762/nutrients",
+  "components": [],
+  "source_note": "USDA raw strawberries."
+ },
+ {
+  "name_ar": "تمر",
+  "name_en": "Dates",
+  "aliases": [
+   "تمر",
+   "بلح"
+  ],
+  "category": "فواكه",
+  "kcal": 282.0,
+  "protein_g": 2.5,
+  "carbs_g": 75.0,
+  "fat_g": 0.4,
+  "fiber_g": 8.0,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "date",
+    "grams": 8,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171726/nutrients",
+  "components": [],
+  "source_note": "USDA deglet noor dates."
+ },
+ {
+  "name_ar": "تين",
+  "name_en": "Figs",
+  "aliases": [
+   "تين"
+  ],
+  "category": "فواكه",
+  "kcal": 74.0,
+  "protein_g": 0.8,
+  "carbs_g": 19.2,
+  "fat_g": 0.3,
+  "fiber_g": 2.9,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "fig",
+    "grams": 50,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173021/nutrients",
+  "components": [],
+  "source_note": "USDA raw figs."
+ },
+ {
+  "name_ar": "رمان",
+  "name_en": "Pomegranate",
+  "aliases": [
+   "رمان"
+  ],
+  "category": "فواكه",
+  "kcal": 83.0,
+  "protein_g": 1.7,
+  "carbs_g": 18.7,
+  "fat_g": 1.2,
+  "fiber_g": 4.0,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "pomegranate",
+    "grams": 280,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169134/nutrients",
+  "components": [],
+  "source_note": "USDA raw pomegranate."
+ },
+ {
+  "name_ar": "ليمون",
+  "name_en": "Lemon",
+  "aliases": [
+   "ليمون"
+  ],
+  "category": "فواكه",
+  "kcal": 29.0,
+  "protein_g": 1.1,
+  "carbs_g": 9.3,
+  "fat_g": 0.3,
+  "fiber_g": 2.8,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "lemon",
+    "grams": 60,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/167746/nutrients",
+  "components": [],
+  "source_note": "USDA raw lemon."
+ },
+ {
+  "name_ar": "زيت زيتون",
+  "name_en": "Olive oil",
+  "aliases": [
+   "زيت زيتون"
+  ],
+  "category": "دهون",
+  "kcal": 884.0,
+  "protein_g": 0.0,
+  "carbs_g": 0.0,
+  "fat_g": 100.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 13,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171413/nutrients",
+  "components": [],
+  "source_note": "USDA olive oil."
+ },
+ {
+  "name_ar": "زيت عباد الشمس",
+  "name_en": "Sunflower oil",
+  "aliases": [
+   "زيت",
+   "زيت عباد الشمس",
+   "زيت ذرة"
+  ],
+  "category": "دهون",
+  "kcal": 884.0,
+  "protein_g": 0.0,
+  "carbs_g": 0.0,
+  "fat_g": 100.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 13,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171025/nutrients",
+  "components": [],
+  "source_note": "USDA sunflower oil."
+ },
+ {
+  "name_ar": "سمسم",
+  "name_en": "Sesame seeds",
+  "aliases": [
+   "سمسم"
+  ],
+  "category": "مكسرات",
+  "kcal": 573.0,
+  "protein_g": 17.7,
+  "carbs_g": 23.4,
+  "fat_g": 49.7,
+  "fiber_g": 11.8,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170150/nutrients",
+  "components": [],
+  "source_note": "USDA dried sesame seeds."
+ },
+ {
+  "name_ar": "طحينة",
+  "name_en": "Tahini",
+  "aliases": [
+   "طحينة",
+   "طحينه"
+  ],
+  "category": "مكسرات",
+  "kcal": 592.0,
+  "protein_g": 17.4,
+  "carbs_g": 21.5,
+  "fat_g": 53.0,
+  "fiber_g": 4.7,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168604/nutrients",
+  "components": [],
+  "source_note": "USDA sesame butter (tahini)."
+ },
+ {
+  "name_ar": "فول سوداني",
+  "name_en": "Roasted peanuts",
+  "aliases": [
+   "فول سوداني",
+   "سوداني"
+  ],
+  "category": "مكسرات",
+  "kcal": 587.0,
+  "protein_g": 24.4,
+  "carbs_g": 21.3,
+  "fat_g": 49.7,
+  "fiber_g": 8.4,
+  "units": [
+   {
+    "name_ar": "حفنة",
+    "name_en": "handful",
+    "grams": 30,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174262/nutrients",
+  "components": [],
+  "source_note": "USDA dry-roasted peanuts."
+ },
+ {
+  "name_ar": "لوز",
+  "name_en": "Almonds",
+  "aliases": [
+   "لوز"
+  ],
+  "category": "مكسرات",
+  "kcal": 579.0,
+  "protein_g": 21.2,
+  "carbs_g": 21.6,
+  "fat_g": 49.9,
+  "fiber_g": 12.5,
+  "units": [
+   {
+    "name_ar": "حفنة",
+    "name_en": "handful",
+    "grams": 30,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170567/nutrients",
+  "components": [],
+  "source_note": "USDA almonds."
+ },
+ {
+  "name_ar": "عين جمل",
+  "name_en": "Walnuts",
+  "aliases": [
+   "عين جمل"
+  ],
+  "category": "مكسرات",
+  "kcal": 654.0,
+  "protein_g": 15.2,
+  "carbs_g": 13.7,
+  "fat_g": 65.2,
+  "fiber_g": 6.7,
+  "units": [
+   {
+    "name_ar": "حفنة",
+    "name_en": "handful",
+    "grams": 30,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170187/nutrients",
+  "components": [],
+  "source_note": "USDA English walnuts."
+ },
+ {
+  "name_ar": "بندق",
+  "name_en": "Hazelnuts",
+  "aliases": [
+   "بندق"
+  ],
+  "category": "مكسرات",
+  "kcal": 628.0,
+  "protein_g": 15.0,
+  "carbs_g": 16.7,
+  "fat_g": 60.8,
+  "fiber_g": 9.7,
+  "units": [
+   {
+    "name_ar": "حفنة",
+    "name_en": "handful",
+    "grams": 30,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170581/nutrients",
+  "components": [],
+  "source_note": "USDA hazelnuts."
+ },
+ {
+  "name_ar": "زبدة فول سوداني",
+  "name_en": "Peanut butter",
+  "aliases": [
+   "زبدة فول سوداني"
+  ],
+  "category": "مكسرات",
+  "kcal": 598.0,
+  "protein_g": 22.2,
+  "carbs_g": 22.3,
+  "fat_g": 51.4,
+  "fiber_g": 5.0,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/172470/nutrients",
+  "components": [],
+  "source_note": "USDA smooth peanut butter."
+ },
+ {
+  "name_ar": "سكر",
+  "name_en": "Sugar",
+  "aliases": [
+   "سكر"
+  ],
+  "category": "حلويات",
+  "kcal": 387.0,
+  "protein_g": 0.0,
+  "carbs_g": 100.0,
+  "fat_g": 0.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "ملعقة صغيرة",
+    "name_en": "teaspoon",
+    "grams": 5,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 12,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+  "components": [],
+  "source_note": "USDA granulated sugar."
+ },
+ {
+  "name_ar": "عسل نحل",
+  "name_en": "Honey",
+  "aliases": [
+   "عسل",
+   "عسل نحل"
+  ],
+  "category": "حلويات",
+  "kcal": 304.0,
+  "protein_g": 0.3,
+  "carbs_g": 82.4,
+  "fat_g": 0.0,
+  "fiber_g": 0.2,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 21,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169640/nutrients",
+  "components": [],
+  "source_note": "USDA honey."
+ },
+ {
+  "name_ar": "عسل اسود",
+  "name_en": "Molasses",
+  "aliases": [
+   "عسل اسود",
+   "قصب"
+  ],
+  "category": "حلويات",
+  "kcal": 290.0,
+  "protein_g": 0.0,
+  "carbs_g": 74.7,
+  "fat_g": 0.1,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 20,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168820/nutrients",
+  "components": [],
+  "source_note": "USDA molasses."
+ },
+ {
+  "name_ar": "شوكولاتة",
+  "name_en": "Milk chocolate",
+  "aliases": [
+   "شوكولاتة",
+   "شيكولاتة"
+  ],
+  "category": "حلويات",
+  "kcal": 535.0,
+  "protein_g": 7.7,
+  "carbs_g": 59.4,
+  "fat_g": 29.7,
+  "fiber_g": 3.4,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "square",
+    "grams": 10,
+    "aliases": []
+   },
+   {
+    "name_ar": "لوح",
+    "name_en": "bar",
+    "grams": 40,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/167587/nutrients",
+  "components": [],
+  "source_note": "USDA milk chocolate."
+ },
+ {
+  "name_ar": "ايس كريم",
+  "name_en": "Ice cream",
+  "aliases": [
+   "ايس كريم",
+   "مثلجات"
+  ],
+  "category": "حلويات",
+  "kcal": 207.0,
+  "protein_g": 3.5,
+  "carbs_g": 23.6,
+  "fat_g": 11.0,
+  "fiber_g": 0.7,
+  "units": [
+   {
+    "name_ar": "كرة",
+    "name_en": "scoop",
+    "grams": 60,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/167575/nutrients",
+  "components": [],
+  "source_note": "USDA vanilla ice cream."
+ },
+ {
+  "name_ar": "بسكويت",
+  "name_en": "Biscuits",
+  "aliases": [
+   "بسكويت",
+   "بسكوت"
+  ],
+  "category": "حلويات",
+  "kcal": 386.0,
+  "protein_g": 5.7,
+  "carbs_g": 78.0,
+  "fat_g": 5.7,
+  "fiber_g": 5.7,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "biscuit",
+    "grams": 10,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174083/nutrients",
+  "components": [],
+  "source_note": "USDA plain graham-type biscuit."
+ },
+ {
+  "name_ar": "رز بلبن",
+  "name_en": "Rice pudding",
+  "aliases": [
+   "رز بلبن",
+   "رز باللبن"
+  ],
+  "category": "حلويات",
+  "kcal": 108.0,
+  "protein_g": 3.2,
+  "carbs_g": 18.4,
+  "fat_g": 2.1,
+  "fiber_g": 0.3,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2705685/nutrients",
+  "components": [],
+  "source_note": "USDA rice pudding."
+ },
+ {
+  "name_ar": "شاي",
+  "name_en": "Black tea (unsweetened)",
+  "aliases": [
+   "شاي"
+  ],
+  "category": "مشروبات",
+  "kcal": 1.0,
+  "protein_g": 0.0,
+  "carbs_g": 0.3,
+  "fat_g": 0.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية صغيرة",
+    "name_en": "small cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173227/nutrients",
+  "components": [],
+  "source_note": "USDA brewed black tea."
+ },
+ {
+  "name_ar": "قهوة",
+  "name_en": "Coffee (unsweetened)",
+  "aliases": [
+   "قهوة",
+   "بن"
+  ],
+  "category": "مشروبات",
+  "kcal": 1.0,
+  "protein_g": 0.1,
+  "carbs_g": 0.0,
+  "fat_g": 0.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   },
+   {
+    "name_ar": "فنجان",
+    "name_en": "cup",
+    "grams": 60,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171890/nutrients",
+  "components": [],
+  "source_note": "USDA brewed coffee."
+ },
+ {
+  "name_ar": "مياه غازية",
+  "name_en": "Cola",
+  "aliases": [
+   "بيبسي",
+   "كوكاكولا",
+   "مياه غازية"
+  ],
+  "category": "مشروبات",
+  "kcal": 42.0,
+  "protein_g": 0.0,
+  "carbs_g": 10.4,
+  "fat_g": 0.2,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   },
+   {
+    "name_ar": "علبة",
+    "name_en": "can",
+    "grams": 330,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174852/nutrients",
+  "components": [],
+  "source_note": "USDA regular cola."
+ },
+ {
+  "name_ar": "عصير برتقال",
+  "name_en": "Orange juice",
+  "aliases": [
+   "عصير برتقال"
+  ],
+  "category": "مشروبات",
+  "kcal": 45.0,
+  "protein_g": 0.7,
+  "carbs_g": 10.4,
+  "fat_g": 0.2,
+  "fiber_g": 0.2,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169098/nutrients",
+  "components": [],
+  "source_note": "USDA raw orange juice."
+ },
+ {
+  "name_ar": "عصير مانجا",
+  "name_en": "Mango nectar",
+  "aliases": [
+   "عصير مانجا",
+   "عصير مانجو"
+  ],
+  "category": "مشروبات",
+  "kcal": 51.0,
+  "protein_g": 0.1,
+  "carbs_g": 13.1,
+  "fat_g": 0.1,
+  "fiber_g": 0.3,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2709345/nutrients",
+  "components": [],
+  "source_note": "USDA mango nectar."
+ },
+ {
+  "name_ar": "تمر هندي",
+  "name_en": "Tamarind drink",
+  "aliases": [
+   "تمر هندي"
+  ],
+  "category": "مشروبات",
+  "kcal": 109.0,
+  "protein_g": 0.6,
+  "carbs_g": 27.7,
+  "fat_g": 0.2,
+  "fiber_g": 1.2,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2710568/nutrients",
+  "components": [],
+  "source_note": "USDA tamarind drink."
+ },
+ {
+  "name_ar": "كركديه",
+  "name_en": "Hibiscus tea (unsweetened)",
+  "aliases": [
+   "كركديه"
+  ],
+  "category": "مشروبات",
+  "kcal": 0.0,
+  "protein_g": 0.0,
+  "carbs_g": 0.0,
+  "fat_g": 0.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171946/nutrients",
+  "components": [],
+  "source_note": "USDA brewed hibiscus tea."
+ },
+ {
+  "name_ar": "عصير قصب",
+  "name_en": "Sugarcane juice",
+  "aliases": [
+   "قصب",
+   "عصير قصب"
+  ],
+  "category": "مشروبات",
+  "kcal": 74.0,
+  "protein_g": 0.0,
+  "carbs_g": 20.2,
+  "fat_g": 0.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2710606/nutrients",
+  "components": [],
+  "source_note": "USDA sugar cane beverage."
+ },
+ {
+  "name_ar": "مياه",
+  "name_en": "Water",
+  "aliases": [
+   "مياه",
+   "ماء"
+  ],
+  "category": "مشروبات",
+  "kcal": 0.0,
+  "protein_g": 0.0,
+  "carbs_g": 0.0,
+  "fat_g": 0.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية صغيرة",
+    "name_en": "small cup",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173647/nutrients",
+  "components": [],
+  "source_note": "USDA tap water."
+ },
+ {
+  "name_ar": "حمص بالطحينة",
+  "name_en": "Hummus",
+  "aliases": [
+   "حمص بالطحينة",
+   "حمص بالطحينه"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 237.0,
+  "protein_g": 7.8,
+  "carbs_g": 15.0,
+  "fat_g": 17.8,
+  "fiber_g": 5.5,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   },
+   {
+    "name_ar": "طبق صغير",
+    "name_en": "small plate",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174289/nutrients",
+  "components": [],
+  "source_note": "USDA commercial hummus."
+ },
+ {
+  "name_ar": "ورق عنب",
+  "name_en": "Stuffed grape leaves",
+  "aliases": [
+   "محشي ورق عنب",
+   "ورق عنب"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 168.0,
+  "protein_g": 2.3,
+  "carbs_g": 13.9,
+  "fat_g": 12.0,
+  "fiber_g": 3.1,
+  "units": [
+   {
+    "name_ar": "حبة",
+    "name_en": "roll",
+    "grams": 20,
+    "aliases": []
+   },
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 250,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2709064/nutrients",
+  "components": [],
+  "source_note": "USDA grape leaves stuffed with rice."
+ },
+ {
+  "name_ar": "صلصة طماطم",
+  "name_en": "Tomato paste",
+  "aliases": [
+   "صلصة",
+   "معجون طماطم"
+  ],
+  "category": "مكونات",
+  "kcal": 82.0,
+  "protein_g": 4.3,
+  "carbs_g": 18.9,
+  "fat_g": 0.5,
+  "fiber_g": 4.1,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170459/nutrients",
+  "components": [],
+  "source_note": "USDA canned tomato paste."
+ },
+ {
+  "name_ar": "مرقة لحمة",
+  "name_en": "Beef broth",
+  "aliases": [
+   "مرقة",
+   "شوربة لحمة"
+  ],
+  "category": "شوربة",
+  "kcal": 7.0,
+  "protein_g": 1.1,
+  "carbs_g": 0.0,
+  "fat_g": 0.2,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171538/nutrients",
+  "components": [],
+  "source_note": "USDA ready-to-serve beef broth."
+ },
+ {
+  "name_ar": "مرقة فراخ",
+  "name_en": "Chicken broth",
+  "aliases": [
+   "مرقة فراخ"
+  ],
+  "category": "شوربة",
+  "kcal": 6.0,
+  "protein_g": 0.6,
+  "carbs_g": 0.4,
+  "fat_g": 0.2,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174536/nutrients",
+  "components": [],
+  "source_note": "USDA ready-to-serve chicken broth."
+ },
+ {
+  "name_ar": "خل",
+  "name_en": "Vinegar",
+  "aliases": [
+   "خل"
+  ],
+  "category": "مكونات",
+  "kcal": 18.0,
+  "protein_g": 0.0,
+  "carbs_g": 0.0,
+  "fat_g": 0.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/172237/nutrients",
+  "components": [],
+  "source_note": "USDA distilled vinegar."
+ },
+ {
+  "name_ar": "كمون",
+  "name_en": "Cumin",
+  "aliases": [
+   "كمون"
+  ],
+  "category": "مكونات",
+  "kcal": 375.0,
+  "protein_g": 17.8,
+  "carbs_g": 44.2,
+  "fat_g": 22.3,
+  "fiber_g": 10.5,
+  "units": [
+   {
+    "name_ar": "ملعقة صغيرة",
+    "name_en": "teaspoon",
+    "grams": 5,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170923/nutrients",
+  "components": [],
+  "source_note": "USDA cumin seed."
+ },
+ {
+  "name_ar": "كزبرة ناشفة",
+  "name_en": "Coriander seed",
+  "aliases": [
+   "كزبرة ناشفة",
+   "كزبرة"
+  ],
+  "category": "مكونات",
+  "kcal": 298.0,
+  "protein_g": 12.4,
+  "carbs_g": 55.0,
+  "fat_g": 17.8,
+  "fiber_g": 41.9,
+  "units": [
+   {
+    "name_ar": "ملعقة صغيرة",
+    "name_en": "teaspoon",
+    "grams": 5,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda",
+  "source_url": "https://fdc.nal.usda.gov/food-details/170922/nutrients",
+  "components": [],
+  "source_note": "USDA coriander seed."
+ },
+ {
+  "name_ar": "كشري",
+  "name_en": "Koshari",
+  "aliases": [
+   "كشري",
+   "كشرى"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 164.2,
+  "protein_g": 4.9,
+  "carbs_g": 24.2,
+  "fat_g": 5.4,
+  "fiber_g": 2.9,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 300,
+    "aliases": [
+     "طبق كشري"
+    ]
+   },
+   {
+    "name_ar": "طبق صغير",
+    "name_en": "small plate",
+    "grams": 180,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+  "components": [
+   {
+    "food": "رز ابيض",
+    "grams": 40,
+    "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients"
+   },
+   {
+    "food": "عدس مطبوخ",
+    "grams": 25,
+    "source_url": "https://fdc.nal.usda.gov/food-details/172421/nutrients"
+   },
+   {
+    "food": "مكرونة مسلوقة",
+    "grams": 20,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169737/nutrients"
+   },
+   {
+    "food": "صلصة طماطم",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170459/nutrients"
+   },
+   {
+    "food": "زيت عباد الشمس",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171025/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   }
+  ],
+  "source_note": "Standard koshari ratio: rice, lentils and pasta with tomato sauce, garlic-vinegar dakka and fried onions."
+ },
+ {
+  "name_ar": "ملوخية مطبوخة",
+  "name_en": "Cooked molokhia",
+  "aliases": [
+   "ملوخية",
+   "ملوخيه"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 69.4,
+  "protein_g": 2.4,
+  "carbs_g": 4.3,
+  "fat_g": 5.5,
+  "fiber_g": 0.9,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "bowl",
+    "grams": 250,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168419/nutrients",
+  "components": [
+   {
+    "food": "ورق ملوخية",
+    "grams": 35,
+    "source_url": "https://fdc.nal.usda.gov/food-details/168419/nutrients"
+   },
+   {
+    "food": "مرقة فراخ",
+    "grams": 55,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174536/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   },
+   {
+    "food": "توم",
+    "grams": 3,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+   },
+   {
+    "food": "كزبرة ناشفة",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170922/nutrients"
+   }
+  ],
+  "source_note": "Molokhia cooked in chicken broth with garlic and ghee."
+ },
+ {
+  "name_ar": "مسقعة",
+  "name_en": "Moussaka (Egyptian)",
+  "aliases": [
+   "مسقعة",
+   "مسقعه"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 108.9,
+  "protein_g": 0.9,
+  "carbs_g": 5.4,
+  "fat_g": 9.8,
+  "fiber_g": 2.3,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 250,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2709930/nutrients",
+  "components": [
+   {
+    "food": "باذنجان",
+    "grams": 60,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2709930/nutrients"
+   },
+   {
+    "food": "طماطم",
+    "grams": 20,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   },
+   {
+    "food": "زيت عباد الشمس",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171025/nutrients"
+   },
+   {
+    "food": "فلفل اخضر",
+    "grams": 4,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170427/nutrients"
+   }
+  ],
+  "source_note": "Fried eggplant with tomato, onion and pepper, the base of Egyptian mesaqaa."
+ },
+ {
+  "name_ar": "حواوشي",
+  "name_en": "Hawawshi",
+  "aliases": [
+   "حواوشي",
+   "حواوشى"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 246.0,
+  "protein_g": 16.2,
+  "carbs_g": 25.8,
+  "fat_g": 9.2,
+  "fiber_g": 2.9,
+  "units": [
+   {
+    "name_ar": "ساندوتش",
+    "name_en": "sandwich",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "نص ساندوتش",
+    "name_en": "half",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/2707730/nutrients",
+  "components": [
+   {
+    "food": "عيش بلدي",
+    "grams": 45,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2707730/nutrients"
+   },
+   {
+    "food": "لحمة مفرومة",
+    "grams": 45,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174035/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   },
+   {
+    "food": "فلفل اخضر",
+    "grams": 3,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170427/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   }
+  ],
+  "source_note": "Baladi bread stuffed with spiced minced meat and baked."
+ },
+ {
+  "name_ar": "فتة",
+  "name_en": "Fattah",
+  "aliases": [
+   "فتة",
+   "فتة باللحمة"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 223.3,
+  "protein_g": 8.4,
+  "carbs_g": 22.5,
+  "fat_g": 11.3,
+  "fiber_g": 1.4,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 300,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+  "components": [
+   {
+    "food": "رز ابيض",
+    "grams": 40,
+    "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients"
+   },
+   {
+    "food": "عيش بلدي",
+    "grams": 20,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2707730/nutrients"
+   },
+   {
+    "food": "لحمة مفرومة",
+    "grams": 20,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174035/nutrients"
+   },
+   {
+    "food": "مرقة لحمة",
+    "grams": 12,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171538/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   }
+  ],
+  "source_note": "Rice and toasted bread with meat, broth and garlic-vinegar sauce."
+ },
+ {
+  "name_ar": "رز معمر",
+  "name_en": "Roz meammar",
+  "aliases": [
+   "رز معمر",
+   "رز باللبن في الفرن"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 178.0,
+  "protein_g": 2.5,
+  "carbs_g": 18.3,
+  "fat_g": 10.5,
+  "fiber_g": 0.2,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 250,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+  "components": [
+   {
+    "food": "رز ابيض",
+    "grams": 60,
+    "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients"
+   },
+   {
+    "food": "لبن كامل",
+    "grams": 25,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   },
+   {
+    "food": "كريمة",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170858/nutrients"
+   },
+   {
+    "food": "مرقة فراخ",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174536/nutrients"
+   }
+  ],
+  "source_note": "Baked rice with milk, cream and ghee."
+ },
+ {
+  "name_ar": "مكرونة بشاميل",
+  "name_en": "Macarona bechamel",
+  "aliases": [
+   "مكرونة بشاميل",
+   "بشاميل"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 218.4,
+  "protein_g": 8.4,
+  "carbs_g": 19.0,
+  "fat_g": 11.9,
+  "fiber_g": 0.9,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 300,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169737/nutrients",
+  "components": [
+   {
+    "food": "مكرونة مسلوقة",
+    "grams": 45,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169737/nutrients"
+   },
+   {
+    "food": "لبن كامل",
+    "grams": 25,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients"
+   },
+   {
+    "food": "دقيق",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   },
+   {
+    "food": "لحمة مفرومة",
+    "grams": 15,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174035/nutrients"
+   },
+   {
+    "food": "جبنة رومي",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171249/nutrients"
+   }
+  ],
+  "source_note": "Pasta baked with bechamel, minced meat and a cheese crust."
+ },
+ {
+  "name_ar": "محشي كرنب",
+  "name_en": "Stuffed cabbage",
+  "aliases": [
+   "محشي كرنب",
+   "محشي"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 99.2,
+  "protein_g": 1.6,
+  "carbs_g": 12.1,
+  "fat_g": 5.2,
+  "fiber_g": 1.6,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 300,
+    "aliases": []
+   },
+   {
+    "name_ar": "حبة",
+    "name_en": "roll",
+    "grams": 40,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+  "components": [
+   {
+    "food": "كرنب",
+    "grams": 55,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169975/nutrients"
+   },
+   {
+    "food": "رز ابيض",
+    "grams": 30,
+    "source_url": "https://fdc.nal.usda.gov/food-details/168878/nutrients"
+   },
+   {
+    "food": "طماطم",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients"
+   },
+   {
+    "food": "زيت عباد الشمس",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171025/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   }
+  ],
+  "source_note": "Cabbage rolls with rice and tomato sauce."
+ },
+ {
+  "name_ar": "رقاق باللحمة",
+  "name_en": "Rqaq with meat",
+  "aliases": [
+   "رقاق",
+   "رقاق باللحمة"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 347.7,
+  "protein_g": 12.9,
+  "carbs_g": 27.8,
+  "fat_g": 20.3,
+  "fiber_g": 1.2,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 250,
+    "aliases": []
+   },
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients",
+  "components": [
+   {
+    "food": "دقيق",
+    "grams": 35,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients"
+   },
+   {
+    "food": "لحمة مفرومة",
+    "grams": 35,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174035/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 15,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 10,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   },
+   {
+    "food": "طماطم",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients"
+   }
+  ],
+  "source_note": "Layered thin pastry with minced meat and ghee."
+ },
+ {
+  "name_ar": "فطير مشلتت",
+  "name_en": "Feteer meshaltet",
+  "aliases": [
+   "فطير",
+   "فطير مشلتت"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 426.6,
+  "protein_g": 4.7,
+  "carbs_g": 34.3,
+  "fat_g": 30.3,
+  "fiber_g": 1.2,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 150,
+    "aliases": []
+   },
+   {
+    "name_ar": "ربع فطيرة",
+    "name_en": "quarter",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients",
+  "components": [
+   {
+    "food": "دقيق",
+    "grams": 45,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 30,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   },
+   {
+    "food": "مياه",
+    "grams": 25,
+    "source_url": "https://fdc.nal.usda.gov/food-details/173647/nutrients"
+   }
+  ],
+  "source_note": "Plain feteer: flour, ghee and water only."
+ },
+ {
+  "name_ar": "كبدة اسكندراني",
+  "name_en": "Alexandrian liver",
+  "aliases": [
+   "كبدة اسكندراني",
+   "كبدة اسكندرانى"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 195.2,
+  "protein_g": 20.7,
+  "carbs_g": 5.5,
+  "fat_g": 9.7,
+  "fiber_g": 0.4,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "ساندوتش",
+    "name_en": "sandwich",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168626/nutrients",
+  "components": [
+   {
+    "food": "كبدة",
+    "grams": 70,
+    "source_url": "https://fdc.nal.usda.gov/food-details/168626/nutrients"
+   },
+   {
+    "food": "فلفل اخضر",
+    "grams": 12,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170427/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 6,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   },
+   {
+    "food": "توم",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+   },
+   {
+    "food": "خل",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/172237/nutrients"
+   }
+  ],
+  "source_note": "Liver with green pepper, garlic and vinegar."
+ },
+ {
+  "name_ar": "فول بالزيت",
+  "name_en": "Fava beans with oil",
+  "aliases": [
+   "فول بالزيت",
+   "فول بالزيت والليمون"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 173.1,
+  "protein_g": 6.8,
+  "carbs_g": 18.2,
+  "fat_g": 8.8,
+  "fiber_g": 4.8,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173798/nutrients",
+  "components": [
+   {
+    "food": "فول مدمس",
+    "grams": 82,
+    "source_url": "https://fdc.nal.usda.gov/food-details/173798/nutrients"
+   },
+   {
+    "food": "زيت عباد الشمس",
+    "grams": 8,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171025/nutrients"
+   },
+   {
+    "food": "ليمون",
+    "grams": 6,
+    "source_url": "https://fdc.nal.usda.gov/food-details/167746/nutrients"
+   },
+   {
+    "food": "كمون",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170923/nutrients"
+   },
+   {
+    "food": "توم",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+   }
+  ],
+  "source_note": "Mashed fava beans with oil, lemon, cumin and garlic."
+ },
+ {
+  "name_ar": "شكشوكة",
+  "name_en": "Shakshuka",
+  "aliases": [
+   "شكشوكة",
+   "شكشوكه"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 148.5,
+  "protein_g": 6.7,
+  "carbs_g": 2.6,
+  "fat_g": 12.4,
+  "fiber_g": 0.6,
+  "units": [
+   {
+    "name_ar": "طبق",
+    "name_en": "plate",
+    "grams": 250,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173424/nutrients",
+  "components": [
+   {
+    "food": "بيضة مسلوقة",
+    "grams": 50,
+    "source_url": "https://fdc.nal.usda.gov/food-details/173424/nutrients"
+   },
+   {
+    "food": "طماطم",
+    "grams": 35,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170457/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 6,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   },
+   {
+    "food": "زيت عباد الشمس",
+    "grams": 7,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171025/nutrients"
+   },
+   {
+    "food": "فلفل اخضر",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170427/nutrients"
+   }
+  ],
+  "source_note": "Eggs poached in tomato and pepper sauce."
+ },
+ {
+  "name_ar": "حلاوة طحينية",
+  "name_en": "Halva (tahini)",
+  "aliases": [
+   "حلاوة طحينية",
+   "حلاوة"
+  ],
+  "category": "حلويات",
+  "kcal": 464.6,
+  "protein_g": 9.9,
+  "carbs_g": 47.3,
+  "fat_g": 29.2,
+  "fiber_g": 2.6,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 40,
+    "aliases": []
+   },
+   {
+    "name_ar": "ملعقة كبيرة",
+    "name_en": "tablespoon",
+    "grams": 15,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/168604/nutrients",
+  "components": [
+   {
+    "food": "طحينة",
+    "grams": 55,
+    "source_url": "https://fdc.nal.usda.gov/food-details/168604/nutrients"
+   },
+   {
+    "food": "سكر",
+    "grams": 35,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+   },
+   {
+    "food": "لبن خالي الدسم",
+    "grams": 10,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169868/nutrients"
+   }
+  ],
+  "source_note": "Sesame halva: tahini, sugar and milk."
+ },
+ {
+  "name_ar": "بسبوسة",
+  "name_en": "Basbousa",
+  "aliases": [
+   "بسبوسة",
+   "بسبوسه"
+  ],
+  "category": "حلويات",
+  "kcal": 383.0,
+  "protein_g": 6.4,
+  "carbs_g": 53.7,
+  "fat_g": 16.1,
+  "fiber_g": 1.8,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 70,
+    "aliases": []
+   },
+   {
+    "name_ar": "طبق صغير",
+    "name_en": "small plate",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169715/nutrients",
+  "components": [
+   {
+    "food": "سميد",
+    "grams": 45,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169715/nutrients"
+   },
+   {
+    "food": "سكر",
+    "grams": 20,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 15,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   },
+   {
+    "food": "زبادي",
+    "grams": 15,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171284/nutrients"
+   },
+   {
+    "food": "لبن كامل",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients"
+   }
+  ],
+  "source_note": "Semolina cake with ghee, sugar and yogurt."
+ },
+ {
+  "name_ar": "كنافة",
+  "name_en": "Kunafa",
+  "aliases": [
+   "كنافة",
+   "كنافه"
+  ],
+  "category": "حلويات",
+  "kcal": 442.6,
+  "protein_g": 3.7,
+  "carbs_g": 48.7,
+  "fat_g": 26.5,
+  "fiber_g": 0.8,
+  "units": [
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 80,
+    "aliases": []
+   },
+   {
+    "name_ar": "طبق صغير",
+    "name_en": "small plate",
+    "grams": 150,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients",
+  "components": [
+   {
+    "food": "دقيق",
+    "grams": 30,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 20,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   },
+   {
+    "food": "سكر",
+    "grams": 25,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+   },
+   {
+    "food": "كريمة",
+    "grams": 20,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170858/nutrients"
+   },
+   {
+    "food": "لبن كامل",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients"
+   }
+  ],
+  "source_note": "Kunafa with cream filling and syrup."
+ },
+ {
+  "name_ar": "ام علي",
+  "name_en": "Om Ali",
+  "aliases": [
+   "ام علي",
+   "أم علي"
+  ],
+  "category": "حلويات",
+  "kcal": 230.6,
+  "protein_g": 5.6,
+  "carbs_g": 31.3,
+  "fat_g": 9.8,
+  "fiber_g": 1.4,
+  "units": [
+   {
+    "name_ar": "طبق صغير",
+    "name_en": "small plate",
+    "grams": 200,
+    "aliases": []
+   },
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 200,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients",
+  "components": [
+   {
+    "food": "لبن كامل",
+    "grams": 50,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients"
+   },
+   {
+    "food": "دقيق",
+    "grams": 15,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients"
+   },
+   {
+    "food": "سكر",
+    "grams": 15,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+   },
+   {
+    "food": "كريمة",
+    "grams": 10,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170858/nutrients"
+   },
+   {
+    "food": "لوز",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170567/nutrients"
+   },
+   {
+    "food": "فول سوداني",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174262/nutrients"
+   }
+  ],
+  "source_note": "Bread pudding with milk, cream, nuts and sugar."
+ },
+ {
+  "name_ar": "شاي بلبن",
+  "name_en": "Tea with milk",
+  "aliases": [
+   "شاي بلبن",
+   "شاي باللبن"
+  ],
+  "category": "مشروبات",
+  "kcal": 57.6,
+  "protein_g": 0.9,
+  "carbs_g": 11.6,
+  "fat_g": 1.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/173227/nutrients",
+  "components": [
+   {
+    "food": "شاي",
+    "grams": 60,
+    "source_url": "https://fdc.nal.usda.gov/food-details/173227/nutrients"
+   },
+   {
+    "food": "لبن كامل",
+    "grams": 30,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171265/nutrients"
+   },
+   {
+    "food": "سكر",
+    "grams": 10,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+   }
+  ],
+  "source_note": "Black tea with milk and one sugar."
+ },
+ {
+  "name_ar": "كركديه بالسكر",
+  "name_en": "Sweet hibiscus tea",
+  "aliases": [
+   "كركديه بالسكر"
+  ],
+  "category": "مشروبات",
+  "kcal": 58.0,
+  "protein_g": 0.0,
+  "carbs_g": 15.0,
+  "fat_g": 0.0,
+  "fiber_g": 0.0,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/171946/nutrients",
+  "components": [
+   {
+    "food": "كركديه",
+    "grams": 85,
+    "source_url": "https://fdc.nal.usda.gov/food-details/171946/nutrients"
+   },
+   {
+    "food": "سكر",
+    "grams": 15,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+   }
+  ],
+  "source_note": "Hibiscus infusion sweetened with sugar."
+ },
+ {
+  "name_ar": "ليموناضة",
+  "name_en": "Lemonade",
+  "aliases": [
+   "ليموناضة",
+   "عصير ليمون"
+  ],
+  "category": "مشروبات",
+  "kcal": 52.2,
+  "protein_g": 0.2,
+  "carbs_g": 13.9,
+  "fat_g": 0.1,
+  "fiber_g": 0.6,
+  "units": [
+   {
+    "name_ar": "كوباية",
+    "name_en": "cup",
+    "grams": 240,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/167746/nutrients",
+  "components": [
+   {
+    "food": "ليمون",
+    "grams": 20,
+    "source_url": "https://fdc.nal.usda.gov/food-details/167746/nutrients"
+   },
+   {
+    "food": "سكر",
+    "grams": 12,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients"
+   },
+   {
+    "food": "مياه",
+    "grams": 68,
+    "source_url": "https://fdc.nal.usda.gov/food-details/173647/nutrients"
+   }
+  ],
+  "source_note": "Fresh lemon juice with sugar and water."
+ },
+ {
+  "name_ar": "كفتة مشوية",
+  "name_en": "Grilled kofta",
+  "aliases": [
+   "كفتة",
+   "كفتة مشوية"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 214.8,
+  "protein_g": 20.7,
+  "carbs_g": 6.7,
+  "fat_g": 11.7,
+  "fiber_g": 1.4,
+  "units": [
+   {
+    "name_ar": "سيخ",
+    "name_en": "skewer",
+    "grams": 100,
+    "aliases": []
+   },
+   {
+    "name_ar": "قطعة",
+    "name_en": "piece",
+    "grams": 60,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174035/nutrients",
+  "components": [
+   {
+    "food": "لحمة مفرومة",
+    "grams": 75,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174035/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 15,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   },
+   {
+    "food": "توم",
+    "grams": 3,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+   },
+   {
+    "food": "كمون",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170923/nutrients"
+   },
+   {
+    "food": "كزبرة ناشفة",
+    "grams": 2,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170922/nutrients"
+   },
+   {
+    "food": "دقيق",
+    "grams": 3,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169761/nutrients"
+   }
+  ],
+  "source_note": "Minced meat kofta with onion, garlic and spices."
+ },
+ {
+  "name_ar": "كباب",
+  "name_en": "Kebab",
+  "aliases": [
+   "كباب",
+   "كباب مشوي"
+  ],
+  "category": "أطباق مصرية",
+  "kcal": 217.7,
+  "protein_g": 25.5,
+  "carbs_g": 0.5,
+  "fat_g": 11.9,
+  "fiber_g": 0.1,
+  "units": [
+   {
+    "name_ar": "سيخ",
+    "name_en": "skewer",
+    "grams": 100,
+    "aliases": []
+   }
+  ],
+  "source_type": "usda_derived",
+  "source_url": "https://fdc.nal.usda.gov/food-details/174314/nutrients",
+  "components": [
+   {
+    "food": "لحمة ضاني",
+    "grams": 90,
+    "source_url": "https://fdc.nal.usda.gov/food-details/174314/nutrients"
+   },
+   {
+    "food": "بصل",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   },
+   {
+    "food": "سمنة",
+    "grams": 5,
+    "source_url": "https://fdc.nal.usda.gov/food-details/2710168/nutrients"
+   }
+  ],
+  "source_note": "Grilled lamb kebab."
+ }
+]

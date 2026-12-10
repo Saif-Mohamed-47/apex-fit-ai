@@ -1,0 +1,267 @@
+"""The Egyptian food table, the sentence parser and the day it changes."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app import auth, clock, models
+from app.database import Base, get_db
+from app.main import app
+from app.nutrition_parse import normalize, parse_text
+from app.nutrition_seed import ensure_seeded, load_seed, seed
+
+SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}, poolclass=StaticPool
+)
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+client = TestClient(app)
+
+
+def override_get_db():
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@pytest.fixture(autouse=True)
+def setup_db():
+    Base.metadata.create_all(bind=engine)
+    app.dependency_overrides[get_db] = override_get_db
+    yield
+    Base.metadata.drop_all(bind=engine)
+    app.dependency_overrides.pop(get_db, None)
+
+
+def create_user(email="eater@apex.fit"):
+    db = TestingSessionLocal()
+    user = models.User(
+        email=email, password_hash=auth.get_password_hash("Athlete123!"), role="user",
+        age=24, weight_kg=78.0, height_cm=178.0, gender="male", goal="lose_fat",
+        activity_level="moderate", training_experience_months=6, days_per_week=4,
+        lifestyle_activity="mixed", session_minutes=60,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    token = auth.create_access_token({"sub": user.email})
+    db.close()
+    return user, token
+
+
+def seed_foods():
+    db = TestingSessionLocal()
+    created, _ = seed(db=db)
+    db.close()
+    return created
+
+
+# --- the data ---------------------------------------------------------------
+
+def test_seed_covers_the_egyptian_table_with_a_source_and_a_portion():
+    foods = load_seed()
+
+    assert len(foods) >= 100
+    assert len({food["name_ar"] for food in foods}) == len(foods), "a name may only appear once"
+
+    for food in foods:
+        assert food["name_ar"] and food["name_en"], food
+        for macro in ("kcal", "protein_g", "carbs_g", "fat_g", "fiber_g"):
+            assert food[macro] is not None and food[macro] >= 0, (food["name_ar"], macro)
+        assert food["source_url"].startswith("https://fdc.nal.usda.gov/food-details/"), food["name_ar"]
+        assert food["units"], f"{food['name_ar']} has no Egyptian portion"
+        for unit in food["units"]:
+            assert unit["name_ar"] and unit["grams"] > 0, (food["name_ar"], unit)
+
+
+def test_startup_fills_an_empty_table_once():
+    db = TestingSessionLocal()
+    try:
+        assert ensure_seeded(db) >= 100
+        assert ensure_seeded(db) == 0, "a second start must not rewrite the table"
+        assert db.query(models.Food).count() == len(load_seed())
+    finally:
+        db.close()
+
+
+def test_derived_dishes_show_their_usda_components():
+    derived = [food for food in load_seed() if food["source_type"] == "usda_derived"]
+
+    assert len(derived) >= 15, "the Egyptian dishes USDA does not publish"
+    for food in derived:
+        assert food["components"], food["name_ar"]
+        assert abs(sum(part["grams"] for part in food["components"]) - 100) < 0.01, food["name_ar"]
+        for part in food["components"]:
+            assert part["source_url"].startswith("https://fdc.nal.usda.gov/food-details/"), food["name_ar"]
+
+
+def test_every_known_dish_is_in_the_table():
+    names = {food["name_ar"] for food in load_seed()}
+    for expected in ("كشري", "فول مدمس", "طعمية", "ملوخية مطبوخة", "بامية", "مسقعة",
+                     "حواوشي", "فتة", "رز معمر", "مكرونة بشاميل", "محشي كرنب",
+                     "عيش بلدي", "عيش فينو", "عيش سياحي", "جبنة رومي", "جبنة قريش",
+                     "حلاوة طحينية", "بسبوسة", "كنافة", "ام علي", "رز بلبن",
+                     "عصير قصب", "تمر هندي", "كركديه", "شاي بلبن", "مياه غازية"):
+        assert expected in names, expected
+
+
+# --- the parser -------------------------------------------------------------
+
+def foods_for_parser():
+    foods = load_seed()
+    for index, food in enumerate(foods, start=1):
+        food["id"] = index
+    return foods
+
+
+@pytest.mark.parametrize("sentence,expected", [
+    ("أكلت طبق كشري ونص فرخة", [("كشري", 1.0, "طبق"), ("فرخة مشوية", 0.5, "فرخة")]),
+    ("رغيفين بلدي وفول", [("عيش بلدي", 2.0, "رغيف بلدي"), ("فول مدمس", 1.0, "طبق")]),
+    ("كوباية لبن و3 بيضات", [("لبن كامل", 1.0, "كوباية"), ("بيضة مسلوقة", 3.0, "بيضة")]),
+    ("أكلت حواوشي", [("حواوشي", 1.0, "ساندوتش")]),
+    ("نص طبق ملوخية", [("ملوخية مطبوخة", 0.5, "طبق")]),
+    ("طبقين كشري وكوباية شاي بلبن", [("كشري", 2.0, "طبق"), ("شاي بلبن", 1.0, "كوباية")]),
+    ("100 جرام فراخ مشوية", [("فرخة مشوية", 100.0, "جرام")]),
+])
+def test_parser_reads_egyptian_meals(sentence, expected):
+    result = parse_text(sentence, foods_for_parser())
+
+    found = [(item["food"], item["quantity"], item["unit"]) for item in result["items"]]
+    assert found == expected
+    assert result["needs_clarification"] is False
+
+
+def test_a_vague_amount_asks_instead_of_guessing():
+    result = parse_text("شوية فول", foods_for_parser())
+
+    assert result["needs_clarification"] is True
+    assert result["question"] and "فول مدمس" in result["question"]
+    assert result["items"][0]["confidence"] < 0.5
+
+
+def test_an_unknown_food_asks_instead_of_guessing():
+    result = parse_text("أكلت بيتزا مارجريتا", foods_for_parser())
+
+    assert result["items"] == []
+    assert result["needs_clarification"] is True
+    assert "بيتزا" in result["question"]
+
+
+def test_totals_are_the_sum_of_the_items():
+    result = parse_text("طبق كشري وكوباية لبن و3 بيضات", foods_for_parser())
+
+    assert len(result["items"]) == 3
+    assert result["totals"]["kcal"] == pytest.approx(sum(item["kcal"] for item in result["items"]), abs=0.2)
+    assert result["totals"]["protein_g"] == pytest.approx(sum(item["protein_g"] for item in result["items"]), abs=0.2)
+
+
+def test_a_portion_is_grams_times_the_macros_per_hundred():
+    foods = {food["name_ar"]: food for food in foods_for_parser()}
+    result = parse_text("طبق كشري", foods_for_parser())
+    item = result["items"][0]
+    food = foods["كشري"]
+
+    assert item["grams"] == 300.0
+    assert item["kcal"] == pytest.approx(food["kcal"] * 3, abs=0.2)
+
+
+def test_normalize_folds_the_ways_people_spell_the_same_word():
+    assert normalize("أكلت ٣ بيضات") == normalize("اكلت 3 بيضات")
+
+
+# --- the endpoints ----------------------------------------------------------
+
+def test_parse_endpoint_returns_items_and_a_question_when_needed():
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    ok = client.post("/nutrition/parse", json={"text": "أكلت طبق كشري"}, headers=headers)
+    assert ok.status_code == 200
+    body = ok.json()
+    assert body["items"][0]["food"] == "كشري"
+    assert body["needs_clarification"] is False
+
+    vague = client.post("/nutrition/parse", json={"text": "شوية كشري"}, headers=headers)
+    assert vague.status_code == 200
+    assert vague.json()["needs_clarification"] is True
+
+
+def test_search_endpoint_finds_a_food_by_an_arabic_alias():
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.get("/nutrition/search", params={"q": "طعمية"}, headers=headers)
+
+    assert response.status_code == 200
+    names = [food["name_ar"] for food in response.json()["foods"]]
+    assert "طعمية" in names
+
+
+def test_logging_a_meal_moves_the_day_and_the_remaining_macros():
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    foods = {food["name_ar"]: food for food in client.get(
+        "/nutrition/search", params={"q": "كشري"}, headers=headers).json()["foods"]}
+    koshari = foods["كشري"]
+
+    first = client.post("/nutrition/log", json={"items": [
+        {"food_id": koshari["id"], "quantity": 1, "unit": "طبق"},
+    ], "text": "طبق كشري"}, headers=headers)
+    assert first.status_code == 200
+    body = first.json()
+    assert body["logged"][0]["grams"] == 300.0
+    assert body["logged"][0]["kcal"] == pytest.approx(round(koshari["kcal"] * 3, 1), abs=0.2)
+    # the meal row keeps whole calories, so the day total is within one kcal of the item
+    assert body["day_totals"]["kcal"] == pytest.approx(koshari["kcal"] * 3, abs=1.0)
+    remaining_after_first = body["remaining"]["kcal"]
+    assert remaining_after_first == pytest.approx(body["targets"]["kcal"] - body["day_totals"]["kcal"], abs=0.2)
+
+    second = client.post("/nutrition/log", json={"items": [
+        {"food_id": koshari["id"], "quantity": 1, "unit": "طبق"},
+    ], "text": "طبق كشري تاني"}, headers=headers)
+    assert second.status_code == 200
+    assert second.json()["remaining"]["kcal"] < remaining_after_first
+
+
+def test_logging_rejects_a_portion_the_food_does_not_have():
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+    koshari = client.get("/nutrition/search", params={"q": "كشري"}, headers=headers).json()["foods"][0]
+
+    response = client.post("/nutrition/log", json={"items": [
+        {"food_id": koshari["id"], "quantity": 1, "unit": "برميل"},
+    ]}, headers=headers)
+
+    assert response.status_code == 400
+    assert "برميل" in response.json()["detail"]
+
+
+def test_the_logged_meal_is_what_the_coach_reads_today():
+    seed_foods()
+    user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+    koshari = client.get("/nutrition/search", params={"q": "كشري"}, headers=headers).json()["foods"][0]
+
+    client.post("/nutrition/log", json={"items": [
+        {"food_id": koshari["id"], "quantity": 1, "unit": "طبق"},
+    ]}, headers=headers)
+
+    db = TestingSessionLocal()
+    meals = db.query(models.Meal).filter(
+        models.Meal.user_id == user.id, models.Meal.date == clock.app_today()
+    ).all()
+    items = db.query(models.MealItem).all()
+    db.close()
+
+    assert len(meals) == 1 and meals[0].calories > 0
+    assert len(items) == 1 and items[0].grams == 300.0

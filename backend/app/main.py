@@ -9,12 +9,15 @@ import secrets
 from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit, user_level, expenditure
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
+from .nutrition_routes import router as nutrition_router
+from .nutrition_seed import ensure_seeded
 from .database import engine, get_db
 from .ai.failover import AllProvidersFailedError
 
 logger = logging.getLogger(__name__)
 
 models.Base.metadata.create_all(bind=engine)
+ensure_seeded()
 
 app = FastAPI()
 
@@ -22,6 +25,7 @@ app.include_router(coach.router)
 app.include_router(checkin.router)
 app.include_router(supabase_router)
 app.include_router(payment_routes.router)
+app.include_router(nutrition_router)
 
 @app.post("/login", response_model=schemas.Token)
 def login(
