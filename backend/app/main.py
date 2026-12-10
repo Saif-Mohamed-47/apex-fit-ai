@@ -127,6 +127,7 @@ def get_recommendation(
     
     return {
         "split": rec["split"],
+        "level": rec["level"],
         "schedule": rec["schedule"],
         "today_focus_index": today_focus_index
     }

@@ -5,15 +5,18 @@ from sqlalchemy.orm import Session
 from datetime import date
 from . import clock
 from . import exercise_format
+from .training_level import LEVEL_ADVANCED, LEVEL_BEGINNER, LEVEL_ELITE, LEVEL_INTERMEDIATE, training_level
 
 def get_workout_recommendation(experience_months: int, days_per_week: int, gender: str = "male"):
     clean_gender = str(gender).lower().strip() if gender else "male"
+    level = training_level(experience_months)
 
     # Female Specific Workout Splits (Glute, Hamstring & Sculpting Focus)
     if clean_gender == "female":
         if days_per_week < 3:
             return {
                 "split": "Female Full Body Sculpt",
+                "level": level,
                 "schedule": [
                     {"day": "Full Body Sculpt & Glute Activation", "exercises": copy.deepcopy(EXERCISES["female_full_body"])}
                 ]
@@ -21,6 +24,7 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
         elif days_per_week == 3:
             return {
                 "split": "Female Glute & Sculpt 3-Day Split",
+                "level": level,
                 "schedule": [
                     {"day": "Glute & Hamstring Focus", "exercises": copy.deepcopy(EXERCISES["female_glutes_lower"])},
                     {"day": "Upper Body & Core Sculpt", "exercises": copy.deepcopy(EXERCISES["female_upper_tone"])},
@@ -30,6 +34,7 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
         elif days_per_week == 4:
             return {
                 "split": "Glutes, Lower & Upper Tone (Female Focus)",
+                "level": level,
                 "schedule": [
                     {"day": "Glute & Hamstring Focus", "exercises": copy.deepcopy(EXERCISES["female_glutes_lower"])},
                     {"day": "Upper Body & Core Sculpt", "exercises": copy.deepcopy(EXERCISES["female_upper_tone"])},
@@ -40,6 +45,7 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
         else:
             return {
                 "split": "Glute Hypertrophy & Sculpt Split (Female 5-Day)",
+                "level": level,
                 "schedule": [
                     {"day": "Glute & Hamstring Heavy", "exercises": copy.deepcopy(EXERCISES["female_glutes_lower"])},
                     {"day": "Upper Body & Posture", "exercises": copy.deepcopy(EXERCISES["female_upper_tone"])},
@@ -49,33 +55,36 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
                 ]
             }
 
-    # Male / Standard Workout Splits
-    # Tier 1: Beginner (0-6 months) -> Full Body, 3 days
-    if experience_months <= 6:
+    # Male / Standard Workout Splits. The level comes from training_level so the
+    # month thresholds live in one place. Beginner -> Full Body; Intermediate ->
+    # Full Body or PPL; Advanced -> PPL with extra volume; Elite -> Arnold split
+    # at 6+ days.
+    if level == LEVEL_BEGINNER:
         return {
             "split": "Full Body",
+            "level": level,
             "schedule": [{"day": "Full Body", "exercises": copy.deepcopy(EXERCISES["full_body"])}]
         }
-    
-    # Tier 2: Intermediate (6-18 months)
-    elif experience_months <= 18:
+
+    elif level == LEVEL_INTERMEDIATE:
         if days_per_week < 4:
             return {
                 "split": "Full Body",
+                "level": level,
                 "schedule": [{"day": "Full Body", "exercises": copy.deepcopy(EXERCISES["full_body"])}]
             }
         else:
             return {
                 "split": "Push/Pull/Legs (Intermediate)",
+                "level": level,
                 "schedule": [
                     {"day": "Push (Chest/Shoulders/Triceps)", "exercises": copy.deepcopy(EXERCISES["push"])},
                     {"day": "Pull (Back/Rear Delts/Biceps)", "exercises": copy.deepcopy(EXERCISES["pull"])},
                     {"day": "Legs & Core", "exercises": copy.deepcopy(EXERCISES["legs"])}
                 ]
             }
-            
-    # Tier 3: Advanced (18-36 months) -> PPL, 4-6 days, higher volume
-    elif experience_months <= 36:
+
+    elif level == LEVEL_ADVANCED:
         ppl_schedule = [
             {"day": "Push (Chest/Shoulders/Triceps)", "exercises": copy.deepcopy(EXERCISES["push"])},
             {"day": "Pull (Back/Rear Delts/Biceps)", "exercises": copy.deepcopy(EXERCISES["pull"])},
@@ -88,17 +97,18 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
         
         return {
             "split": "Push/Pull/Legs (Advanced)",
+            "level": level,
             "schedule": ppl_schedule
         }
-        
-    # Tier 4: Pro/Elite (36+ months)
-    else:
+
+    else:  # LEVEL_ELITE
         if days_per_week >= 6:
             arnold_chest_back = copy.deepcopy(EXERCISES["push"][:3] + EXERCISES["pull"][:3])
             arnold_shoulders_arms = copy.deepcopy([EXERCISES["push"][3], EXERCISES["push"][4], EXERCISES["pull"][3]] + EXERCISES["pull"][4:] + EXERCISES["push"][5:])
             arnold_legs = copy.deepcopy(EXERCISES["legs"])
             return {
                 "split": "Arnold Split (Pro)",
+                "level": level,
                 "schedule": [
                     {"day": "Chest & Back (Antagonist Focus)", "exercises": arnold_chest_back},
                     {"day": "Shoulders & Arms (Arnold Press Focus)", "exercises": arnold_shoulders_arms},
@@ -116,6 +126,7 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
                     ex["sets_reps"] = exercise_format.with_one_more_set(ex["sets_reps"])
             return {
                 "split": "Push/Pull/Legs (Advanced)",
+                "level": level,
                 "schedule": ppl_schedule
             }
 

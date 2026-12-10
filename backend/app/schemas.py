@@ -1,7 +1,10 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, computed_field, field_validator
 from typing import Optional
 from datetime import date, datetime
 from enum import Enum
+
+from .nutrition import ACTIVITY_MULTIPLIERS
+from .training_level import training_level as level_for_months
 
 class DifficultyRating(str, Enum):
     EASY = "easy"
@@ -36,9 +39,24 @@ class UserBase(BaseModel):
 
 MIN_PASSWORD_LENGTH = 8
 
+def validate_activity_level(value: str) -> str:
+    """A new profile must name a real activity level, not an unknown label."""
+    cleaned = (value or "").strip().lower()
+    if cleaned not in ACTIVITY_MULTIPLIERS:
+        raise ValueError(
+            f"activity_level must be one of: {', '.join(sorted(ACTIVITY_MULTIPLIERS))}"
+        )
+    return cleaned
+
+
 class UserCreate(UserBase):
     password: str
     coach_invite_code: Optional[str] = None
+
+    @field_validator("activity_level")
+    @classmethod
+    def check_activity_level(cls, value: str) -> str:
+        return validate_activity_level(value)
 
     @field_validator("email")
     @classmethod
@@ -73,6 +91,12 @@ class User(UserBase):
     coach_rating_count: Optional[int] = 18
     coach_joined_date: Optional[date] = None
     subscription_expires_at: Optional[date] = None
+
+    @computed_field
+    @property
+    def training_level(self) -> str:
+        """Derived from training_experience_months, which stays the source of truth."""
+        return level_for_months(self.training_experience_months)
 
     class Config:
         from_attributes = True
@@ -212,6 +236,11 @@ class ProfileCreate(BaseModel):
     days_per_week: int
     role: Optional[str] = "client"
     coach_invite_code: Optional[str] = None
+
+    @field_validator("activity_level")
+    @classmethod
+    def check_activity_level(cls, value: str) -> str:
+        return validate_activity_level(value)
 
 
 class TransactionOut(BaseModel):
