@@ -235,7 +235,11 @@ export default function CoachDashboardPage() {
   // Deep link into a tab (?tab=profile|license) so a coach can be sent straight there.
   useEffect(() => {
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab === 'profile' || tab === 'license' || tab === 'clients') setActiveTab(tab);
+    if (tab === 'profile' || tab === 'license' || tab === 'clients') {
+      // Deferred like the fetch above: setting state inside the effect body
+      // renders the screen twice on mount.
+      queueMicrotask(() => setActiveTab(tab));
+    }
   }, []);
 
   const handleCopyInviteCode = () => {

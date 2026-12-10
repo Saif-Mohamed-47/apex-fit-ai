@@ -8,6 +8,14 @@ import { errorMessage } from '@/lib/errors';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'check_email' | 'reset_sent';
 
+// Defined once at module scope: a component built inside the render is a new
+// component type on every render, which remounts it and drops its state.
+const Check = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5 text-[#F0531B]">
+    <path d="m5 12.5 4.5 4.5L19 7" />
+  </svg>
+);
+
 export default function AuthPage() {
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
@@ -167,12 +175,6 @@ export default function AuthPage() {
   };
 
   const primaryButton = 'apx-btn';
-
-  const Check = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5 text-[#F0531B]">
-      <path d="m5 12.5 4.5 4.5L19 7" />
-    </svg>
-  );
 
   return (
     <div className="apx" dir="rtl" lang="ar">
