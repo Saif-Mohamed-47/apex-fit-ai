@@ -17,6 +17,8 @@ CREATE TABLE users (
 	gender VARCHAR, 
 	goal VARCHAR, 
 	activity_level VARCHAR, 
+	lifestyle_activity VARCHAR, 
+	session_minutes INTEGER, 
 	training_experience_months INTEGER, 
 	days_per_week INTEGER, 
 	full_name VARCHAR, 
@@ -112,3 +114,16 @@ CREATE TABLE workout_logs (
 CREATE INDEX ix_workout_logs_id ON workout_logs (id);
 CREATE INDEX ix_workout_logs_exercise_name ON workout_logs (exercise_name);
 
+CREATE TABLE weight_entries (
+	id SERIAL NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	weight_kg FLOAT NOT NULL, 
+	measured_on DATE NOT NULL, 
+	created_at TIMESTAMP WITHOUT TIME ZONE, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_weight_entries_user_day UNIQUE (user_id, measured_on), 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+);
+CREATE INDEX ix_weight_entries_id ON weight_entries (id);
+CREATE INDEX ix_weight_entries_user_id ON weight_entries (user_id);
+CREATE INDEX ix_weight_entries_measured_on ON weight_entries (measured_on);
