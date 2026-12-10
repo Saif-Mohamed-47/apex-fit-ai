@@ -434,3 +434,24 @@ def test_one_row_with_unreadable_data_does_not_take_the_feed_down(caplog):
     assert body["count"] == 1
     assert body["messages"][0]["data"] == {}
     assert any("not JSON" in record.message for record in caplog.records)
+
+
+def test_a_database_from_before_read_at_gets_the_column(tmp_path, monkeypatch):
+    """A clone that pulls this code onto an old database must not 500 on the feed."""
+    from sqlalchemy import create_engine, text
+    from app import database
+
+    engine = create_engine(f"sqlite:///{tmp_path}/old.db")
+    with engine.connect() as conn:
+        conn.execute(text(
+            "CREATE TABLE coach_messages (id INTEGER PRIMARY KEY, user_id INTEGER, kind VARCHAR)"
+        ))
+        conn.commit()
+
+    monkeypatch.setattr(database, "engine", engine)
+    database.init_db_migrations()
+    database.init_db_migrations()  # a second start must be a no-op, not an error
+
+    with engine.connect() as conn:
+        columns = [row[1] for row in conn.execute(text("PRAGMA table_info(coach_messages)"))]
+    assert "read_at" in columns

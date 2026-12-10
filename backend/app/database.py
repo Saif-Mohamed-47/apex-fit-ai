@@ -89,7 +89,13 @@ def init_db_migrations():
                         conn.execute(text("ALTER TABLE users ADD COLUMN phone_number VARCHAR"))
                     if "supabase_user_id" not in cols:
                         conn.execute(text("ALTER TABLE users ADD COLUMN supabase_user_id VARCHAR"))
-                    conn.commit()
+                # The coach's messages gained a read marker. A database created
+                # before it would answer 500 on /notifications until this runs.
+                res = conn.execute(text("PRAGMA table_info(coach_messages)"))
+                message_cols = [r[1] for r in res.fetchall()]
+                if message_cols and "read_at" not in message_cols:
+                    conn.execute(text("ALTER TABLE coach_messages ADD COLUMN read_at DATETIME"))
+                conn.commit()
     except Exception as e:
         logger.warning("SQLite column migration skipped: %s", e)
 
