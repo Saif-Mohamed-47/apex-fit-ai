@@ -1,7 +1,7 @@
 import json
 import logging
 import secrets
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -63,6 +63,97 @@ def activate_coach_license(
         detail=LICENSE_NEEDS_PAYMENT,
     )
 
+def _new_invite_code(db: Session) -> str:
+    """A code nobody else holds, in the same shape the old one had."""
+    while True:
+        code = f"COACH-{secrets.token_hex(4).upper()}"
+        if not db.query(models.CoachInvite).filter(models.CoachInvite.code == code).first():
+            return code
+
+
+@router.post("/invites", response_model=schemas.CoachInviteOut)
+def create_coach_invite(
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    """Issues one code for one trainee.
+
+    Codes are a paid feature, so an inactive license cannot mint them. Each code
+    is single use, which is what makes the coach's list mean something.
+    """
+    if not coach.is_coach_active:
+        raise HTTPException(
+            status_code=403,
+            detail="إصدار كود متدرب محتاج رخصة مدرب مفعّلة.",
+        )
+
+    invite = models.CoachInvite(
+        coach_id=coach.id,
+        code=_new_invite_code(db),
+        status="unused",
+        created_by=coach.id,
+    )
+    db.add(invite)
+    db.commit()
+    db.refresh(invite)
+    return schemas.CoachInviteOut(
+        id=invite.id, code=invite.code, status=invite.status, created_at=invite.created_at
+    )
+
+
+@router.get("/invites", response_model=List[schemas.CoachInviteOut])
+def list_coach_invites(
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    invites = (
+        db.query(models.CoachInvite)
+        .filter(models.CoachInvite.coach_id == coach.id)
+        .order_by(models.CoachInvite.created_at.desc())
+        .all()
+    )
+    used_by = {
+        user.id: user.email
+        for user in db.query(models.User)
+        .filter(models.User.id.in_([i.used_by_user_id for i in invites if i.used_by_user_id]))
+        .all()
+    }
+    return [
+        schemas.CoachInviteOut(
+            id=i.id,
+            code=i.code,
+            status=i.status,
+            created_at=i.created_at,
+            used_at=i.used_at,
+            used_by_email=used_by.get(i.used_by_user_id),
+        )
+        for i in invites
+    ]
+
+
+@router.post("/invites/{invite_id}/revoke", response_model=schemas.CoachInviteOut)
+def revoke_coach_invite(
+    invite_id: int,
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    invite = (
+        db.query(models.CoachInvite)
+        .filter(models.CoachInvite.id == invite_id, models.CoachInvite.coach_id == coach.id)
+        .first()
+    )
+    if invite is None:
+        raise HTTPException(status_code=404, detail="الكود مش موجود في قايمتك.")
+    if invite.status == "used":
+        # Revoking a used code would leave the trainee linked to a code that
+        # claims it never happened.
+        raise HTTPException(status_code=400, detail="الكود ده اتستخدم خلاص، مش هينفع يتلغي.")
+    invite.status = "revoked"
+    db.commit()
+    db.refresh(invite)
+    return schemas.CoachInviteOut(id=invite.id, code=invite.code, status=invite.status, created_at=invite.created_at)
+
+
 @router.post("/join")
 def join_coach(
     payload: schemas.CoachJoinRequest,
@@ -90,16 +181,29 @@ def join_coach(
     if not code:
         raise HTTPException(status_code=400, detail="اكتب كود المدرب الأول.")
 
-    coach = (
-        db.query(models.User)
-        .filter(models.User.invite_code == code, models.User.role == "coach")
+    invite = (
+        db.query(models.CoachInvite)
+        .filter(models.CoachInvite.code == code, models.CoachInvite.status == "unused")
         .first()
     )
-    if not coach:
+    if invite is None:
         raise HTTPException(
             status_code=400,
-            detail="كود المدرب غير صحيح أو غير مفعل. تأكد من كتابة الكود بشكل صحيح.",
+            detail="كود المدرب غير صحيح أو مستخدم قبل كده. اطلب كود جديد من مدربك.",
         )
+
+    coach = db.query(models.User).filter(models.User.id == invite.coach_id).first()
+    if coach is None:
+        raise HTTPException(
+            status_code=400,
+            detail="كود المدرب غير صحيح أو مستخدم قبل كده. اطلب كود جديد من مدربك.",
+        )
+
+    # The code is spent in the same transaction that links the trainee, so a
+    # code cannot be handed to two people.
+    invite.status = "used"
+    invite.used_by_user_id = current_user.id
+    invite.used_at = datetime.utcnow()
 
     current_user.coach_id = coach.id
     current_user.coach_joined_date = clock.app_today()

@@ -201,6 +201,15 @@ class CoachNoteRequest(BaseModel):
     note: Optional[str] = None
 
 
+class CoachInviteOut(BaseModel):
+    id: int
+    code: str
+    status: str
+    created_at: Optional[datetime] = None
+    used_at: Optional[datetime] = None
+    used_by_email: Optional[str] = None
+
+
 class CoachJoinRequest(BaseModel):
     """An existing trainee attaching to a coach with the coach's invite code."""
     code: str

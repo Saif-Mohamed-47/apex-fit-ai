@@ -3,7 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import json
 import logging
 import os
@@ -79,15 +79,16 @@ def create_user(request: Request, user: schemas.UserCreate, db: Session = Depend
         raise HTTPException(status_code=400, detail="Email already registered")
 
     coach_id = None
+    invite = None
     if user.coach_invite_code and user.coach_invite_code.strip():
         code_clean = user.coach_invite_code.strip().upper()
-        coach_user = db.query(models.User).filter(
-            models.User.invite_code == code_clean,
-            models.User.role == "coach"
+        invite = db.query(models.CoachInvite).filter(
+            models.CoachInvite.code == code_clean,
+            models.CoachInvite.status == "unused",
         ).first()
-        if not coach_user:
-            raise HTTPException(status_code=400, detail="كود المدرب غير صحيح أو غير مفعل. تأكد من كتابة الكود بشكل صحيح.")
-        coach_id = coach_user.id
+        if not invite:
+            raise HTTPException(status_code=400, detail="كود المدرب غير صحيح أو مستخدم قبل كده. اطلب كود جديد من مدربك.")
+        coach_id = invite.coach_id
 
     hashed_password = auth.get_password_hash(user.password)
     user_data = user.dict(exclude={"password", "email", "coach_invite_code"})
@@ -100,6 +101,13 @@ def create_user(request: Request, user: schemas.UserCreate, db: Session = Depend
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
+
+    if invite is not None:
+        invite.status = "used"
+        invite.used_by_user_id = new_user.id
+        invite.used_at = datetime.utcnow()
+        db.commit()
+
     return new_user
 
 PROFILE_FIELDS = (

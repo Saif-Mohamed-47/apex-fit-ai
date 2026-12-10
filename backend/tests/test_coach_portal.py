@@ -87,6 +87,7 @@ def test_coach_license_activation_is_closed_until_payments_exist():
 
 def test_client_signup_with_coach_invite_code():
     coach, coach_token = create_test_coach("coach2@apex.fit")
+    make_invite(coach.id, code="COACH-TEST-1234")
     
     # Signup client with coach invite code
     client_payload = {
@@ -215,12 +216,23 @@ def create_test_client(email="joiner@apex.fit", coach_id=None):
     return user, token
 
 
+def make_invite(coach_id, code="COACH-INVITE-0001", status="unused"):
+    db = TestingSessionLocal()
+    invite = models.CoachInvite(coach_id=coach_id, code=code, status=status, created_by=coach_id)
+    db.add(invite)
+    db.commit()
+    db.refresh(invite)
+    db.close()
+    return invite
+
+
 def test_an_existing_client_can_join_a_coach_with_the_code():
     """Onboarding was the only place a code fit, so a client who skipped it was stuck."""
     coach, _ = create_test_coach("coach_join@apex.fit")
+    make_invite(coach.id)
     user, token = create_test_client("joiner1@apex.fit")
 
-    res = client.post("/coach/join", json={"code": "coach-test-1234"},
+    res = client.post("/coach/join", json={"code": "coach-invite-0001"},
                       headers={"Authorization": f"Bearer {token}"})
 
     assert res.status_code == 200
@@ -228,10 +240,68 @@ def test_an_existing_client_can_join_a_coach_with_the_code():
 
     db = TestingSessionLocal()
     refreshed = db.query(models.User).filter(models.User.id == user.id).first()
+    invite_row = db.query(models.CoachInvite).filter(models.CoachInvite.code == "COACH-INVITE-0001").first()
     db.close()
     assert refreshed.coach_id == coach.id
     assert refreshed.coach_joined_date is not None
     assert refreshed.subscription_expires_at is not None
+    # The code is spent on the person who used it, not left lying around.
+    assert invite_row.status == "used"
+    assert invite_row.used_by_user_id == user.id
+    assert invite_row.used_at is not None
+
+
+def test_a_used_code_cannot_join_a_second_trainee():
+    coach, _ = create_test_coach("coach_single@apex.fit")
+    make_invite(coach.id, code="COACH-ONCE-0001")
+    first, first_token = create_test_client("once1@apex.fit")
+    second, second_token = create_test_client("once2@apex.fit")
+
+    ok = client.post("/coach/join", json={"code": "COACH-ONCE-0001"},
+                     headers={"Authorization": f"Bearer {first_token}"})
+    assert ok.status_code == 200
+
+    again = client.post("/coach/join", json={"code": "COACH-ONCE-0001"},
+                        headers={"Authorization": f"Bearer {second_token}"})
+    assert again.status_code == 400
+    assert "مستخدم قبل كده" in again.json()["detail"]
+
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == second.id).first()
+    db.close()
+    assert refreshed.coach_id is None
+
+
+def test_a_coach_issues_lists_and_revokes_invites():
+    coach, token = create_test_coach("coach_invites@apex.fit")
+    db = TestingSessionLocal()
+    db.query(models.User).filter(models.User.id == coach.id).update({"is_coach_active": True})
+    db.commit()
+    db.close()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    created = client.post("/coach/invites", headers=headers)
+    assert created.status_code == 200
+    code = created.json()["code"]
+    assert code.startswith("COACH-")
+    assert created.json()["status"] == "unused"
+
+    listed = client.get("/coach/invites", headers=headers)
+    assert listed.status_code == 200
+    assert [i["code"] for i in listed.json()] == [code]
+
+    revoked = client.post(f"/coach/invites/{created.json()['id']}/revoke", headers=headers)
+    assert revoked.status_code == 200
+    assert revoked.json()["status"] == "revoked"
+
+
+def test_an_inactive_license_cannot_issue_invites():
+    coach, token = create_test_coach("coach_inactive@apex.fit")
+
+    res = client.post("/coach/invites", headers={"Authorization": f"Bearer {token}"})
+
+    assert res.status_code == 403
+    assert "رخصة مدرب" in res.json()["detail"]
 
 
 def test_joining_with_a_wrong_code_changes_nothing():

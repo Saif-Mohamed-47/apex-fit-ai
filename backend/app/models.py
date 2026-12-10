@@ -234,6 +234,24 @@ class CoachMessage(Base):
     user = relationship("User")
 
 
+class CoachInvite(Base):
+    """One invite code, one trainee.
+
+    A shared per-coach code told the coach nothing about who used it and could
+    not be revoked. Each row here belongs to one coach, is good for one trainee,
+    and says who used it and when.
+    """
+    __tablename__ = "coach_invites"
+    id = Column(Integer, primary_key=True, index=True)
+    coach_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    code = Column(String, unique=True, nullable=False, index=True)
+    status = Column(String, default="unused", nullable=False)  # unused / used / revoked
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    used_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    used_at = Column(DateTime, nullable=True)
+
+
 class CoachNote(Base):
     """The coach's plan and running notes for one trainee.
 
