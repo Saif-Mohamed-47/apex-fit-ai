@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import '@/app/dashboard/dashboard.css';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 
 /**
@@ -76,12 +77,14 @@ export default function AuthCallbackPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-[#0A0B0D] text-white flex flex-col items-center justify-center gap-4 p-6">
-      <div className="w-10 h-10 rounded-full border-2 border-blue-500/40 border-t-blue-400 animate-spin" />
-      <p className="text-sm text-gray-300 text-center max-w-sm leading-relaxed">{message}</p>
-      <a href="/auth" className="text-xs text-blue-400 hover:text-blue-300 underline">
-        صفحة الدخول
-      </a>
+    <div className="apx" dir="rtl" lang="ar">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
+        <span className="w-10 h-10 rounded-full border-2 border-[#E9E9EB] border-t-[#F0531B] animate-spin" />
+        <p className="text-sm text-[#131316] text-center max-w-sm leading-relaxed font-bold">{message}</p>
+        <a href="/auth" className="text-xs text-[#F0531B] font-bold underline">
+          صفحة الدخول
+        </a>
+      </div>
     </div>
   );
 }

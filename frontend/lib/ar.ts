@@ -160,5 +160,11 @@ export function arabicOnly(text?: string | null): string {
       if (/^(أو|و|من|إلى|او)$/.test(result)) result = '';
     }
   }
-  return result;
+  // Stripping the Latin part can leave empty brackets behind: "بنش برس ( )".
+  return result
+    .replace(/\(\s*\)/g, '')
+    .replace(/\[\s*\]/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([،,.])/g, '$1')
+    .trim();
 }
