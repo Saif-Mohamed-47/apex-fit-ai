@@ -55,13 +55,21 @@ async def chat_with_coach(
 # One retry, in the user's own voice, when the reply came back in فصحى.
 RETRY_INSTRUCTION = (
     "اكتب نفس الرد تاني بس بالمصري العامي زي ما بتتكلم في الشارع. "
-    "مفيش فصحى خالص، ومتغيّرش أي رقم."
+    "مفيش فصحى خالص، ومتغيّرش أي رقم. والفاصلة والنقطة بتلزق في الكلمة اللي "
+    "قبلها: «تمرين دفع، صدر وكتف» مش «تمرين دفع ، صدر وكتف»."
 )
 
 
+def needs_another_try(reply: str) -> bool:
+    """True when the reply came back in فصحى, or with a space before a comma or stop."""
+    if reply_audit.dialect_report(reply)["verdict"] == "fusha":
+        return True
+    return bool(reply_audit.spacing_defects(reply))
+
+
 async def keep_it_egyptian(reply: str, messages: List[Any], provider: BaseLLMProvider) -> str:
-    """A فصحى reply gets one more try before it reaches the user."""
-    if reply_audit.dialect_report(reply)["verdict"] != "fusha":
+    """A فصحى reply, or one with broken punctuation spacing, gets one more try."""
+    if not needs_another_try(reply):
         return reply
     try:
         second = await provider.generate_response(
@@ -74,9 +82,9 @@ async def keep_it_egyptian(reply: str, messages: List[Any], provider: BaseLLMPro
     except Exception as exc:  # a failed retry must not lose the first answer
         logger.warning("dialect retry failed: %s", exc)
         return reply
-    if reply_audit.dialect_report(second)["verdict"] != "fusha":
+    if not needs_another_try(second):
         return second
-    logger.info("reply stayed in فصحى after one retry")
+    logger.info("reply kept its فصحى or its punctuation spacing after one retry")
     return reply
 
 

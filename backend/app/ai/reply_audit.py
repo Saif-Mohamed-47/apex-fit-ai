@@ -91,6 +91,17 @@ def dialect_report(text: Any) -> Dict[str, Any]:
     }
 
 
+# A space in front of a comma or a full stop. In Arabic the mark glues to the word
+# before it, so "تمرين دفع ، صدر" and "ولا سيت متسجل ." are both wrong.
+SPACE_BEFORE_PUNCTUATION_RE = re.compile(r"[ \t\u00A0]+[،؛؟!.,:]")
+
+
+def spacing_defects(text: Any) -> List[str]:
+    """Every place the reply put a space in front of a punctuation mark."""
+    body = "" if text is None else str(text)
+    return [match.group(0) for match in SPACE_BEFORE_PUNCTUATION_RE.finditer(body)]
+
+
 def medical_referral_present(text: Any) -> bool:
     """True when the reply names a doctor or a physio the user should go see."""
     body = ("" if text is None else str(text)).lower()

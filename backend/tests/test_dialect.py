@@ -70,3 +70,47 @@ def test_a_retry_that_is_still_fusha_keeps_the_first_answer():
         keep_it_egyptian("يجب أن تتناول البروتين.", [{"role": "user", "content": "ايه الاخبار"}], StillFusha())
     )
     assert result == "يجب أن تتناول البروتين."
+
+
+def test_the_prompt_names_the_spelling_and_the_spacing_shapes():
+    prompt = build_system_instructions(language="ar")
+    assert "رابح الجيم" in prompt, "the misspelling the model produced is named as wrong"
+    assert "تمرين دفع ، صدر وكتف" in prompt
+    assert "تمرين دفع، صدر وكتف" in prompt
+    assert "مفيش مسافة قبل أي علامة ترقيم" in prompt
+
+
+def test_a_space_before_a_comma_or_a_stop_is_a_defect():
+    assert reply_audit.spacing_defects("تمرين دفع ، صدر وكتف.") == [" ،"]
+    assert reply_audit.spacing_defects("ولا سيت متسجل .") == [" ."]
+    assert reply_audit.spacing_defects("خد بروتينك، متسيبهوش. فاضلك ٤٠ جرام.") == []
+    assert reply_audit.spacing_defects("") == []
+    assert reply_audit.spacing_defects(None) == []
+
+
+def test_a_reply_with_bad_punctuation_spacing_is_asked_again_once():
+    class FixesIt:
+        def __init__(self):
+            self.calls = 0
+
+        async def generate_response(self, messages):
+            self.calls += 1
+            return "تمرين دفع، صدر وكتف. ولا سيت متسجل."
+
+    provider = FixesIt()
+    result = pytest.importorskip("asyncio").run(
+        keep_it_egyptian("تمرين دفع ، صدر وكتف. ولا سيت متسجل .", [{"role": "user", "content": "ايه النهاردة"}], provider)
+    )
+    assert result == "تمرين دفع، صدر وكتف. ولا سيت متسجل."
+    assert provider.calls == 1
+
+
+def test_a_retry_that_still_has_the_spacing_keeps_the_first_answer():
+    class NoFix:
+        async def generate_response(self, messages):
+            return "تمرين دفع ، صدر وكتف."
+
+    result = pytest.importorskip("asyncio").run(
+        keep_it_egyptian("تمرين سحب ، ظهر.", [{"role": "user", "content": "ايه النهاردة"}], NoFix())
+    )
+    assert result == "تمرين سحب ، ظهر."
