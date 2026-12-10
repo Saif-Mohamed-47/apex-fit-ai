@@ -10,6 +10,7 @@ from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .database import engine, get_db
+from .ai.failover import AllProvidersFailedError
 
 logger = logging.getLogger(__name__)
 
@@ -443,6 +444,14 @@ async def chat_with_coach_endpoint(
             user=current_user, 
             db=db
         )
+    except AllProvidersFailedError as exc:
+        # Every provider is down, rate-limited or out of quota. Say the service is
+        # busy; never dress this up as a coach answer.
+        logger.error("Coach chat failed for user %s: %s", current_user.id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="الخدمة مشغولة دلوقتي، جرّب تاني بعد شوية."
+        ) from exc
     except Exception as exc:
         # The user only ever sees a short sentence, so the real cause has to reach
         # the log or the failure is undiagnosable.

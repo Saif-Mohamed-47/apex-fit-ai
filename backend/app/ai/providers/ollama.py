@@ -8,6 +8,8 @@ from .base import BaseLLMProvider, LLMProviderError
 logger = logging.getLogger(__name__)
 
 class OllamaProvider(BaseLLMProvider):
+    name = "ollama"
+
     def __init__(self, base_url: Optional[str] = None, model: Optional[str] = None, timeout: Optional[float] = None):
         self.base_url = (base_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")).rstrip('/')
         self.model = model or os.getenv("OLLAMA_MODEL", "llama3:latest")
@@ -22,6 +24,7 @@ class OllamaProvider(BaseLLMProvider):
             # as the Gemini provider so behaviour does not depend on the provider.
             self.timeout = 150.0
             
+        self.last_usage: Optional[Dict[str, Any]] = None
         self._client: Optional[httpx.AsyncClient] = None
 
     @property
@@ -46,6 +49,11 @@ class OllamaProvider(BaseLLMProvider):
             response = await self.client.post(url, json=payload)
             response.raise_for_status()
             data = response.json()
+            if data.get("prompt_eval_count") is not None or data.get("eval_count") is not None:
+                self.last_usage = {
+                    "prompt_tokens": data.get("prompt_eval_count"),
+                    "completion_tokens": data.get("eval_count"),
+                }
             return data.get("message", {}).get("content", "")
         except httpx.TimeoutException as e:
             raise LLMProviderError(f"Ollama request timed out after {self.timeout}s: {e}") from e

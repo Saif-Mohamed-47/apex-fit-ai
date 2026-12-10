@@ -7,6 +7,7 @@ from . import models, nutrition, workout
 from . import user_level
 from .ai.factory import get_llm_provider
 from .ai.providers.base import BaseLLMProvider
+from .ai.failover import AllProvidersFailedError
 from .ai.context_builder import build_coach_messages, build_system_instructions, build_user_context_block
 from .ai.validator import validate_number_fidelity
 
@@ -119,6 +120,10 @@ async def stream_chat_with_coach(
     except (asyncio.CancelledError, GeneratorExit):
         logger.info("Client disconnected from SSE chat stream gracefully.")
         return
+    except AllProvidersFailedError as e:
+        logger.error("Every LLM provider failed during SSE streaming: %s", e)
+        busy_payload = json.dumps({"event": "error", "message": "الخدمة مشغولة دلوقتي، جرّب تاني بعد شوية."}, ensure_ascii=False)
+        yield f"data: {busy_payload}\n\n"
     except Exception as e:
         logger.error("Error during SSE chat streaming: %s", e)
         err_payload = json.dumps({"event": "error", "message": "تعذر الوصول إلى المدرب الذكي الآن. جرّب مرة أخرى بعد لحظات."}, ensure_ascii=False)

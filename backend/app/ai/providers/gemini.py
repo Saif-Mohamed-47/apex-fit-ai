@@ -9,6 +9,8 @@ from .base import BaseLLMProvider, GeminiContentBlockedError, GeminiEmptyRespons
 logger = logging.getLogger(__name__)
 
 class GeminiProvider(BaseLLMProvider):
+    name = "gemini"
+
     def __init__(self, api_key: Optional[str] = None, model: Optional[str] = None, timeout: Optional[float] = None, max_retries: Optional[int] = None, backoff_factor: Optional[float] = None):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
         if not self.api_key:
@@ -30,6 +32,7 @@ class GeminiProvider(BaseLLMProvider):
         self.backoff_factor = backoff_factor if backoff_factor is not None else float(os.getenv("GEMINI_BACKOFF_FACTOR", "0.5"))
             
         self.base_url = "https://generativelanguage.googleapis.com/v1beta"
+        self.last_usage: Optional[Dict[str, Any]] = None
         self._client: Optional[httpx.AsyncClient] = None
 
     @property
@@ -107,7 +110,16 @@ class GeminiProvider(BaseLLMProvider):
                     continue
                 response.raise_for_status()
                 data = response.json()
-                
+
+                metadata = data.get("usageMetadata") or {}
+                if metadata:
+                    # Thinking tokens are billed as output, so they count here too.
+                    self.last_usage = {
+                        "prompt_tokens": metadata.get("promptTokenCount"),
+                        "completion_tokens": (metadata.get("candidatesTokenCount") or 0)
+                        + (metadata.get("thoughtsTokenCount") or 0),
+                    }
+
                 candidates = data.get("candidates", [])
                 if not candidates:
                     prompt_feedback = data.get("promptFeedback", {})

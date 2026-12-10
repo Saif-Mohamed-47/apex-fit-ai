@@ -1,16 +1,69 @@
 import os
-from typing import Optional
+from typing import List, Optional, Tuple
+
 from .providers.base import BaseLLMProvider
 from .providers.ollama import OllamaProvider
 from .providers.gemini import GeminiProvider
+from .providers.openai_compatible import OpenAICompatibleProvider
+from .failover import FallbackLLMProvider
+
+SUPPORTED_PROVIDERS = ("ollama", "gemini", "openai_compatible")
+
+# Everything that speaks the OpenAI chat-completions shape shares one adapter.
+OPENAI_COMPATIBLE_ALIASES = ("openai", "openai_compatible", "groq", "openrouter", "together", "fireworks", "deepinfra")
+
+
+def parse_provider_spec(spec: str) -> Tuple[str, Optional[str]]:
+    """Reads one `provider:model` entry from LLM_PRIMARY / LLM_FALLBACKS."""
+    raw = (spec or "").strip()
+    if not raw:
+        raise ValueError("Empty LLM provider spec.")
+    name, _, model = raw.partition(":")
+    name = name.strip().lower()
+    model = model.strip() or None
+    return name, model
+
+
+def build_provider(name: str, model: Optional[str] = None) -> BaseLLMProvider:
+    if name == "ollama":
+        return OllamaProvider(model=model) if model else OllamaProvider()
+    if name == "gemini":
+        return GeminiProvider(model=model) if model else GeminiProvider()
+    if name in OPENAI_COMPATIBLE_ALIASES:
+        return OpenAICompatibleProvider(model=model)
+    raise ValueError(
+        f"Unsupported LLM provider: '{name}'. Supported providers: "
+        + ", ".join(f"'{supported}'" for supported in SUPPORTED_PROVIDERS)
+        + "."
+    )
+
+
+def provider_chain_from_env() -> Optional[FallbackLLMProvider]:
+    """Builds the failover chain from LLM_PRIMARY + LLM_FALLBACKS, if configured."""
+    primary = os.getenv("LLM_PRIMARY", "").strip()
+    if not primary:
+        return None
+
+    specs: List[str] = [primary]
+    specs.extend(part for part in os.getenv("LLM_FALLBACKS", "").split(",") if part.strip())
+    providers = [build_provider(*parse_provider_spec(spec)) for spec in specs]
+    return FallbackLLMProvider(providers)
+
 
 def get_llm_provider(provider_name: Optional[str] = None) -> BaseLLMProvider:
-    """Factory function to instantiate LLM providers based on env var or parameter."""
-    name = (provider_name or os.getenv("LLM_PROVIDER", "ollama")).lower().strip()
-    
-    if name == "ollama":
-        return OllamaProvider()
-    elif name == "gemini":
-        return GeminiProvider()
-    else:
-        raise ValueError(f"Unsupported LLM provider: '{name}'. Supported providers: 'ollama', 'gemini'.")
+    """Returns the provider the coach should use.
+
+    An explicit name always wins and returns that provider alone, which is what
+    the tests and one-off scripts want. Otherwise LLM_PRIMARY + LLM_FALLBACKS
+    build a failover chain; with neither set, the single LLM_PROVIDER is used,
+    exactly as before.
+    """
+    if provider_name:
+        return build_provider(provider_name.lower().strip())
+
+    chain = provider_chain_from_env()
+    if chain is not None:
+        return chain
+
+    name = os.getenv("LLM_PROVIDER", "ollama").lower().strip()
+    return build_provider(name)
