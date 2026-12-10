@@ -62,6 +62,43 @@ interface ClientDetail {
   } | null;
 }
 
+interface BillingMethod {
+  id: string;
+  label: string;
+  number: string;
+}
+
+interface BillingRequest {
+  id: number;
+  plan_months: number;
+  amount_egp: number;
+  method: string;
+  reference: string;
+  status: string;
+  created_at?: string | null;
+  reviewed_at?: string | null;
+  rejection_reason?: string | null;
+}
+
+interface BillingScreen {
+  available: boolean;
+  message: string | null;
+  amount_egp: number;
+  plan_months: number;
+  launch: boolean;
+  launch_note: string | null;
+  launch_slots_left: number;
+  launch_lock_months: number | null;
+  regular_price_egp: number;
+  annual_price_egp: number;
+  methods: BillingMethod[];
+  steps: string[];
+  requests: BillingRequest[];
+  pending: BillingRequest | null;
+  is_active: boolean;
+  expires_at: string | null;
+}
+
 interface InviteRow {
   id: number;
   code: string;
@@ -139,11 +176,12 @@ export default function CoachDashboardPage() {
   const [sentPlan, setSentPlan] = useState<{ message: string; sent_at: string } | null>(null);
   const [sendPlanError, setSendPlanError] = useState<string | null>(null);
 
-  // License Activation Form
-  const [activationModal, setActivationModal] = useState(false);
-  const [activationMethod, setActivationMethod] = useState<'vodafone_cash' | 'card'>('vodafone_cash');
-  const [activationPhone, setActivationPhone] = useState('01012345678');
-  const [activatingLicense, setActivatingLicense] = useState(false);
+  // The license screen: price, where to transfer, and the request in flight.
+  const [billing, setBilling] = useState<BillingScreen | null>(null);
+  const [payMethod, setPayMethod] = useState<string>('');
+  const [payReference, setPayReference] = useState('');
+  const [payProof, setPayProof] = useState('');
+  const [submittingPayment, setSubmittingPayment] = useState(false);
 
   // Saving Bio State
   const [savingBio, setSavingBio] = useState(false);
@@ -273,6 +311,21 @@ export default function CoachDashboardPage() {
         console.warn('Could not load notifications:', e);
       }
 
+      // 2b. The license screen: price, transfer numbers, and any request pending.
+      try {
+        const licenseRes = await fetch('/api/coach/activate', { method: 'POST' });
+        if (licenseRes.ok) {
+          const screen: BillingScreen = await licenseRes.json();
+          setBilling(screen);
+          setIsCoachActive(!!screen.is_active);
+          if (screen.methods.length > 0) {
+            setPayMethod((current) => current || screen.methods[0].id);
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load the license screen:', e);
+      }
+
       // 3. Fetch Clients Roster
       const clientsRes = await fetch('/api/coach/clients');
       if (clientsRes.status === 401 || clientsRes.status === 403) {
@@ -379,35 +432,37 @@ export default function CoachDashboardPage() {
   const inviteMessage = (code: string) =>
     `أهلاً! كود الدعوة بتاعك في أبيكس فيت: ${code}. اكتبه في خانة «كود دعوة الكابتن» وأنت بتعمل الحساب، وهتلاقيني مدربك على طول.`;
 
+  const methodLabel = (id: string) =>
+    id === 'instapay' ? 'InstaPay' : id === 'vodafone_cash' ? 'فودافون كاش' : id;
+
   const inviteStatusAr = (status: string) =>
     status === 'used' ? 'اتستخدم' : status === 'revoked' ? 'ملغي' : 'متاح';
 
-  const handleActivateCoachLicense = async () => {
-    setActivatingLicense(true);
+  const submitPayment = async () => {
+    setSubmittingPayment(true);
     try {
-      const res = await fetch('/api/coach/activate', {
+      const res = await fetch('/api/coach/payment-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          payment_method: activationMethod,
-          sender_phone: activationPhone,
-          transfer_ref: 'ACT-' + Math.floor(Math.random() * 900000 + 100000),
+          method: payMethod,
+          reference: payReference,
+          proof_url: payProof.trim() || null,
         }),
       });
-
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'تفعيل رخصة المدرب مش متاح دلوقتي.');
+        throw new Error(data.detail || data.error || 'مش قادر أبعت الطلب دلوقتي.');
       }
-
-      setIsCoachActive(true);
-      setActivationModal(false);
-      toast.success('تم تفعيل رخصة المدرب');
-      fetchCoachData();
+      setPayReference('');
+      setPayProof('');
+      toast.success('وصلنا طلبك، هنراجعه ونفعّل الرخصة.');
+      const licenseRes = await fetch('/api/coach/activate', { method: 'POST' });
+      if (licenseRes.ok) setBilling(await licenseRes.json());
     } catch (err) {
-      toast.error(errorMessage(err, 'حصلت مشكلة وإحنا بنفعّل الرخصة'));
+      toast.error(errorMessage(err, 'مش قادر أبعت الطلب دلوقتي.'));
     } finally {
-      setActivatingLicense(false);
+      setSubmittingPayment(false);
     }
   };
 
@@ -657,7 +712,7 @@ export default function CoachDashboardPage() {
                   <p className="text-[10px] text-[#6B6B74] mt-0.5">فعّل الرخصة عشان يبقى عندك كود تدعو بيه المتدربين</p>
                 </div>
                 <button
-                  onClick={() => setActivationModal(true)}
+                  onClick={() => setActiveTab('license')}
                   className="px-3 py-1.5 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold rounded-lg text-[11px] transition-colors"
                 >
                   تفعيل الرخصة
@@ -1012,7 +1067,7 @@ export default function CoachDashboardPage() {
                   <p className="text-xs text-[#6B6B74] mt-1">
                     {isCoachActive 
                       ? 'رخصتك شغالة. كل كود بتصدره بيربط متدرب واحد بس، وتقدر تلغيه طول ما محدش استخدمه.' 
-                      : 'الكود مقفول دلوقتي. رخصة المدرب (399 ج.م/شهر) هتفتح لما الدفع يتاح، وحسابك مش هيتغير دلوقتي.'}
+                      : 'الرخصة بتتفعل بعد تحويل ومراجعة. حسابك مش هيتغير من غير طلب منك.'}
                   </p>
                 </div>
               </div>
@@ -1039,22 +1094,122 @@ export default function CoachDashboardPage() {
                 </div>
               ) : (
                 <div className="space-y-5">
-                  <div className="p-5 bg-[#F4F4F5] border border-[#F0531B]/30 rounded-2xl space-y-3">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-[#6B6B74]">رسوم رخصة المدرب المعتمد:</span>
-                      <strong className="text-[#F0531B] text-lg font-black font-mono">399 ج.م / شهر</strong>
-                    </div>
-                    <p className="text-xs text-[#6B6B74] leading-relaxed">
-                      الرخصة بتديك: كود دعوة خاص بيك، ومتابعة متدربين من غير حد، وتعديل الماكروز بإيدك، ولوحة تحليلات للأوزان والفحوصات الأسبوعية.
-                    </p>
-                  </div>
+                  {billing ? (
+                    <>
+                      <div className="p-5 bg-[#F4F4F5] border border-[#F0531B]/30 rounded-2xl space-y-3">
+                        <div className="flex justify-between items-center text-xs">
+                          <span className="text-[#6B6B74]">رسوم رخصة المدرب المعتمد:</span>
+                          <strong className="text-[#F0531B] text-lg font-black font-mono">{billing.amount_egp} ج.م / شهر</strong>
+                        </div>
+                        {billing.launch && billing.launch_note ? (
+                          <p className="text-[11px] font-bold text-[#F0531B]">
+                            {billing.launch_note} · باقي {billing.launch_slots_left} مكان
+                          </p>
+                        ) : null}
+                        <p className="text-xs text-[#6B6B74] leading-relaxed">
+                          الرخصة بتديك: أكواد دعوة لمتدربينك، ومتابعتهم من غير حد، وتعديل الماكروز بإيدك، ولوحة تحليلات للأوزان والفحوصات الأسبوعية.
+                        </p>
+                      </div>
 
-                  <button
-                    onClick={() => setActivationModal(true)}
-                    className="w-full py-4 bg-[#F0531B] hover:bg-[#d94815] hover:bg-[#d94815] text-white font-black text-sm rounded-2xl   transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>ادفع الاشتراك وفعّل كود المتدربين</span>
-                  </button>
+                      {!billing.available ? (
+                        <div className="rounded-2xl bg-[#FFF0E9] border border-[#F0531B]/20 px-4 py-3 space-y-1">
+                          <p className="text-sm font-black text-[#131316]">الدفع مش متاح دلوقتي</p>
+                          <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
+                            بنجهّز أرقام التحويل. لحد ما تفتح، الرخصة مش هتتفعل ومفيش أي مبلغ هيتخصم منك.
+                          </p>
+                        </div>
+                      ) : billing.pending ? (
+                        <div className="rounded-2xl bg-[#F4F4F5] border border-[#E9E9EB] p-4 space-y-1.5">
+                          <p className="text-sm font-black text-[#131316]">طلبك تحت المراجعة</p>
+                          <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
+                            استلمنا طلب تفعيل بـ{billing.pending.amount_egp} ج.م ({methodLabel(billing.pending.method)}) — رقم العملية{' '}
+                            <span className="font-mono">{billing.pending.reference}</span>. هنراجعه ونفعّل الرخصة، وهتلاقي إشعار في الجرس.
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="space-y-2">
+                            <p className="text-[12px] font-black text-[#131316]">حوّل على:</p>
+                            {billing.methods.map((method) => (
+                              <div key={method.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#E9E9EB] bg-white px-3 py-2.5">
+                                <div>
+                                  <p className="text-[10.5px] text-[#6B6B74]">{method.label}</p>
+                                  <p className="font-mono text-[13px] font-black text-[#131316] select-all">{method.number}</p>
+                                </div>
+                                <button type="button" onClick={() => copyText(method.number, 'اتنسخ الرقم')} className="text-[11px] font-bold text-[#F0531B]">نسخ</button>
+                              </div>
+                            ))}
+                          </div>
+
+                          <ol className="space-y-1.5 text-[11.5px] text-[#6B6B74] leading-relaxed list-decimal ps-4">
+                            {billing.steps.map((step) => (
+                              <li key={step}>{step}</li>
+                            ))}
+                          </ol>
+
+                          <div className="space-y-3 rounded-2xl border border-[#E9E9EB] p-4">
+                            <div className="space-y-1.5">
+                              <label className="text-[11.5px] font-bold text-[#131316] block">طريقة الدفع</label>
+                              <div className="flex gap-2">
+                                {billing.methods.map((method) => (
+                                  <button
+                                    key={method.id}
+                                    type="button"
+                                    onClick={() => setPayMethod(method.id)}
+                                    className={`px-3 py-2 rounded-xl text-[11.5px] font-bold border transition-colors ${
+                                      payMethod === method.id
+                                        ? 'bg-[#FFF0E9] border-[#F0531B]/40 text-[#F0531B]'
+                                        : 'bg-white border-[#E9E9EB] text-[#6B6B74]'
+                                    }`}
+                                  >
+                                    {method.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="text-[11.5px] font-bold text-[#131316] block">رقم العملية</label>
+                              <input
+                                value={payReference}
+                                onChange={(e) => setPayReference(e.target.value)}
+                                placeholder="مثال: 8842190"
+                                className="w-full h-11 rounded-xl border border-[#E9E9EB] bg-white px-3 text-[12.5px] text-[#131316] outline-none focus:ring-2 focus:ring-[#F0531B]/25"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="text-[11.5px] font-bold text-[#131316] block">لينك صورة التحويل (اختياري)</label>
+                              <input
+                                value={payProof}
+                                onChange={(e) => setPayProof(e.target.value)}
+                                placeholder="https://..."
+                                dir="ltr"
+                                className="w-full h-11 rounded-xl border border-[#E9E9EB] bg-white px-3 text-[12.5px] text-[#131316] outline-none focus:ring-2 focus:ring-[#F0531B]/25"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={submitPayment}
+                              disabled={submittingPayment || payReference.trim().length < 4}
+                              className="w-full py-3.5 rounded-xl bg-[#F0531B] hover:bg-[#d94815] text-white font-black text-[12.5px] disabled:opacity-60"
+                            >
+                              {submittingPayment ? 'بنبعت...' : 'ابعت الطلب للمراجعة'}
+                            </button>
+                          </div>
+                        </>
+                      )}
+
+                      {billing.requests.filter((row) => row.status === 'rejected').slice(0, 1).map((row) => (
+                        <div key={row.id} className="rounded-2xl bg-[#FFF0E9] border border-[#F0531B]/20 px-4 py-3 space-y-1">
+                          <p className="text-[12px] font-black text-[#131316]">آخر طلب اترفض</p>
+                          <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
+                            {row.rejection_reason || 'من غير سبب مكتوب.'}
+                          </p>
+                        </div>
+                      ))}
+                    </>
+                  ) : (
+                    <p className="text-xs text-[#6B6B74]">بنحمّل بيانات الرخصة...</p>
+                  )}
                 </div>
               )}
             </div>
@@ -1228,35 +1383,6 @@ export default function CoachDashboardPage() {
                 </ul>
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal: License Activation Checkout */}
-      {activationModal && (
-        <div className="fixed inset-0 bg-black/45 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
-            <div className="flex justify-between items-center pb-3 border-b border-[#E9E9EB]">
-              <h3 className="text-lg font-black text-[#131316] flex items-center gap-2">
-                    <span>رخصة المدرب</span>
-              </h3>
-              <button onClick={() => setActivationModal(false)} className="text-[#6B6B74] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-            </div>
-
-            <div className="bg-[#F4F4F5] border border-[#F0531B]/30 rounded-2xl p-4 space-y-2 text-center">
-              <p className="text-sm font-black text-[#F0531B]">الدفع لسه مش متاح</p>
-              <p className="text-xs text-[#6B6B74] leading-relaxed">
-                بنجهّز طرق الدفع لرخصة المدرب. لحد ما تفتح، الرخصة مش هتتفعل ومفيش أي مبلغ هيتخصم منك.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setActivationModal(false)}
-              className="w-full py-3 bg-[#F4F4F5] hover:bg-[#F4F4F5] text-[#131316] font-bold rounded-xl text-xs transition-all"
-            >
-              تمام
-            </button>
           </div>
         </div>
       )}
