@@ -415,8 +415,10 @@ def safe_calculate_macros(
                 "Unrecognised activity_level %r (user %s); using %r instead.",
                 activity_level, user_id, DEFAULT_LIFESTYLE_ACTIVITY,
             )
+            # The stored value is not repeated back: it is an internal key the
+            # user cannot act on. The action is what belongs in the sentence.
             notes.append(
-                f"نشاطك اليومي ({activity_level}) مش معروف، فحسبناه "
+                "نشاطك اليومي مش معروف، فحسبناه "
                 f"{lifestyle_arabic(DEFAULT_LIFESTYLE_ACTIVITY)}. ظبطه من الإعدادات."
             )
             kwargs["lifestyle_activity"] = DEFAULT_LIFESTYLE_ACTIVITY
@@ -432,7 +434,7 @@ def safe_calculate_macros(
             goal, user_id,
         )
         notes.append(
-            f"هدفك ({goal}) مش معروف، فحسبنا التارجت على الحفاظ على الوزن. "
+            "هدفك مش معروف، فحسبنا التارجت على الحفاظ على الوزن. "
             "اختار هدفك من الإعدادات."
         )
         result = calculate_macros(

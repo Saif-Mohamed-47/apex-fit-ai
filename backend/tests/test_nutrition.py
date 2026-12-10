@@ -298,3 +298,13 @@ def test_a_bad_stored_activity_level_falls_back_loudly():
     assert fallback["calculation"]["lifestyle_activity"] in LIFESTYLE_FACTORS
     assert any("نشاطك اليومي" in note for note in fallback["notes"])
     assert fallback["calculation"]["lifestyle_factor"] >= LIFESTYLE_FACTORS["desk"]
+
+
+def test_a_bad_stored_value_is_never_repeated_back_to_the_user():
+    # The stored key is an internal value the user cannot act on, so it stays
+    # out of the sentence he reads.
+    fallback = safe_calculate_macros(80, 25, 180, "male", "couch", "recomp-ish")
+    assert fallback["notes"]
+    for note in fallback["notes"]:
+        assert "couch" not in note
+        assert "recomp-ish" not in note
