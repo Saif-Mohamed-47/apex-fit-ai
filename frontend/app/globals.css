@@ -93,3 +93,27 @@ body::after {
   }
 }
 
+
+/* Physical-direction bullet list: the marker is pinned to the right edge, so it
+   does not depend on the container's computed direction. */
+.apx-missing-list {
+  direction: rtl;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.apx-missing-list li {
+  position: relative;
+  padding-right: 1.1rem;
+  text-align: right;
+}
+.apx-missing-list li::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0.65em;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #f0531b;
+}

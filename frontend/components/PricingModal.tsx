@@ -7,8 +7,8 @@ import { useState, useEffect } from 'react';
  * card data and never claims an activation: it explains what each plan will
  * include and says plainly that checkout is not open.
  */
-export default function PricingModal() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function PricingModal({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
@@ -32,9 +32,6 @@ export default function PricingModal() {
           <div className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-white border border-[#E9E9EB] rounded-3xl shadow-2xl p-5 sm:p-8 space-y-6 text-[#131316] custom-scrollbar">
             <div className="flex items-center justify-between pb-4 border-b border-[#E9E9EB]">
               <div className="flex items-center gap-2.5">
-                <span className="w-10 h-10 rounded-2xl bg-[#FFF0E9] text-[#131316] border border-[#F0531B]/25 flex items-center justify-center text-xl shrink-0">
-                  👑
-                </span>
                 <div>
                   <h3 className="font-black text-xl text-[#131316]">باقات اشتراك Apex Fit AI</h3>
                   <p className="text-xs text-[#7B7B84]">تعرّف على الباقات المتاحة قريباً</p>
@@ -77,7 +74,7 @@ export default function PricingModal() {
                 </ul>
               </div>
 
-              <div className="bg-gradient-to-b from-[#1C1814] to-[#141619] rounded-2xl border-2 border-[#F0531B]/40 p-5 space-y-3">
+              <div className="bg-white rounded-2xl border-2 border-[#F0531B]/40 p-5 space-y-3">
                 <div className="flex justify-between items-start">
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFF0E9] text-[#131316] border border-[#F0531B]/25">
                     كوتش خاص VIP
@@ -115,7 +112,7 @@ export default function PricingModal() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="w-full py-3 bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#131316] font-bold rounded-xl text-xs transition-colors"
+              className="w-full py-3 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold rounded-xl text-xs transition-colors"
             >
               تمام، هرجع بعدين
             </button>

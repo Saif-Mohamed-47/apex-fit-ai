@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ExerciseEntry, PdfNutrition, PdfUser, PdfWorkout, PdfWorkoutDay } from '@/lib/types';
+import { arabicOnly, dayAr, exerciseAr, firstName, muscleAr, setsRepsAr, splitAr } from '@/lib/ar';
 
 interface ExportPlanPdfButtonProps {
   user: PdfUser | null;
@@ -9,14 +10,20 @@ interface ExportPlanPdfButtonProps {
   workoutData: PdfWorkout | null;
 }
 
+const GOAL_AR: Record<string, string> = {
+  lose_fat: 'تنشيف وحرق الدهون',
+  gain_muscle: 'تضخيم وبناء عضلات',
+  maintain: 'ثبات الوزن وتحسين القوة',
+};
+
 export default function ExportPlanPdfButton({
   user,
   nutritionData,
   workoutData,
-}: ExportPlanPdfButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  defaultOpen = false,
+}: ExportPlanPdfButtonProps & { defaultOpen?: boolean }) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
 
-  const isFemale = user?.gender === 'female';
   const targetCalories = nutritionData?.target_calories || 2200;
   const proteinG = nutritionData?.protein_g || 160;
   const carbsG = nutritionData?.carbs_g || 220;
@@ -28,19 +35,22 @@ export default function ExportPlanPdfButton({
   };
 
   const schedule = workoutData?.schedule || [];
-  const splitName = workoutData?.workout_split || 'Push / Pull / Legs';
+  const splitName = workoutData?.workout_split || workoutData?.split || '';
+  const daysPerWeek = schedule.length || user?.days_per_week || 4;
+  const daysLabel =
+    daysPerWeek === 1
+      ? 'يوم واحد في الأسبوع'
+      : daysPerWeek === 2
+        ? 'يومان في الأسبوع'
+        : `${daysPerWeek} أيام في الأسبوع`;
 
-  const goalTranslations: Record<string, string> = {
-    lose_fat: 'تنشيف وحرق الدهون (Cutting & Fat Loss)',
-    gain_muscle: 'تضخيم وبناء عضلات صافية (Lean Bulking)',
-    maintain: 'ثبات الوزن وتحسين اللياقة والقوة (Maintenance)',
-  };
-
-  const todayDateStr = new Date().toLocaleDateString('ar-EG', {
-    year: 'numeric',
-    month: 'long',
+  const todayDateStr = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
     day: 'numeric',
-  });
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
+  const athleteName = firstName(user?.full_name, user?.email);
 
   return (
     <>
@@ -48,201 +58,211 @@ export default function ExportPlanPdfButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="px-3.5 py-2.5 bg-[#F4F4F5] hover:bg-[#EDEDEF] text-[#131316] font-bold rounded-xl text-xs flex items-center gap-2 border border-[#E9E9EB] transition-all shrink-0"
+        className="px-3.5 py-2.5 bg-[#F4F4F5] hover:bg-[#EDEDEF] text-[#131316] font-bold rounded-xl text-xs flex items-center gap-2 border border-[#E9E9EB] transition-colors shrink-0"
         title="تصدير خطة التمرين والدايت كـ PDF"
       >
-        <span>📄</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M4 19h16" />
+        </svg>
         <span className="hidden sm:inline">تصدير الخطة PDF</span>
         <span className="sm:hidden">PDF</span>
       </button>
 
       {/* Printable Plan Modal & Print Container */}
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white border border-[#E9E9EB] rounded-3xl shadow-2xl p-5 sm:p-8 space-y-6 text-[#131316] custom-scrollbar">
-            
+        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-white border border-[#E9E9EB] rounded-3xl shadow-2xl p-4 sm:p-7 space-y-5 text-[#131316] custom-scrollbar">
+
             {/* Top Toolbar (Hidden on print) */}
-            <div className="no-print flex items-center justify-between pb-4 border-b border-[#E9E9EB] gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">📄</span>
-                <div>
-                  <h3 className="font-black text-lg text-[#131316]">معاينة ملف الـ PDF الرياضي</h3>
-                  <p className="text-xs text-[#7B7B84]">احفظ نسختك المطبوعة أو حمّلها على موبايلك بضغطة واحدة</p>
-                </div>
+            <div className="no-print flex flex-col gap-3 pb-4 border-b border-[#E9E9EB] sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <h3 className="font-black text-base sm:text-lg text-[#131316]">معاينة ملف الخطة</h3>
+                <p className="text-[11.5px] text-[#7B7B84] mt-0.5">احفظ نسختك المطبوعة أو حمّلها على موبايلك بضغطة واحدة</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="px-4 py-2 bg-[#F0531B] hover:bg-[#d94815] text-white font-black rounded-xl text-xs transition-colors flex items-center gap-2"
+                  className="px-3.5 py-2.5 bg-[#F0531B] hover:bg-[#d94815] text-white font-black rounded-xl text-xs transition-colors flex items-center gap-2 whitespace-nowrap"
                 >
-                  <span>🖨️</span>
-                  <span>طباعة / حفظ كـ PDF الآن</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6 9V3h12v6" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <path d="M6 14h12v7H6z" />
+                  </svg>
+                  <span>طباعة أو حفظ PDF</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="w-9 h-9 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#7B7B84] hover:text-[#131316] flex items-center justify-center font-bold text-lg transition-colors"
+                  aria-label="إغلاق"
+                  className="w-9 h-9 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#7B7B84] hover:text-[#131316] flex items-center justify-center transition-colors shrink-0"
                 >
-                  ✕
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
                 </button>
               </div>
             </div>
 
             {/* Printable Document Body */}
-            <div id="apex-printable-plan" className="space-y-6 p-4 sm:p-6 bg-[#F4F4F5] rounded-2xl border border-[#E9E9EB] text-[#131316]">
-              
+            <div
+              id="apex-printable-plan"
+              dir="rtl"
+              className="space-y-5 p-4 sm:p-6 bg-[#FAFAFA] rounded-2xl border border-[#E9E9EB] text-[#131316]"
+            >
               {/* Document Header */}
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-[#E9E9EB] gap-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl font-black bg-gradient-to-r from-[#F0531B] to-[#F0531B] bg-clip-text text-transparent">
-                      APEX FIT AI
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF0E9] text-[#F0531B] border border-[#E9E9EB]">
-                      خطة رياضية معتمدة
-                    </span>
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-[#131316] mt-1">
-                    البرنامج التدريبي والغذائي المتكامل
-                  </h2>
-                  <p className="text-xs text-[#7B7B84] mt-0.5">
-                    تاريخ الإصدار: {todayDateStr} | كود المتدرب: #{user?.id || 'APEX-101'}
-                  </p>
+              <div className="pb-4 border-b border-[#E9E9EB]">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[15px] font-black text-[#F0531B] tracking-tight">APEX FIT AI</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF0E9] text-[#F0531B]">خطة معتمدة</span>
                 </div>
-
-                <div className="bg-white p-3 rounded-xl border border-[#E9E9EB] text-right space-y-0.5 min-w-[180px]">
-                  <p className="text-xs font-bold text-[#131316]">المتدرب: {user?.email?.split('@')[0] || 'البطل'}</p>
-                  <p className="text-[11px] text-[#7B7B84]">الوزن: {user?.weight_kg || 80} كجم | الطول: {user?.height_cm || 178} سم</p>
-                  <p className="text-[11px] text-[#F0531B] font-semibold">{goalTranslations[user?.goal ?? ''] || user?.goal || 'تنشيف'}</p>
+                <h2 className="text-lg sm:text-2xl font-black text-[#131316] mt-1.5 leading-snug">
+                  برنامجك التدريبي والغذائي
+                </h2>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#7B7B84] mt-2">
+                  <span>تاريخ الإصدار: {todayDateStr}</span>
+                  <span>كود المتدرب: {user?.id || 101}</span>
                 </div>
               </div>
 
-              {/* Section 1: Nutrition & Macros Targets */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-black text-base text-[#131316] flex items-center gap-2">
-                    <span>🥗</span> خطة التغذية والماكروز اليومية (Daily Nutrition & Macros)
-                  </h4>
+              {/* Athlete card */}
+              <div className="bg-white rounded-xl border border-[#E9E9EB] px-3.5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <p className="text-[10px] text-[#7B7B84] font-bold">المتدرب</p>
+                  <p className="text-[12.5px] font-bold text-[#131316] mt-0.5 truncate">{athleteName}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-[#7B7B84] font-bold">الوزن</p>
+                  <p className="text-[12.5px] font-bold text-[#131316] mt-0.5">{user?.weight_kg || 80} كجم</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-[#7B7B84] font-bold">الطول</p>
+                  <p className="text-[12.5px] font-bold text-[#131316] mt-0.5">{user?.height_cm || 178} سم</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-[#7B7B84] font-bold">الهدف</p>
+                  <p className="text-[12.5px] font-bold text-[#131316] mt-0.5">{GOAL_AR[user?.goal ?? ''] || 'تنشيف'}</p>
+                </div>
+              </div>
+
+              {/* Section 1: Nutrition & Macros */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="font-black text-[13.5px] text-[#131316]">السعرات والماكروز اليومية</h4>
                   {isOverridden && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF0E9] text-[#131316] border border-[#F0531B]/25">
-                      ✓ معدلة بمعرفة الكوتش الخاص
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#7B7B84] border border-[#E9E9EB] whitespace-nowrap">
+                      معدّلة من الكوتش
                     </span>
                   )}
                 </div>
 
-                {/* Macro Badges Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="bg-white p-3.5 rounded-xl border border-[#E9E9EB] text-center">
-                    <p className="text-2xl font-black text-[#131316]">{targetCalories}</p>
-                    <p className="text-[10px] font-bold text-[#7B7B84] uppercase tracking-widest mt-0.5">السعرات (KCAL)</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="bg-white p-3 rounded-xl border border-[#F0531B]/30 text-center">
+                    <p className="text-xl font-black text-[#F0531B]">{targetCalories}</p>
+                    <p className="text-[10px] font-bold text-[#7B7B84] mt-0.5">سعرة حرارية</p>
                   </div>
-                  <div className="bg-white p-3.5 rounded-xl border border-[#E9E9EB] text-center">
-                    <p className="text-2xl font-black text-[#F0531B]">{proteinG}g</p>
-                    <p className="text-[10px] font-bold text-[#7B7B84] uppercase tracking-widest mt-0.5">البروتين (PROTEIN)</p>
+                  <div className="bg-white p-3 rounded-xl border border-[#E9E9EB] text-center">
+                    <p className="text-xl font-black text-[#131316]">{proteinG}<span className="text-xs"> جم</span></p>
+                    <p className="text-[10px] font-bold text-[#7B7B84] mt-0.5">بروتين</p>
                   </div>
-                  <div className="bg-white p-3.5 rounded-xl border border-[#F0531B]/25 text-center">
-                    <p className="text-2xl font-black text-[#131316]">{carbsG}g</p>
-                    <p className="text-[10px] font-bold text-[#7B7B84] uppercase tracking-widest mt-0.5">الكارب (CARBS)</p>
+                  <div className="bg-white p-3 rounded-xl border border-[#E9E9EB] text-center">
+                    <p className="text-xl font-black text-[#131316]">{carbsG}<span className="text-xs"> جم</span></p>
+                    <p className="text-[10px] font-bold text-[#7B7B84] mt-0.5">كارب</p>
                   </div>
-                  <div className="bg-white p-3.5 rounded-xl border border-[#E9E9EB] text-center">
-                    <p className="text-2xl font-black text-emerald-400">{fatG}g</p>
-                    <p className="text-[10px] font-bold text-[#7B7B84] uppercase tracking-widest mt-0.5">الدهون الصحية (FAT)</p>
+                  <div className="bg-white p-3 rounded-xl border border-[#E9E9EB] text-center">
+                    <p className="text-xl font-black text-[#131316]">{fatG}<span className="text-xs"> جم</span></p>
+                    <p className="text-[10px] font-bold text-[#7B7B84] mt-0.5">دهون</p>
                   </div>
                 </div>
 
-                {/* Nutrition Cues */}
-                <div className="bg-white p-3.5 rounded-xl border border-[#E9E9EB] grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#7B7B84]">
-                  <div>• <strong>توزيع الوجبات:</strong> 3 وجبات رئيسية + وجبة سناك / بعد التمرين مع 30-40 جم بروتين بكل وجبة.</div>
-                  <div>• <strong>شرب الماء:</strong> 3.5 إلى 4 لتر يومياً لضمان كفاءة الحرق ونقل المغذيات العضلية.</div>
-                </div>
-              </div>
-
-              {/* Section 2: Complete Workout Routine */}
-              <div className="space-y-4 pt-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-black text-base text-[#131316] flex items-center gap-2">
-                    <span>🏋️</span> جدول التمارين المخصص ({splitName})
-                  </h4>
-                  <span className="text-xs text-[#7B7B84] font-mono">
-                    {user?.days_per_week || 4} أيام تدريب أسبوعياً
-                  </span>
-                </div>
-
-                <div className="space-y-4">
-                  {schedule.map((day: PdfWorkoutDay, dIdx: number) => (
-                    <div key={dIdx} className="bg-white rounded-xl border border-[#E9E9EB] overflow-hidden">
-                      <div className="bg-[#F4F4F5] px-4 py-2.5 flex items-center justify-between border-b border-[#E9E9EB]">
-                        <span className="font-bold text-sm text-[#131316]">
-                          اليوم {dIdx + 1}: {day.day_name} ({day.focus})
-                        </span>
-                        <span className="text-[11px] text-[#F0531B] font-mono">
-                          {day.exercises?.length || 0} تمارين
-                        </span>
-                      </div>
-
-                      <div className="p-3">
-                        <table className="w-full text-right text-xs">
-                          <thead>
-                            <tr className="text-[#7B7B84] border-b border-[#E9E9EB] pb-2">
-                              <th className="py-1.5 font-bold">التمرين</th>
-                              <th className="py-1.5 font-bold">العضلة المستهدفة</th>
-                              <th className="py-1.5 font-bold">المجموعات والتكرارات</th>
-                              <th className="py-1.5 font-bold">البديل المتاح (دمبل / جهاز)</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-white/5">
-                            {day.exercises?.map((ex: ExerciseEntry, eIdx: number) => (
-                              <tr key={eIdx} className="hover:bg-white/5">
-                                <td className="py-2.5 font-bold text-[#131316]">{ex.exercise_name}</td>
-                                <td className="py-2.5 text-[#7B7B84]">{ex.target_muscle}</td>
-                                <td className="py-2.5 font-mono text-[#F0531B] font-bold">{ex.sets_reps}</td>
-                                <td className="py-2.5 text-purple-300/90 text-[11px]">{ex.alternative || 'تمرين بديل متاح'}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  ))}
+                <div className="bg-white rounded-xl border border-[#E9E9EB] px-3.5 py-3 space-y-2">
+                  <div className="flex gap-2 items-start">
+                    <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-[#F0531B] shrink-0" />
+                    <p className="text-[11.5px] text-[#7B7B84] leading-relaxed">
+                      <strong className="text-[#131316]">توزيع الوجبات:</strong> 3 وجبات رئيسية ووجبة سناك بعد التمرين، مع 30 إلى 40 جم بروتين في كل وجبة.
+                    </p>
+                  </div>
+                  <div className="flex gap-2 items-start">
+                    <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-[#F0531B] shrink-0" />
+                    <p className="text-[11.5px] text-[#7B7B84] leading-relaxed">
+                      <strong className="text-[#131316]">شرب الماء:</strong> من 3.5 إلى 4 لتر في اليوم لضمان كفاءة الحرق ونقل المغذيات.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* Section 3: Coach Safety & Recovery Commandments */}
-              <div className="bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-4 text-xs space-y-1.5 text-emerald-200">
-                <p className="font-bold text-[#131316] flex items-center gap-1.5">
-                  <span>🛡️</span> وصايا الكوتش للاستشفاء وزيادة الكتلة العضلية بأمان:
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] text-[#7B7B84]">
-                  <div>1. <strong>النوم العميق:</strong> 7 إلى 8.5 ساعات ليلاً لإفراز هرمون النمو والاستشفاء.</div>
-                  <div>2. <strong>الزيادة التدريجية:</strong> زود وزناً أو تكراراً واحداً أسبوعياً فقط مع تثبيت التكنيك.</div>
-                  <div>3. <strong>الراحة بين المجموعات:</strong> 90 إلى 120 ثانية في التمارين المركبة للحفاظ على القوة.</div>
+              {/* Section 2: Workout Routine */}
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h4 className="font-black text-[13.5px] text-[#131316]">جدول التمارين</h4>
+                    {splitName && (
+                      <p className="text-[10.5px] text-[#7B7B84] mt-0.5">{splitAr(splitName)}</p>
+                    )}
+                  </div>
+                  <span className="text-[10.5px] text-[#7B7B84] font-bold whitespace-nowrap shrink-0 pt-1">{daysLabel}</span>
+                </div>
+
+                <div className="space-y-2.5">
+                  {schedule.map((day: PdfWorkoutDay, dIdx: number) => {
+                    const label = dayAr(day.day_name || '');
+                    const focus = day.focus ? arabicOnly(day.focus) : '';
+                    return (
+                      <div key={dIdx} className="bg-white rounded-xl border border-[#E9E9EB] overflow-hidden">
+                        <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-[#E9E9EB]">
+                          <div className="min-w-0">
+                            <p className="text-[12.5px] font-black text-[#131316]">
+                              اليوم {dIdx + 1}: {label.title}
+                            </p>
+                            {(label.muscles || focus) && (
+                              <p className="text-[10.5px] text-[#7B7B84] mt-0.5">{label.muscles || focus}</p>
+                            )}
+                          </div>
+                          <span className="text-[10.5px] text-[#7B7B84] font-bold whitespace-nowrap shrink-0">
+                            {day.exercises?.length || 0} تمارين
+                          </span>
+                        </div>
+
+                        <div className="divide-y divide-[#F1F1F2]">
+                          {day.exercises?.map((ex: ExerciseEntry, eIdx: number) => (
+                            <div key={eIdx} className="px-3.5 py-2.5">
+                              <p className="text-[12px] font-bold text-[#131316] leading-snug">{exerciseAr(ex.exercise_name)}</p>
+                              <p className="text-[10.5px] text-[#7B7B84] mt-0.5">
+                                {setsRepsAr(ex.sets_reps)} · {muscleAr(ex.target_muscle)}
+                              </p>
+                              {ex.alternative && arabicOnly(ex.alternative) && (
+                                <p className="text-[10.5px] text-[#7B7B84] mt-0.5">
+                                  <span className="font-bold text-[#131316]">بديل:</span> {arabicOnly(ex.alternative)}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Section 3: Recovery */}
+              <div className="bg-white border border-[#E9E9EB] rounded-xl px-3.5 py-3 space-y-2">
+                <p className="font-black text-[12.5px] text-[#131316]">وصايا الكوتش للاستشفاء</p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] text-[#7B7B84] leading-relaxed">
+                  <p><strong className="text-[#131316]">النوم:</strong> من 7 إلى 8 ساعات ونصف كل ليلة.</p>
+                  <p><strong className="text-[#131316]">الزيادة:</strong> زود وزناً أو تكراراً واحداً كل أسبوع فقط.</p>
+                  <p><strong className="text-[#131316]">الراحة:</strong> من 90 إلى 120 ثانية بين المجموعات.</p>
                 </div>
               </div>
 
               {/* Document Footer */}
-              <div className="pt-4 border-t border-[#E9E9EB] flex justify-between items-center text-[10px] text-[#7B7B84]">
-                <span>Apex Fit AI Platform — All Rights Reserved 2026</span>
-                <span>Generated by AI Coach System & Certified Training Engine</span>
+              <div className="pt-3 border-t border-[#E9E9EB] flex items-center justify-between gap-2 text-[10px] text-[#7B7B84]">
+                <span>أبيكس فيت</span>
+                <span>خطة صادرة من كوتش أبيكس</span>
               </div>
-            </div>
-
-            {/* Bottom Actions (Hidden on Print) */}
-            <div className="no-print pt-2 flex flex-col sm:flex-row gap-2">
-              <button
-                type="button"
-                onClick={handlePrint}
-                className="w-full sm:w-1/2 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-[#131316] font-bold rounded-xl text-xs transition-all shadow-lg"
-              >
-                🖨️ حفظ وتنزيل كـ PDF الآن
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="w-full sm:w-1/2 py-3 bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#131316] font-bold rounded-xl text-xs transition-colors"
-              >
-                إغلاق المعاينة
-              </button>
             </div>
           </div>
         </div>

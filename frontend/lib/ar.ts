@@ -78,8 +78,10 @@ const SPLIT_AR: Record<string, string> = {
   'Full Body': 'جسم كامل',
   'Glute Hypertrophy & Sculpt Split (Female 5-Day)': 'تضخيم أرداف ونحت — 5 أيام',
   'Glutes, Lower & Upper Tone (Female Focus)': 'أرداف ونحت أعلى وأسفل الجسم',
-  'Push/Pull/Legs (Advanced)': 'دفع / سحب / أرجل — متقدم',
-  'Push/Pull/Legs (Intermediate)': 'دفع / سحب / أرجل — متوسط',
+  'Push / Pull / Legs': 'دفع / سحب / أرجل',
+  'Push/Pull/Legs': 'دفع / سحب / أرجل',
+  'Push/Pull/Legs (Advanced)': 'دفع · سحب · أرجل (متقدم)',
+  'Push/Pull/Legs (Intermediate)': 'دفع · سحب · أرجل (متوسط)',
 };
 
 export function exerciseAr(name: string): string {
@@ -105,7 +107,9 @@ export function setsRepsAr(value: string): string {
   const match = text.match(/(\d+)\s*sets?\s*x\s*([\d]+\s*[-–]\s*[\d]+|[\d]+)\s*reps?/i);
   if (!match) return text;
   const perLeg = /per\s+leg/i.test(text) ? ' لكل رجل' : '';
-  return `${match[1]} مجموعات × ${match[2].replace(/\s*[-–]\s*/, '-')} تكرار${perLeg}`;
+  const range = match[2].split(/\s*[-–]\s*/);
+  const reps = range.length > 1 ? `من ${range[0]} إلى ${range[1]}` : range[0];
+  return `${match[1]} مجموعات × ${reps} تكرار${perLeg}`;
 }
 
 export function arabicDate(date: Date = new Date()): string {

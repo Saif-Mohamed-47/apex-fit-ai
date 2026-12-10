@@ -337,7 +337,7 @@ export default function LevelNutritionPanel({
             {ex.missing.length > 0 && (
               <div className="mt-3 rounded-2xl bg-[#F4F4F5] px-4 py-3">
                 <p className="text-[11px] font-bold text-[#131316] mb-1.5">اللي ناقص عشان نقيسك</p>
-                <ul dir="rtl" className="space-y-1 list-disc ps-5 marker:text-[#F0531B]">
+                <ul className="apx-missing-list space-y-1">
                   {ex.missing.map((line) => (
                     <li key={line} className="text-[11.5px] text-[#7B7B84] leading-relaxed">{line}</li>
                   ))}

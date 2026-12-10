@@ -42,6 +42,7 @@ export interface AdaptiveRecommendation {
 
 export interface PdfUser {
   id?: number | null;
+  full_name?: string | null;
   email?: string | null;
   gender?: string | null;
   days_per_week?: number | null;
