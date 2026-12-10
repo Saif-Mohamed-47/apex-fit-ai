@@ -117,7 +117,7 @@ export default function CheckInPage() {
             </div>
 
             <div>
-              <label className="apx-label">الطاقة (1 لـ 5)</label>
+              <label className="apx-label">الطاقة (<span dir="ltr">1-5</span>)</label>
               <div className="apx-scale">
                 {[1, 2, 3, 4, 5].map((val) => (
                   <button type="button" key={val} data-on={energyRating === val ? '1' : '0'} onClick={() => setEnergyRating(val)}>
@@ -128,7 +128,7 @@ export default function CheckInPage() {
             </div>
 
             <div>
-              <label className="apx-label">شد العضلات (1 لـ 5)</label>
+              <label className="apx-label">شد العضلات (<span dir="ltr">1-5</span>)</label>
               <div className="apx-scale">
                 {[1, 2, 3, 4, 5].map((val) => (
                   <button type="button" key={val} data-on={sorenessRating === val ? '1' : '0'} onClick={() => setSorenessRating(val)}>
