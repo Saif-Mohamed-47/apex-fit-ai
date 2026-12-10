@@ -67,7 +67,7 @@ export default function ExerciseTechniqueSheet({
             type="button"
             onClick={onClose}
             aria-label="اقفل"
-            className="absolute top-4 left-4 w-9 h-9 rounded-full bg-[#F4F4F5] text-[#7B7B84] flex items-center justify-center"
+            className="absolute top-4 left-4 w-9 h-9 rounded-full bg-[#F4F4F5] text-[#6B6B74] flex items-center justify-center"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-4 h-4">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -87,7 +87,7 @@ export default function ExerciseTechniqueSheet({
               ) : null}
               <h2 className="text-[19px] font-extrabold text-[#131316] leading-snug">{title}</h2>
             </div>
-            {subtitle ? <p className="text-[12px] text-[#7B7B84] mt-0.5">{subtitle}</p> : null}
+            {subtitle ? <p className="text-[12px] text-[#6B6B74] mt-0.5">{subtitle}</p> : null}
             {variant && chosen?.kind === 'sub' ? (
               <p className="text-[11.5px] text-[#F0531B] mt-1">بديل بيشتغل نفس العضلة، مش نفس الحركة بالظبط.</p>
             ) : null}
@@ -109,7 +109,7 @@ export default function ExerciseTechniqueSheet({
                   <path d="m6 16 4-4 3 3 2-2 3 3" />
                   <circle cx="15.5" cy="9" r="1.3" />
                 </svg>
-                <p className="text-[12.5px] text-[#7B7B84] leading-relaxed">
+                <p className="text-[12.5px] text-[#6B6B74] leading-relaxed">
                   الرسمة مش متوفرة للتمرين ده. الخطوات تحت كفاية تمشي بيها.
                 </p>
               </div>
@@ -117,7 +117,7 @@ export default function ExerciseTechniqueSheet({
           </div>
           <div className="space-y-4 sm:order-1">
             <div>
-              <p className="text-[12.5px] font-bold text-[#7B7B84] mb-2">الخطوات</p>
+              <p className="text-[12.5px] font-bold text-[#6B6B74] mb-2">الخطوات</p>
               <ol className="space-y-2.5">
                 {steps.map((step, i) => (
                   <li key={i} className="flex items-start gap-2.5">
@@ -139,7 +139,7 @@ export default function ExerciseTechniqueSheet({
 
             {!variant && alts ? (
               <div>
-                <p className="text-[12.5px] font-bold text-[#7B7B84] mb-2">البدائل</p>
+                <p className="text-[12.5px] font-bold text-[#6B6B74] mb-2">البدائل</p>
                 <div className="space-y-2">
                   {(['dumbbell', 'machine'] as const).map((slot) => {
                     const alt = alts[slot];
@@ -148,7 +148,7 @@ export default function ExerciseTechniqueSheet({
                       return (
                         <div key={slot} className="rounded-2xl bg-[#F4F4F5] px-3.5 py-2.5">
                           <p className="text-[11.5px] font-bold text-[#9A9AA2]">{label}</p>
-                          <p className="text-[12.5px] text-[#7B7B84] mt-0.5">{slotNote(slot)}</p>
+                          <p className="text-[12.5px] text-[#6B6B74] mt-0.5">{slotNote(slot)}</p>
                         </div>
                       );
                     }
@@ -166,7 +166,7 @@ export default function ExerciseTechniqueSheet({
                             <span className="text-[13.5px] font-bold text-[#131316]">{altName}</span>
                             <span
                               className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                                alt.kind === 'sub' ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#7B7B84]'
+                                alt.kind === 'sub' ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#6B6B74]'
                               }`}
                             >
                               {alt.kind === 'sub' ? 'بديل بنفس العضلة' : 'نفس الحركة'}

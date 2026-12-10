@@ -108,7 +108,7 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-[#F0531B]"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.2 1.6M9.5 3h5"/></svg>
           <div>
             <h4 className="font-bold text-[15px] text-[#131316]">عداد الراحة</h4>
-            <p className="text-[11.5px] text-[#7B7B84] mt-0.5">صفارة لما الراحة تخلص</p>
+            <p className="text-[11.5px] text-[#6B6B74] mt-0.5">صفارة لما الراحة تخلص</p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
           className={`shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all ${
             soundEnabled
               ? 'bg-[#FFF0E9] text-[#F0531B] border-[#F0531B]/25'
-              : 'bg-[#F4F4F5] text-[#7B7B84] border-transparent'
+              : 'bg-[#F4F4F5] text-[#6B6B74] border-transparent'
           }`}
         >
           <span className="inline-flex items-center gap-1">
@@ -149,7 +149,7 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
             className={`flex-1 px-2 py-1.5 rounded-lg text-[11.5px] font-bold transition-all ${
               selectedDuration === dur
                 ? 'bg-[#F0531B] text-white'
-                : 'text-[#7B7B84] hover:text-[#131316]'
+                : 'text-[#6B6B74] hover:text-[#131316]'
             }`}
           >
             {dur < 60 ? `${dur} ث` : `${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, '0')}`}
@@ -165,7 +165,7 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
         }`}
       >
         <div>
-          <p className="text-[11px] font-bold text-[#7B7B84]">
+          <p className="text-[11px] font-bold text-[#6B6B74]">
             {justFinished ? 'حان وقت المجموعة الجاية' : 'الوقت المتبقي'}
           </p>
           <p
@@ -186,7 +186,7 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
           </button>
           <button
             onClick={resetTimer}
-            className="px-3 py-2.5 bg-white text-[#7B7B84] rounded-xl font-bold text-[12px]"
+            className="px-3 py-2.5 bg-white text-[#6B6B74] rounded-xl font-bold text-[12px]"
           >
             إعادة ضبط
           </button>

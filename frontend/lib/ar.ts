@@ -131,6 +131,33 @@ export function arabicDate(date: Date = new Date()): string {
   }).format(date);
 }
 
+// "2026-12-09" -> "9 ديسمبر". A stored date is a machine value: the screen
+// shows the day and month the way a person says them. Anything that is not a
+// plain date comes back untouched, so a server string is never rewritten.
+export function shortDateAr(value?: string | null): string {
+  const raw = String(value ?? '').trim();
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return raw;
+  const parsed = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (Number.isNaN(parsed.getTime())) return raw;
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(parsed);
+}
+
+// Quantities the way a person says them: "0.5 فرخة" is "نص فرخة".
+export function qtyAr(qty: number, name: string): string {
+  if (!Number.isFinite(qty) || qty <= 0) return name;
+  if (qty === 0.5) return `نص ${name}`;
+  if (Number.isInteger(qty)) return qty === 1 ? name : `${name} × ${qty}`;
+  const whole = Math.floor(qty);
+  const fraction = Math.round((qty - whole) * 100) / 100;
+  if (fraction === 0.5) {
+    if (whole === 0) return `نص ${name}`;
+    if (whole === 1) return `${name} ونص`;
+    return `${name} × ${whole} ونص`;
+  }
+  return `${name} × ${qty}`;
+}
+
 export function firstName(fullName?: string | null, email?: string | null): string {
   const clean = (fullName || '').trim();
   if (clean) return clean.split(/\s+/)[0];

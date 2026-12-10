@@ -128,7 +128,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="apx" dir="rtl" lang="ar">
-      <div className="apx-wrap">
+      <div className="apx-wrap apx-wrap-onb">
         <div className="apx-brand">
           <span className="apx-brand-dot" />
           أبيكس فيت
@@ -140,7 +140,7 @@ export default function OnboardingPage() {
           محتاجين البيانات دي عشان نحسب سعراتك وخطتك.
         </p>
 
-        <form onSubmit={handleSubmit} style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <form onSubmit={handleSubmit} className="apx-onb-form">
           <div className="apx-card">
             <div className="apx-grid2">
               <div>

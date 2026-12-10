@@ -30,7 +30,7 @@ export default function ApexLogo({ size = 'md', showText = true, className = '' 
       {showText && (
         <div className="leading-none">
           <h2 className={`font-black text-[#131316] ${dimensions.text}`}>أبيكس فيت</h2>
-          <p className={`${dimensions.sub} text-[#7B7B84] font-bold mt-1`}>منصة تدريب وتغذية</p>
+          <p className={`${dimensions.sub} text-[#6B6B74] font-bold mt-1`}>منصة تدريب وتغذية</p>
         </div>
       )}
     </div>

@@ -4,7 +4,6 @@ import WorkoutSection from '@/components/WorkoutSection';
 import RestTimer from '@/components/RestTimer';
 import WarmUpCalculator from '@/components/WarmUpCalculator';
 import FoodSwapWidget from '@/components/FoodSwapWidget';
-import MealForm from '@/components/MealForm';
 import ChatWidget from '@/components/ChatWidget';
 import ExportPlanPdfButton from '@/components/ExportPlanPdfButton';
 import PricingModal from '@/components/PricingModal';
@@ -149,7 +148,6 @@ export default async function DashboardPage() {
               <WarmUpCalculator />
             </div>
             <FoodSwapWidget />
-            <MealForm />
           </div>
 
           <div className="dash-section-title">إدارة الحساب</div>

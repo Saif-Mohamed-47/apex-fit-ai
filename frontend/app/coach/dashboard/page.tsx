@@ -7,7 +7,7 @@ import LogoutButton from '@/components/LogoutButton';
 import ApexLogo from '@/components/ApexLogo';
 import '@/app/dashboard/dashboard.css';
 import { errorMessage } from '@/lib/errors';
-import { exerciseAr } from '@/lib/ar';
+import { exerciseAr, shortDateAr } from '@/lib/ar';
 import type { CheckInRecord, WorkoutLogEntry } from '@/lib/types';
 
 interface ClientSummary {
@@ -458,12 +458,12 @@ export default function CoachDashboardPage() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <ApexLogo size="sm" showText={false} />
-                <span className="text-[#7B7B84] font-bold text-[11px]">أبيكس فيت برو</span>
+                <span className="text-[#6B6B74] font-bold text-[11px]">أبيكس فيت برو</span>
               </div>
               <h1 className="text-lg sm:text-2xl font-black text-[#131316] mt-1 leading-snug">
                 {isFemaleCoach ? 'لوحة تحكم الكابتن المدربة والبطلات' : 'لوحة تحكم الكابتن المدرب والأبطال'}
               </h1>
-              <p className="text-[#7B7B84] text-[11.5px] sm:text-[12.5px] mt-1 leading-relaxed">
+              <p className="text-[#6B6B74] text-[11.5px] sm:text-[12.5px] mt-1 leading-relaxed">
                 {isFemaleCoach
                   ? 'متابعة متدرباتك، أوزانهن وتمارينهن، وتعيين الماكروز.'
                   : 'متابعة متدربينك، أوزانهم وتمارينهم، وتعيين الماكروز.'}
@@ -474,7 +474,7 @@ export default function CoachDashboardPage() {
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
             {isCoachActive ? (
               <div className="flex items-center gap-2 rounded-xl bg-[#F4F4F5] border border-[#E9E9EB] px-3 py-2">
-                <span className="hidden sm:inline text-[10.5px] font-bold text-[#7B7B84] whitespace-nowrap shrink-0">كود المتدربين</span>
+                <span className="hidden sm:inline text-[10.5px] font-bold text-[#6B6B74] whitespace-nowrap shrink-0">كود المتدربين</span>
                 <span className="font-mono text-[13px] font-black text-[#131316] tracking-wider select-all whitespace-nowrap shrink-0">{inviteCode || '—'}</span>
                 <button
                   type="button"
@@ -490,7 +490,7 @@ export default function CoachDashboardPage() {
               <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#FFF0E9] border border-[#F0531B]/20 px-3 py-2">
                 <div>
                   <p className="text-[11.5px] font-bold text-[#131316]">رخصة الكود مش مفعّلة</p>
-                  <p className="text-[10px] text-[#7B7B84] mt-0.5">فعّل الرخصة عشان يبقى عندك كود تدعو بيه المتدربين</p>
+                  <p className="text-[10px] text-[#6B6B74] mt-0.5">فعّل الرخصة عشان يبقى عندك كود تدعو بيه المتدربين</p>
                 </div>
                 <button
                   onClick={() => setActivationModal(true)}
@@ -517,7 +517,7 @@ export default function CoachDashboardPage() {
               className={`shrink-0 py-2 px-3.5 rounded-xl transition-colors ${
                 activeTab === tab.id
                   ? 'bg-[#FFF0E9] text-[#F0531B]'
-                  : 'text-[#7B7B84] hover:text-[#131316] hover:bg-[#F4F4F5]'
+                  : 'text-[#6B6B74] hover:text-[#131316] hover:bg-[#F4F4F5]'
               }`}
             >
               {tab.label}
@@ -535,7 +535,7 @@ export default function CoachDashboardPage() {
                 placeholder="ابحث بالإيميل أو الهدف"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 min-w-0 bg-white border border-[#E9E9EB] text-[#131316] rounded-xl px-4 py-2.5 text-[12.5px] placeholder:text-[#7B7B84] focus:ring-2 focus:ring-[#F0531B]/25 outline-none transition-all"
+                className="flex-1 min-w-0 bg-white border border-[#E9E9EB] text-[#131316] rounded-xl px-4 py-2.5 text-[12.5px] placeholder:text-[#6B6B74] focus:ring-2 focus:ring-[#F0531B]/25 outline-none transition-all"
               />
               <button
                 type="button"
@@ -548,14 +548,14 @@ export default function CoachDashboardPage() {
             </div>
 
             {loading ? (
-              <div className="py-20 text-center text-[#7B7B84]">
+              <div className="py-20 text-center text-[#6B6B74]">
                 <div className="w-10 h-10 border-4 border-[#F0531B]/30 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                 جاري تحميل قائمة المتدربين...
               </div>
             ) : filteredClients.length === 0 ? (
-              <div className="bg-[#F4F4F5] backdrop-blur-2xl border border-[#E9E9EB] rounded-3xl p-12 text-center text-[#7B7B84] space-y-4 shadow-2xl">
+              <div className="bg-[#F4F4F5] backdrop-blur-2xl border border-[#E9E9EB] rounded-3xl p-12 text-center text-[#6B6B74] space-y-4 shadow-2xl">
                 <p className="text-2xl font-black text-[#131316]">لا يوجد متدربين مرتبطين بك حالياً</p>
-                <p className="text-xs sm:text-sm max-w-md mx-auto text-[#7B7B84] leading-relaxed">
+                <p className="text-xs sm:text-sm max-w-md mx-auto text-[#6B6B74] leading-relaxed">
                   شارك كود دعوتك <span className="text-[#F0531B] font-mono font-bold bg-[#FFF0E9] px-2 py-0.5 rounded border border-[#F0531B]/30">{inviteCode || 'كود غير مفعل'}</span> مع المتدرب عند تسجيل حسابه، أو اضغط زر <strong className="text-[#131316]">إضافة متدرب بالإيميل</strong> لربطه بحسابك فوراً!
                 </p>
                 <button
@@ -608,7 +608,7 @@ export default function CoachDashboardPage() {
                               }`}>
                                 {client.gender === 'female' ? 'بطلة' : 'بطل'}
                               </span>
-                              <span className="text-[10px] text-[#7B7B84] bg-[#F4F4F5] px-2 py-0.5 rounded border border-[#E9E9EB] font-semibold">
+                              <span className="text-[10px] text-[#6B6B74] bg-[#F4F4F5] px-2 py-0.5 rounded border border-[#E9E9EB] font-semibold">
                                 {client.goal === 'lose_fat' ? 'تنشيف' : client.goal === 'gain_muscle' ? 'تضخيم' : 'لياقة وثبات'}
                               </span>
                             </div>
@@ -617,11 +617,11 @@ export default function CoachDashboardPage() {
                       </div>
 
                       <div className="space-y-1 text-[11.5px]">
-                        <div className="flex items-center justify-between gap-2 text-[#7B7B84]">
+                        <div className="flex items-center justify-between gap-2 text-[#6B6B74]">
                           <span className="shrink-0">البريد</span>
                           <span className="font-mono truncate" dir="ltr">{client.email}</span>
                         </div>
-                        <div className="flex items-center justify-between gap-2 text-[#7B7B84]">
+                        <div className="flex items-center justify-between gap-2 text-[#6B6B74]">
                           <span className="shrink-0">الهاتف</span>
                           <span className="flex items-center gap-2">
                             <span className="font-mono font-bold text-[#131316]" dir="ltr">{client.phone_number || 'بدون رقم'}</span>
@@ -641,19 +641,19 @@ export default function CoachDashboardPage() {
 
                       <div className="grid grid-cols-2 gap-2">
                         <div className="rounded-xl bg-[#F4F4F5] px-3 py-2">
-                          <p className="text-[10.5px] text-[#7B7B84]">الوزن الحالي</p>
+                          <p className="text-[10.5px] text-[#6B6B74]">الوزن الحالي</p>
                           <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.weight_kg} كجم</p>
                         </div>
                         <div className="rounded-xl bg-[#F4F4F5] px-3 py-2">
-                          <p className="text-[10.5px] text-[#7B7B84]">آخر تمرين</p>
-                          <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.last_log_date || 'مفيش'}</p>
+                          <p className="text-[10.5px] text-[#6B6B74]">آخر تمرين</p>
+                          <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.last_log_date ? shortDateAr(client.last_log_date) : 'مفيش'}</p>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between gap-2 text-[11.5px]">
-                        <span className="text-[#7B7B84]">الاشتراك</span>
+                        <span className="text-[#6B6B74]">الاشتراك</span>
                         <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold ${
-                          isExpired ? 'bg-[#F4F4F5] text-[#7B7B84]' : 'bg-[#FFF0E9] text-[#F0531B]'
+                          isExpired ? 'bg-[#F4F4F5] text-[#6B6B74]' : 'bg-[#FFF0E9] text-[#F0531B]'
                         }`}>
                           {isExpired ? 'انتهى' : `متبقي ${remainingDays} يوم`}
                         </span>
@@ -677,7 +677,7 @@ export default function CoachDashboardPage() {
                       <button
                         type="button"
                         onClick={() => handleRemoveClient(client)}
-                        className="w-full pt-1 text-[11px] font-bold text-[#7B7B84] hover:text-[#131316] transition-colors"
+                        className="w-full pt-1 text-[11px] font-bold text-[#6B6B74] hover:text-[#131316] transition-colors"
                       >
                         إزالة المتدرب من قائمتي
                       </button>
@@ -725,11 +725,11 @@ export default function CoachDashboardPage() {
                     <span className="px-3 py-1 bg-[#FFF0E9] text-[#F0531B] rounded-full text-xs font-black">
                       <span>{coachRating.toFixed(1)} من 5</span> ({coachRatingCount} تقييم)
                     </span>
-                    <span className="px-3 py-1 bg-[#F4F4F5] text-[#7B7B84] rounded-full text-xs font-bold">
+                    <span className="px-3 py-1 bg-[#F4F4F5] text-[#6B6B74] rounded-full text-xs font-bold">
                       معتمد رسمياً
                     </span>
                   </div>
-                  <p className="text-xs text-[#7B7B84]">
+                  <p className="text-xs text-[#6B6B74]">
                     هذا الملف يظهر لمتدربيك ويحدد هويتك التدريبية والخبرات الرياضية المسجلة.
                   </p>
                 </div>
@@ -742,7 +742,7 @@ export default function CoachDashboardPage() {
                     <label className="block text-xs font-black text-[#131316] uppercase tracking-wider">
                       الصورة الشخصية للمدرب
                     </label>
-                    <p className="text-[11px] text-[#7B7B84] mt-0.5">
+                    <p className="text-[11px] text-[#6B6B74] mt-0.5">
                       ارفع صورتك من جهازك أو هاتفك المحمول، أو اختر أفتار رياضي جاهز بضغطة زر.
                     </p>
                   </div>
@@ -763,7 +763,7 @@ export default function CoachDashboardPage() {
                       <button
                         type="button"
                         onClick={() => handleSaveAvatar('')}
-                        className="px-3 py-2.5 bg-[#F4F4F5] hover:bg-[#F4F4F5] text-xs rounded-xl text-[#7B7B84] font-bold transition-all"
+                        className="px-3 py-2.5 bg-[#F4F4F5] hover:bg-[#F4F4F5] text-xs rounded-xl text-[#6B6B74] font-bold transition-all"
                       >
                         استعادة الافتراضية
                       </button>
@@ -774,7 +774,7 @@ export default function CoachDashboardPage() {
 
               {/* Bio & Credentials Input */}
               <div className="space-y-3">
-                <label className="block text-xs font-black text-[#7B7B84] uppercase tracking-wider">
+                <label className="block text-xs font-black text-[#6B6B74] uppercase tracking-wider">
                   نبذة تعريفية عنك والشهادات الرياضية
                 </label>
                 <textarea
@@ -811,7 +811,7 @@ export default function CoachDashboardPage() {
             <div className="rounded-3xl p-6 sm:p-8 border border-[#E9E9EB] bg-white space-y-6">
               <div className="flex items-center gap-4">
                 <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                  isCoachActive ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#7B7B84]'
+                  isCoachActive ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#6B6B74]'
                 }`}>
                   {isCoachActive ? (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.3 7.5 9.5 4.4-1.2 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>) : (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>)}
                 </span>
@@ -819,7 +819,7 @@ export default function CoachDashboardPage() {
                   <h3 className="text-2xl font-black text-[#131316]">
                     {isCoachActive ? 'رخصة المدرب معتمدة ونشطة' : 'تفعيل رخصة إصدار كود المتدربين'}
                   </h3>
-                  <p className="text-xs text-[#7B7B84] mt-1">
+                  <p className="text-xs text-[#6B6B74] mt-1">
                     {isCoachActive 
                       ? 'كود المتدربين الخاص بك مفعل عالمياً ويسمح بربط عدد غير محدود من اللاعبين.' 
                       : 'الكود مغلق حالياً. رخصة المدرب (399 ج.م/شهر) هتفتح لما الدفع يتاح، وحسابك مش هيتغير دلوقتي.'}
@@ -831,7 +831,7 @@ export default function CoachDashboardPage() {
                 <div className="p-5 bg-[#F4F4F5] border border-[#E9E9EB] rounded-2xl space-y-4">
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div>
-                      <p className="text-xs text-[#7B7B84]">كود الدعوة الفريد الخاص بك:</p>
+                      <p className="text-xs text-[#6B6B74]">كود الدعوة الفريد الخاص بك:</p>
                       <p className="text-3xl font-black font-mono text-[#F0531B] mt-1">{inviteCode}</p>
                     </div>
                     <div className="flex gap-2">
@@ -843,7 +843,7 @@ export default function CoachDashboardPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="text-[11px] text-[#7B7B84] border-t border-[#E9E9EB] pt-3 leading-relaxed">
+                  <p className="text-[11px] text-[#6B6B74] border-t border-[#E9E9EB] pt-3 leading-relaxed">
                     يضع المتدرب هذا الكود عند إنشاء حسابه الجديد في خانة (كود دعوة الكابتن)، وسيظهر فوراً في لوحة تحكمك مع إمكانية تعديل خطة أكله وتمرينه.
                   </p>
                 </div>
@@ -851,10 +851,10 @@ export default function CoachDashboardPage() {
                 <div className="space-y-5">
                   <div className="p-5 bg-[#F4F4F5] border border-[#F0531B]/30 rounded-2xl space-y-3">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-[#7B7B84]">رسوم رخصة المدرب المعتمد:</span>
+                      <span className="text-[#6B6B74]">رسوم رخصة المدرب المعتمد:</span>
                       <strong className="text-[#F0531B] text-lg font-black font-mono">399 ج.م / شهر</strong>
                     </div>
-                    <p className="text-xs text-[#7B7B84] leading-relaxed">
+                    <p className="text-xs text-[#6B6B74] leading-relaxed">
                       تتضمن الرخصة: إصدار كود دعوة فريد، ربط ومتابعة متدربين بلا حدود، تعديل الماكروز يدويًا، ولوحة تحليلات للأوزان والفحوصات الأسبوعية.
                     </p>
                   </div>
@@ -881,11 +881,11 @@ export default function CoachDashboardPage() {
               <h3 className="text-lg font-black text-[#131316] flex items-center gap-2">
                 <span>إضافة متدرب لقائمتك</span>
               </h3>
-              <button onClick={() => setAddClientModal(false)} className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+              <button onClick={() => setAddClientModal(false)} className="text-[#6B6B74] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
 
             <div className="space-y-3">
-              <p className="text-xs text-[#7B7B84] leading-relaxed">
+              <p className="text-xs text-[#6B6B74] leading-relaxed">
                 المتدرب هو اللي يضيف نفسه بكودك، مش انت اللي تضيفه. ابعتله الكود ده وهو يكتبه وقت إنشاء الحساب
                 (خانة كود دعوة الكوتش) أو من بياناته بعد التسجيل.
               </p>
@@ -912,12 +912,12 @@ export default function CoachDashboardPage() {
               <h3 className="text-lg font-black text-[#131316] flex items-center gap-2">
                     <span>رخصة المدرب</span>
               </h3>
-              <button onClick={() => setActivationModal(false)} className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+              <button onClick={() => setActivationModal(false)} className="text-[#6B6B74] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
 
             <div className="bg-[#F4F4F5] border border-[#F0531B]/30 rounded-2xl p-4 space-y-2 text-center">
               <p className="text-sm font-black text-[#F0531B]">الدفع لسه مش متاح</p>
-              <p className="text-xs text-[#7B7B84] leading-relaxed">
+              <p className="text-xs text-[#6B6B74] leading-relaxed">
                 بنجهّز طرق الدفع لرخصة المدرب. لحد ما تفتح، الرخصة مش هتتفعل ومفيش أي مبلغ هيتخصم منك.
               </p>
             </div>
@@ -940,11 +940,11 @@ export default function CoachDashboardPage() {
             <div className="flex justify-between items-center border-b border-[#E9E9EB] pb-4">
               <div>
                 <h3 className="text-xl font-bold text-[#131316]">تعيين أهداف الماكروز للمتدرب</h3>
-                <p className="text-xs text-[#7B7B84]">{editMacroModal.email}</p>
+                <p className="text-xs text-[#6B6B74]">{editMacroModal.email}</p>
               </div>
               <button 
                 onClick={() => setEditMacroModal(null)} 
-                className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"
+                className="text-[#6B6B74] hover:text-[#131316] font-bold text-lg"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
@@ -952,7 +952,7 @@ export default function CoachDashboardPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="text-xs text-[#7B7B84] font-bold block mb-1">السعرات الحرارية اليومية</label>
+                <label className="text-xs text-[#6B6B74] font-bold block mb-1">السعرات الحرارية اليومية</label>
                 <input 
                   type="number" 
                   value={customCalories} 
@@ -963,7 +963,7 @@ export default function CoachDashboardPage() {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs text-[#7B7B84] font-bold block mb-1">بروتين (غرام)</label>
+                  <label className="text-xs text-[#6B6B74] font-bold block mb-1">بروتين (غرام)</label>
                   <input 
                     type="number" 
                     value={customProtein} 
@@ -972,7 +972,7 @@ export default function CoachDashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#7B7B84] font-bold block mb-1">كاربوهيدرات</label>
+                  <label className="text-xs text-[#6B6B74] font-bold block mb-1">كاربوهيدرات</label>
                   <input 
                     type="number" 
                     value={customCarbs} 
@@ -981,7 +981,7 @@ export default function CoachDashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#7B7B84] font-bold block mb-1">دهون</label>
+                  <label className="text-xs text-[#6B6B74] font-bold block mb-1">دهون</label>
                   <input 
                     type="number" 
                     value={customFat} 
@@ -1025,7 +1025,7 @@ export default function CoachDashboardPage() {
                 <h3 className="text-xl font-bold text-[#131316]">
                   {selectedClient.client.full_name || selectedClient.client.email.split('@')[0]}
                 </h3>
-                <div className="flex items-center gap-3 mt-1 text-xs text-[#7B7B84] font-mono">
+                <div className="flex items-center gap-3 mt-1 text-xs text-[#6B6B74] font-mono">
                   <span dir="ltr">{selectedClient.client.email}</span>
                   {selectedClient.client.phone_number && (
                     <span className="text-[#F0531B] font-bold" dir="ltr">{selectedClient.client.phone_number}</span>
@@ -1034,7 +1034,7 @@ export default function CoachDashboardPage() {
               </div>
               <button 
                 onClick={() => setSelectedClient(null)} 
-                className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"
+                className="text-[#6B6B74] hover:text-[#131316] font-bold text-lg"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
@@ -1048,7 +1048,7 @@ export default function CoachDashboardPage() {
                 { label: 'أيام التمرين', value: `${selectedClient.client.days_per_week} أيام في الأسبوع` },
               ].map((f) => (
                 <div key={f.label} className="bg-[#F4F4F5] rounded-xl p-3">
-                  <div className="text-[10px] font-bold text-[#7B7B84]">{f.label}</div>
+                  <div className="text-[10px] font-bold text-[#6B6B74]">{f.label}</div>
                   <div className="text-[12.5px] font-black text-[#131316] mt-0.5">{f.value}</div>
                 </div>
               ))}
@@ -1056,7 +1056,7 @@ export default function CoachDashboardPage() {
 
             {selectedClient.client.custom_macros && (
               <div className="bg-[#FFF0E9] border border-[#F0531B]/25 rounded-xl p-3">
-                <div className="text-[10px] font-bold text-[#7B7B84]">الخطة اللي ماشي عليها</div>
+                <div className="text-[10px] font-bold text-[#6B6B74]">الخطة اللي ماشي عليها</div>
                 <div className="text-[12.5px] font-black text-[#131316] mt-0.5">
                   {selectedClient.client.custom_macros.calories} سعرة · {selectedClient.client.custom_macros.protein_g} جم بروتين ·{' '}
                   {selectedClient.client.custom_macros.carbs_g} جم كارب · {selectedClient.client.custom_macros.fat_g} جم دهون
@@ -1067,16 +1067,16 @@ export default function CoachDashboardPage() {
             <div className="space-y-3">
               <h4 className="text-sm font-bold text-[#F0531B]">آخر المتابعات</h4>
               {selectedClient.recent_checkins.length === 0 ? (
-                <p className="text-xs text-[#7B7B84]">مفيش متابعات مسجلة لسه.</p>
+                <p className="text-xs text-[#6B6B74]">مفيش متابعات مسجلة لسه.</p>
               ) : (
                 <div className="space-y-2">
                   {selectedClient.recent_checkins.map((c) => (
                     <div key={c.id} className="bg-[#F4F4F5] p-3 rounded-xl border border-[#E9E9EB] flex items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-[#131316]">{c.weight_kg} كجم</span>
-                      <span className="text-[#7B7B84]">
+                      <span className="text-[#6B6B74]">
                         {typeof c.sleep_hours === 'number' ? `${c.sleep_hours} ساعات نوم` : 'مفيش بيانات نوم'}
                       </span>
-                      <span className="text-[#7B7B84] text-[10px]">{shortDate(c.logged_at)}</span>
+                      <span className="text-[#6B6B74] text-[10px]">{shortDate(c.logged_at)}</span>
                     </div>
                   ))}
                 </div>
@@ -1086,14 +1086,14 @@ export default function CoachDashboardPage() {
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-[#F0531B]">آخر التمارين المسجلة</h4>
               {selectedClient.recent_workouts.length === 0 ? (
-                <p className="text-xs text-[#7B7B84]">لم يسجل المتدرب أي تمارين بعد.</p>
+                <p className="text-xs text-[#6B6B74]">لم يسجل المتدرب أي تمارين بعد.</p>
               ) : (
                 <div className="space-y-2">
                   {selectedClient.recent_workouts.map((w: WorkoutLogEntry, idx: number) => (
                     <div key={idx} className="bg-[#F4F4F5] p-3 rounded-xl border border-[#E9E9EB] flex items-center justify-between text-xs">
                       <span className="font-bold text-[#131316]">{exerciseAr(w.exercise_name)}</span>
-                      <span className="text-[#7B7B84]">{w.actual_weight_kg} كجم × {w.actual_reps} عدة</span>
-                      <span className="text-[#7B7B84] text-[10px]">{shortDate(w.logged_at)}</span>
+                      <span className="text-[#6B6B74]">{w.actual_weight_kg} كجم × {w.actual_reps} عدة</span>
+                      <span className="text-[#6B6B74] text-[10px]">{shortDate(w.logged_at)}</span>
                     </div>
                   ))}
                 </div>
@@ -1113,7 +1113,7 @@ export default function CoachDashboardPage() {
               </h3>
               <button 
                 onClick={() => setAvatarModal(false)} 
-                className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"
+                className="text-[#6B6B74] hover:text-[#131316] font-bold text-lg"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
@@ -1133,7 +1133,7 @@ export default function CoachDashboardPage() {
               </div>
               <div className="space-y-1 text-center sm:text-right flex-1">
                 <p className="text-sm font-black text-[#131316]">معاينة صورتك المختارة</p>
-                <p className="text-xs text-[#7B7B84]">
+                <p className="text-xs text-[#6B6B74]">
                   يمكنك رفع صورة شخصية لك من جهازك (موبايل أو كمبيوتر) أو اختيار أفتار رياضي من المعرض أدناه.
                 </p>
                 <button
@@ -1150,7 +1150,7 @@ export default function CoachDashboardPage() {
             {/* Section 1: Upload from Device */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-[#7B7B84] uppercase tracking-wider flex items-center gap-2">
+                <label className="text-xs font-black text-[#6B6B74] uppercase tracking-wider flex items-center gap-2">
                   <span>رفع صورة من هاتفك أو جهازك</span>
                 </label>
               </div>
@@ -1170,13 +1170,13 @@ export default function CoachDashboardPage() {
               >
                 <span className="text-[#F0531B] group-hover:scale-105 transition-transform"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></span>
                 <span>اضغط هنا لاختيار صورة من هاتفك أو جهاز الكمبيوتر</span>
-                <span className="text-[11px] text-[#7B7B84] font-normal">كاميرا أو معرض الصور · JPG, PNG, WebP</span>
+                <span className="text-[11px] text-[#6B6B74] font-normal">كاميرا أو معرض الصور · JPG, PNG, WebP</span>
               </button>
             </div>
 
             {/* Section 2: Presets Grid */}
             <div className="space-y-3">
-              <label className="text-xs font-black text-[#7B7B84] uppercase tracking-wider flex items-center gap-2">
+              <label className="text-xs font-black text-[#6B6B74] uppercase tracking-wider flex items-center gap-2">
                     <span>أو اختر من الأفاتارات الرياضية الجاهزة للمدربين:</span>
               </label>
 
@@ -1207,7 +1207,7 @@ export default function CoachDashboardPage() {
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] font-bold text-[#7B7B84] truncate px-1">{preset.title}</p>
+                      <p className="text-[11px] font-bold text-[#6B6B74] truncate px-1">{preset.title}</p>
                     </button>
                   );
                 })}
@@ -1227,7 +1227,7 @@ export default function CoachDashboardPage() {
               <button
                 type="button"
                 onClick={() => setAvatarModal(false)}
-                className="px-5 py-3 bg-[#F4F4F5] hover:bg-[#F4F4F5] text-[#7B7B84] font-bold text-xs rounded-xl"
+                className="px-5 py-3 bg-[#F4F4F5] hover:bg-[#F4F4F5] text-[#6B6B74] font-bold text-xs rounded-xl"
               >
                 إلغاء
               </button>

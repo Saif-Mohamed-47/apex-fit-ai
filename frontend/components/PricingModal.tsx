@@ -23,8 +23,8 @@ export default function PricingModal({ defaultOpen = false }: { defaultOpen?: bo
         onClick={() => setIsOpen(true)}
         className="px-3.5 py-2.5 bg-[#FFF0E9] hover:bg-[#FFE1D4] text-[#F0531B] font-bold rounded-xl text-xs flex items-center gap-1.5 border border-[#F0531B]/25 transition-all shrink-0"
       >
-        <span className="hidden sm:inline">باقات الاشتراك والمدرب VIP</span>
-        <span className="sm:hidden">باقات VIP</span>
+        <span className="hidden sm:inline">باقات الاشتراك والكوتش</span>
+        <span className="sm:hidden">الباقات</span>
       </button>
 
       {isOpen && (
@@ -33,14 +33,14 @@ export default function PricingModal({ defaultOpen = false }: { defaultOpen?: bo
             <div className="flex items-center justify-between pb-4 border-b border-[#E9E9EB]">
               <div className="flex items-center gap-2.5">
                 <div>
-                  <h3 className="font-black text-xl text-[#131316]">باقات اشتراك Apex Fit AI</h3>
-                  <p className="text-xs text-[#7B7B84]">تعرّف على الباقات المتاحة قريباً</p>
+                  <h3 className="font-black text-xl text-[#131316]">باقات اشتراك أبيكس فيت</h3>
+                  <p className="text-xs text-[#6B6B74]">تعرّف على الباقات المتاحة قريباً</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="w-9 h-9 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#7B7B84] hover:text-[#131316] flex items-center justify-center font-bold text-lg transition-colors"
+                className="w-9 h-9 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#6B6B74] hover:text-[#131316] flex items-center justify-center font-bold text-lg transition-colors"
               >
                 ✕
               </button>
@@ -50,15 +50,15 @@ export default function PricingModal({ defaultOpen = false }: { defaultOpen?: bo
               <div className="bg-white rounded-2xl border border-[#E9E9EB] p-5 space-y-3">
                 <div className="flex justify-between items-start">
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFF0E9] text-[#F0531B] border border-[#E9E9EB]">
-                    باقة المحترفين (Pro)
+                    باقة المحترفين
                   </span>
                   <div className="text-right">
                     <span className="text-2xl font-black text-[#131316]">199</span>
-                    <span className="text-xs text-[#7B7B84] font-bold"> ج.م/شهر</span>
+                    <span className="text-xs text-[#6B6B74] font-bold"> ج.م/شهر</span>
                   </div>
                 </div>
-                <h4 className="font-black text-base text-[#131316]">Apex Pro Athlete</h4>
-                <ul className="space-y-2 text-xs text-[#7B7B84] pt-2 border-t border-[#E9E9EB]">
+                <h4 className="font-black text-base text-[#131316]">كوتش ذكي طول اليوم</h4>
+                <ul className="space-y-2 text-xs text-[#6B6B74] pt-2 border-t border-[#E9E9EB]">
                   <li className="flex items-center gap-2">
                     <span className="text-[#F0531B] font-bold">✓</span>
                     <span>كوتش ذكاء اصطناعي غير محدود 24/7</span>
@@ -77,15 +77,15 @@ export default function PricingModal({ defaultOpen = false }: { defaultOpen?: bo
               <div className="bg-white rounded-2xl border-2 border-[#F0531B]/40 p-5 space-y-3">
                 <div className="flex justify-between items-start">
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFF0E9] text-[#131316] border border-[#F0531B]/25">
-                    كوتش خاص VIP
+                    كوتش خاص
                   </span>
                   <div className="text-right">
                     <span className="text-2xl font-black text-[#131316]">499</span>
-                    <span className="text-xs text-[#7B7B84] font-bold"> ج.م/شهر</span>
+                    <span className="text-xs text-[#6B6B74] font-bold"> ج.م/شهر</span>
                   </div>
                 </div>
-                <h4 className="font-black text-base text-[#131316]">Private Coach 1-on-1</h4>
-                <ul className="space-y-2 text-xs text-[#7B7B84] pt-2 border-t border-[#E9E9EB]">
+                <h4 className="font-black text-base text-[#131316]">متابعة مباشرة مع مدرب</h4>
+                <ul className="space-y-2 text-xs text-[#6B6B74] pt-2 border-t border-[#E9E9EB]">
                   <li className="flex items-center gap-2">
                     <span className="text-[#F0531B] font-bold">✓</span>
                     <span>متابعة أسبوعية مع مدرب معتمد</span>
@@ -96,7 +96,7 @@ export default function PricingModal({ defaultOpen = false }: { defaultOpen?: bo
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="text-[#F0531B] font-bold">✓</span>
-                    <span>شامل كافة مميزات باقة Pro</span>
+                    <span>شاملة كل مميزات باقة المحترفين</span>
                   </li>
                 </ul>
               </div>
@@ -104,7 +104,7 @@ export default function PricingModal({ defaultOpen = false }: { defaultOpen?: bo
 
             <div className="bg-[#F4F4F5] border border-[#F0531B]/25 rounded-2xl p-4 text-center space-y-1.5">
               <p className="text-sm font-black text-[#131316]">الدفع لسه مش متاح</p>
-              <p className="text-xs text-[#7B7B84] leading-relaxed">
+              <p className="text-xs text-[#6B6B74] leading-relaxed">
                 بنجهّز طرق الدفع (فودافون كاش / إنستاباي). لحد ما تفتح، حسابك الحالي شغال زي ما هو، ومفيش أي مبلغ هيتخصم.
               </p>
             </div>

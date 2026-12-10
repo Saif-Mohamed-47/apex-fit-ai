@@ -68,7 +68,7 @@ export default function WorkoutLogger({ exercise_name }: { exercise_name: string
     <div className="bg-white border border-[#E9E9EB] rounded-2xl p-4 space-y-3.5">
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-[13px] font-black text-[#131316]">سجّل مجموعاتك</h4>
-        <span className="text-[11px] font-bold text-[#7B7B84]">المجموعة {setNumber}</span>
+        <span className="text-[11px] font-bold text-[#6B6B74]">المجموعة {setNumber}</span>
       </div>
 
       {showGuidance && (
@@ -82,7 +82,7 @@ export default function WorkoutLogger({ exercise_name }: { exercise_name: string
             ) : null}
           </div>
           {recommendation?.reasoning && (
-            <p className="text-[11.5px] text-[#7B7B84] leading-relaxed">{recommendation.reasoning}</p>
+            <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">{recommendation.reasoning}</p>
           )}
         </div>
       )}
@@ -90,7 +90,7 @@ export default function WorkoutLogger({ exercise_name }: { exercise_name: string
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="grid grid-cols-2 gap-2.5 min-w-0">
           <label className="block min-w-0">
-            <span className="block text-[11px] font-bold text-[#7B7B84] mb-1">الوزن (كجم)</span>
+            <span className="block text-[11px] font-bold text-[#6B6B74] mb-1">الوزن (كجم)</span>
             <input
               type="number"
               inputMode="decimal"
@@ -104,7 +104,7 @@ export default function WorkoutLogger({ exercise_name }: { exercise_name: string
             />
           </label>
           <label className="block min-w-0">
-            <span className="block text-[11px] font-bold text-[#7B7B84] mb-1">التكرارات</span>
+            <span className="block text-[11px] font-bold text-[#6B6B74] mb-1">التكرارات</span>
             <input
               type="number"
               inputMode="numeric"
@@ -120,7 +120,7 @@ export default function WorkoutLogger({ exercise_name }: { exercise_name: string
         </div>
 
         <div>
-          <span className="block text-[11px] font-bold text-[#7B7B84] mb-1">المجموعة كانت إزاي</span>
+          <span className="block text-[11px] font-bold text-[#6B6B74] mb-1">المجموعة كانت إزاي</span>
           <div className="grid grid-cols-4 gap-1.5">
             {DIFFICULTY_OPTIONS.map((option) => (
               <button
@@ -130,7 +130,7 @@ export default function WorkoutLogger({ exercise_name }: { exercise_name: string
                 className={`py-2 rounded-xl text-[11.5px] font-bold border transition-colors ${
                   difficulty === option.id
                     ? 'bg-white text-[#131316] border-[#131316]'
-                    : 'bg-[#F4F4F5] text-[#7B7B84] border-transparent'
+                    : 'bg-[#F4F4F5] text-[#6B6B74] border-transparent'
                 }`}
               >
                 {option.label}

@@ -79,7 +79,7 @@ export default function ExportPlanPdfButton({
             <div className="no-print flex flex-col gap-3 pb-4 border-b border-[#E9E9EB] sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h3 className="font-black text-base sm:text-lg text-[#131316]">معاينة ملف الخطة</h3>
-                <p className="text-[11.5px] text-[#7B7B84] mt-0.5">احفظ نسختك المطبوعة أو حمّلها على موبايلك بضغطة واحدة</p>
+                <p className="text-[11.5px] text-[#6B6B74] mt-0.5">احفظ نسختك المطبوعة أو حمّلها على موبايلك بضغطة واحدة</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -98,7 +98,7 @@ export default function ExportPlanPdfButton({
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="إغلاق"
-                  className="w-9 h-9 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#7B7B84] hover:text-[#131316] flex items-center justify-center transition-colors shrink-0"
+                  className="w-9 h-9 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#6B6B74] hover:text-[#131316] flex items-center justify-center transition-colors shrink-0"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                     <path d="M18 6 6 18" />
@@ -123,7 +123,7 @@ export default function ExportPlanPdfButton({
                 <h2 className="text-lg sm:text-2xl font-black text-[#131316] mt-1.5 leading-snug">
                   برنامجك التدريبي والغذائي
                 </h2>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#7B7B84] mt-2">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#6B6B74] mt-2">
                   <span>تاريخ الإصدار: {todayDateStr}</span>
                   <span>كود المتدرب: {user?.id || 101}</span>
                 </div>
@@ -132,19 +132,19 @@ export default function ExportPlanPdfButton({
               {/* Athlete card */}
               <div className="bg-white rounded-xl border border-[#E9E9EB] px-3.5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <p className="text-[10px] text-[#7B7B84] font-bold">المتدرب</p>
+                  <p className="text-[10px] text-[#6B6B74] font-bold">المتدرب</p>
                   <p className="text-[12.5px] font-bold text-[#131316] mt-0.5 truncate">{athleteName}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#7B7B84] font-bold">الوزن</p>
+                  <p className="text-[10px] text-[#6B6B74] font-bold">الوزن</p>
                   <p className="text-[12.5px] font-bold text-[#131316] mt-0.5">{user?.weight_kg || 80} كجم</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#7B7B84] font-bold">الطول</p>
+                  <p className="text-[10px] text-[#6B6B74] font-bold">الطول</p>
                   <p className="text-[12.5px] font-bold text-[#131316] mt-0.5">{user?.height_cm || 178} سم</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#7B7B84] font-bold">الهدف</p>
+                  <p className="text-[10px] text-[#6B6B74] font-bold">الهدف</p>
                   <p className="text-[12.5px] font-bold text-[#131316] mt-0.5">{GOAL_AR[user?.goal ?? ''] || 'تنشيف'}</p>
                 </div>
               </div>
@@ -154,7 +154,7 @@ export default function ExportPlanPdfButton({
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="font-black text-[13.5px] text-[#131316]">السعرات والماكروز اليومية</h4>
                   {isOverridden && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#7B7B84] border border-[#E9E9EB] whitespace-nowrap">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#6B6B74] border border-[#E9E9EB] whitespace-nowrap">
                       معدّلة من الكوتش
                     </span>
                   )}
@@ -163,32 +163,32 @@ export default function ExportPlanPdfButton({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div className="bg-white p-3 rounded-xl border border-[#F0531B]/30 text-center">
                     <p className="text-xl font-black text-[#F0531B]">{targetCalories}</p>
-                    <p className="text-[10px] font-bold text-[#7B7B84] mt-0.5">سعرة حرارية</p>
+                    <p className="text-[10px] font-bold text-[#6B6B74] mt-0.5">سعرة حرارية</p>
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-[#E9E9EB] text-center">
                     <p className="text-xl font-black text-[#131316]">{proteinG}<span className="text-xs"> جم</span></p>
-                    <p className="text-[10px] font-bold text-[#7B7B84] mt-0.5">بروتين</p>
+                    <p className="text-[10px] font-bold text-[#6B6B74] mt-0.5">بروتين</p>
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-[#E9E9EB] text-center">
                     <p className="text-xl font-black text-[#131316]">{carbsG}<span className="text-xs"> جم</span></p>
-                    <p className="text-[10px] font-bold text-[#7B7B84] mt-0.5">كارب</p>
+                    <p className="text-[10px] font-bold text-[#6B6B74] mt-0.5">كارب</p>
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-[#E9E9EB] text-center">
                     <p className="text-xl font-black text-[#131316]">{fatG}<span className="text-xs"> جم</span></p>
-                    <p className="text-[10px] font-bold text-[#7B7B84] mt-0.5">دهون</p>
+                    <p className="text-[10px] font-bold text-[#6B6B74] mt-0.5">دهون</p>
                   </div>
                 </div>
 
                 <div className="bg-white rounded-xl border border-[#E9E9EB] px-3.5 py-3 space-y-2">
                   <div className="flex gap-2 items-start">
                     <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-[#F0531B] shrink-0" />
-                    <p className="text-[11.5px] text-[#7B7B84] leading-relaxed">
+                    <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
                       <strong className="text-[#131316]">توزيع الوجبات:</strong> 3 وجبات رئيسية ووجبة سناك بعد التمرين، مع 30 إلى 40 جم بروتين في كل وجبة.
                     </p>
                   </div>
                   <div className="flex gap-2 items-start">
                     <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-[#F0531B] shrink-0" />
-                    <p className="text-[11.5px] text-[#7B7B84] leading-relaxed">
+                    <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
                       <strong className="text-[#131316]">شرب الماء:</strong> من 3.5 إلى 4 لتر في اليوم لضمان كفاءة الحرق ونقل المغذيات.
                     </p>
                   </div>
@@ -201,10 +201,10 @@ export default function ExportPlanPdfButton({
                   <div className="min-w-0">
                     <h4 className="font-black text-[13.5px] text-[#131316]">جدول التمارين</h4>
                     {splitName && (
-                      <p className="text-[10.5px] text-[#7B7B84] mt-0.5">{splitAr(splitName)}</p>
+                      <p className="text-[10.5px] text-[#6B6B74] mt-0.5">{splitAr(splitName)}</p>
                     )}
                   </div>
-                  <span className="text-[10.5px] text-[#7B7B84] font-bold whitespace-nowrap shrink-0 pt-1">{daysLabel}</span>
+                  <span className="text-[10.5px] text-[#6B6B74] font-bold whitespace-nowrap shrink-0 pt-1">{daysLabel}</span>
                 </div>
 
                 <div className="space-y-2.5">
@@ -219,10 +219,10 @@ export default function ExportPlanPdfButton({
                               اليوم {dIdx + 1}: {label.title}
                             </p>
                             {(label.muscles || focus) && (
-                              <p className="text-[10.5px] text-[#7B7B84] mt-0.5">{label.muscles || focus}</p>
+                              <p className="text-[10.5px] text-[#6B6B74] mt-0.5">{label.muscles || focus}</p>
                             )}
                           </div>
-                          <span className="text-[10.5px] text-[#7B7B84] font-bold whitespace-nowrap shrink-0">
+                          <span className="text-[10.5px] text-[#6B6B74] font-bold whitespace-nowrap shrink-0">
                             {day.exercises?.length || 0} تمارين
                           </span>
                         </div>
@@ -231,11 +231,11 @@ export default function ExportPlanPdfButton({
                           {day.exercises?.map((ex: ExerciseEntry, eIdx: number) => (
                             <div key={eIdx} className="px-3.5 py-2.5">
                               <p className="text-[12px] font-bold text-[#131316] leading-snug">{exerciseAr(ex.exercise_name)}</p>
-                              <p className="text-[10.5px] text-[#7B7B84] mt-0.5">
+                              <p className="text-[10.5px] text-[#6B6B74] mt-0.5">
                                 {setsRepsAr(ex.sets_reps)} · {muscleAr(ex.target_muscle)}
                               </p>
                               {ex.alternative && arabicOnly(ex.alternative) && (
-                                <p className="text-[10.5px] text-[#7B7B84] mt-0.5">
+                                <p className="text-[10.5px] text-[#6B6B74] mt-0.5">
                                   <span className="font-bold text-[#131316]">بديل:</span> {arabicOnly(ex.alternative)}
                                 </p>
                               )}
@@ -251,7 +251,7 @@ export default function ExportPlanPdfButton({
               {/* Section 3: Recovery */}
               <div className="bg-white border border-[#E9E9EB] rounded-xl px-3.5 py-3 space-y-2">
                 <p className="font-black text-[12.5px] text-[#131316]">وصايا الكوتش للاستشفاء</p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] text-[#7B7B84] leading-relaxed">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] text-[#6B6B74] leading-relaxed">
                   <p><strong className="text-[#131316]">النوم:</strong> من 7 إلى 8 ساعات ونصف كل ليلة.</p>
                   <p><strong className="text-[#131316]">الزيادة:</strong> زود وزناً أو تكراراً واحداً كل أسبوع فقط.</p>
                   <p><strong className="text-[#131316]">الراحة:</strong> من 90 إلى 120 ثانية بين المجموعات.</p>
@@ -259,7 +259,7 @@ export default function ExportPlanPdfButton({
               </div>
 
               {/* Document Footer */}
-              <div className="pt-3 border-t border-[#E9E9EB] flex items-center justify-between gap-2 text-[10px] text-[#7B7B84]">
+              <div className="pt-3 border-t border-[#E9E9EB] flex items-center justify-between gap-2 text-[10px] text-[#6B6B74]">
                 <span>أبيكس فيت</span>
                 <span>خطة صادرة من كوتش أبيكس</span>
               </div>

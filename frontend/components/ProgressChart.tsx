@@ -71,7 +71,7 @@ export default function ProgressChart({ exercise_name }: { exercise_name: string
 
   if (loading) {
     return (
-      <div className="bg-white border border-[#E9E9EB] rounded-2xl p-4 text-[11.5px] text-[#7B7B84]">
+      <div className="bg-white border border-[#E9E9EB] rounded-2xl p-4 text-[11.5px] text-[#6B6B74]">
         بنجيب بيانات تقدمك...
       </div>
     );
@@ -81,7 +81,7 @@ export default function ProgressChart({ exercise_name }: { exercise_name: string
     return (
       <div className="bg-white border border-[#E9E9EB] rounded-2xl p-4">
         <p className="text-[12.5px] font-black text-[#131316]">{title}</p>
-        <p className="text-[11.5px] text-[#7B7B84] mt-1 leading-relaxed">
+        <p className="text-[11.5px] text-[#6B6B74] mt-1 leading-relaxed">
           لسه مفيش أوزان مسجلة للتمرين ده. سجّل مجموعتين تلاتة وهتشوف تقدمك هنا.
         </p>
       </div>
@@ -93,7 +93,7 @@ export default function ProgressChart({ exercise_name }: { exercise_name: string
       <div className="flex items-start justify-between gap-2 mb-1">
         <div className="min-w-0">
           <p className="text-[12.5px] font-black text-[#131316]">{title}</p>
-          <p className="text-[11px] text-[#7B7B84] mt-0.5">أعلى وزن في كل مجموعة مسجلة</p>
+          <p className="text-[11px] text-[#6B6B74] mt-0.5">أعلى وزن في كل مجموعة مسجلة</p>
         </div>
         <span className="text-[11px] font-black text-[#131316] bg-[#F4F4F5] rounded-lg px-2 py-1 whitespace-nowrap shrink-0">
           أحسن وزن {best} كجم
@@ -107,8 +107,8 @@ export default function ProgressChart({ exercise_name }: { exercise_name: string
             <XAxis
               dataKey="date"
               tickFormatter={shortDate}
-              stroke="#7B7B84"
-              tick={{ fontSize: 10.5, fill: '#7B7B84' }}
+              stroke="#6B6B74"
+              tick={{ fontSize: 10.5, fill: '#6B6B74' }}
               tickLine={false}
               axisLine={{ stroke: '#E9E9EB' }}
               reversed
@@ -116,8 +116,8 @@ export default function ProgressChart({ exercise_name }: { exercise_name: string
             />
             <YAxis
               orientation="right"
-              stroke="#7B7B84"
-              tick={{ fontSize: 10.5, fill: '#7B7B84' }}
+              stroke="#6B6B74"
+              tick={{ fontSize: 10.5, fill: '#6B6B74' }}
               tickLine={false}
               axisLine={false}
               width={34}
@@ -132,7 +132,7 @@ export default function ProgressChart({ exercise_name }: { exercise_name: string
                 fontSize: 11.5,
                 boxShadow: '0 6px 20px rgba(19,19,22,0.08)',
               }}
-              labelStyle={{ color: '#7B7B84', fontWeight: 700 }}
+              labelStyle={{ color: '#6B6B74', fontWeight: 700 }}
               itemStyle={{ color: '#131316', fontWeight: 700 }}
               labelFormatter={(label) => shortDate(String(label))}
               formatter={(value) => [`${value} كجم`, 'أعلى وزن'] as [string, string]}

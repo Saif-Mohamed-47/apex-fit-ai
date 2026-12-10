@@ -113,7 +113,7 @@ export default function LevelPreview({ state, math }: { state: 'measured' | 'est
           startOpen={math}
         />
         {logged.length > 0 && (
-          <div className="rounded-2xl bg-white border border-[#E9E9EB] p-4 text-[11.5px] text-[#7B7B84]">
+          <div className="rounded-2xl bg-white border border-[#E9E9EB] p-4 text-[11.5px] text-[#6B6B74]">
             سجل:{' '}
             {logged.map((l) => (
               <span key={l} className="text-[#131316] font-bold"> {l} </span>

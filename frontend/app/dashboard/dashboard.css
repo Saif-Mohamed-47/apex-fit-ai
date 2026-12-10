@@ -7,7 +7,7 @@
   --d-surface: #f4f4f5;
   --d-line: #e9e9eb;
   --d-ink: #131316;
-  --d-muted: #7b7b84;
+  --d-muted: #6b6b74;
   --d-primary: #f0531b;
   --d-primary-soft: #fff0e9;
   --d-dark: #15161a;
@@ -872,22 +872,35 @@ body:has(.apx) {
 
 @media (min-width: 960px) {
   .apx-authgrid {
-    grid-template-columns: 1fr 420px;
-    align-items: center;
-    gap: 44px;
-    padding-top: 20px;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 48px;
+    padding-top: 24px;
+    min-height: calc(100vh - 170px);
   }
 
   .apx-authhero {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .apx-wrap-auth {
-    max-width: 1080px;
+    max-width: 1040px;
   }
 
   .apx-authform {
-    max-width: 420px;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* One button size everywhere: the desktop login button used to read lighter
+     than the mobile one because it sat in a narrower column. */
+  .apx-btn {
+    font-size: 16px;
+    padding: 17px;
   }
 }
 
@@ -900,5 +913,112 @@ body:has(.apx) {
 @media (min-width: 560px) {
   .apx-grid2 {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* =======================================================================
+   Desktop layout: equal columns, and no dead band under the short one.
+   ======================================================================= */
+
+/* Onboarding — the form is one column on a phone and two on a wide screen:
+   the details card on one side, account type and the submit beside it. */
+.apx-onb-form {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .apx-wrap-onb {
+    max-width: 980px;
+  }
+
+  .apx-onb-form {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+    align-items: start;
+    margin-top: 18px;
+  }
+
+  .apx-onb-form > .apx-card {
+    margin-top: 0;
+  }
+
+  .apx-onb-form > .apx-card:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .apx-onb-form > .apx-card:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .apx-onb-form > .apx-btn {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Check-in — the form and the past reports sit side by side and start at the
+   same line, so neither column stops short of the other. */
+.apx-wrap-checkin {
+  max-width: 520px;
+}
+
+.apx-checkin-cols {
+  margin-top: 16px;
+}
+
+@media (min-width: 900px) {
+  .apx-wrap-checkin {
+    max-width: 960px;
+  }
+
+  .apx-checkin-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+}
+
+/* Food log — two equal columns laid out in two rows: what you typed beside
+   the day's remainder, and what we understood beside what is already logged.
+   Every cell starts at the same line, so no column stops short of the other. */
+@media (min-width: 1024px) {
+  .apx-food-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .apx-food-grid > .fc-input {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .apx-food-grid > .fc-sum {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .apx-food-grid > .fc-draft {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .apx-food-grid > .fc-meals {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .apx-food-grid > .fc-draft:empty {
+    display: none;
+  }
+
+  .apx-food-grid > .fc-meals > div {
+    margin-top: 0;
   }
 }

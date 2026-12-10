@@ -92,7 +92,7 @@ export default function CheckInPage() {
 
   return (
     <div className="apx" dir="rtl" lang="ar">
-      <div className="apx-wrap">
+      <div className="apx-wrap apx-wrap-checkin">
         <div className="apx-row" style={{ padding: '20px 0 6px' }}>
           <Link href="/dashboard" className="apx-link" style={{ textDecoration: 'none' }}>
             رجوع للوحة
@@ -106,7 +106,8 @@ export default function CheckInPage() {
         <h1 className="apx-h1">تقرير الأسبوع</h1>
         <p className="apx-sub">وزن، نوم، وطاقة. الأرقام دي بتحدّث خطتك وتوصل للكوتش.</p>
 
-        <form onSubmit={handleSubmit} style={{ marginTop: 16 }}>
+        <div className="apx-checkin-cols">
+        <form onSubmit={handleSubmit} style={{ marginTop: 0 }}>
           <div className="apx-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="apx-grid2">
               <div>
@@ -160,7 +161,7 @@ export default function CheckInPage() {
               <label className="apx-label">ملاحظات للكوتش</label>
               <textarea
                 rows={3}
-                placeholder="إحساسك إيه الأسبوع ده؟ أي وجع، صعوبة في الأكل، أو رقم جديد؟"
+                placeholder="إحساسك إيه الأسبوع ده؟"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="apx-input"
@@ -191,7 +192,8 @@ export default function CheckInPage() {
           </div>
         </form>
 
-        <div className="dash-section-title" style={{ margin: '28px 2px 12px' }}>
+        <div className="apx-checkin-side">
+        <div className="dash-section-title" style={{ margin: '0 2px 12px' }}>
           تقاريرك السابقة
         </div>
 
@@ -218,6 +220,8 @@ export default function CheckInPage() {
             ))}
           </div>
         )}
+        </div>
+        </div>
       </div>
     </div>
   );

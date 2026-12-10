@@ -32,7 +32,7 @@ export default function WarmUpCalculator() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-[#F0531B]"><path d="M12 3c2.5 3 4.5 4.6 4.5 8a4.5 4.5 0 0 1-9 0c0-1.6.6-2.7 1.4-3.6.4 1.4 1 2 1.9 2.3-.2-2.4.6-4.8 1.2-6.7Z"/></svg>
           <div>
             <h4 className="font-bold text-[15px] text-[#131316]">هرم التسخين</h4>
-            <p className="text-[11.5px] text-[#7B7B84] mt-0.5">احسب أوزان التسخين قبل التمرين</p>
+            <p className="text-[11.5px] text-[#6B6B74] mt-0.5">احسب أوزان التسخين قبل التمرين</p>
           </div>
         </div>
 
@@ -48,7 +48,7 @@ export default function WarmUpCalculator() {
         <div className="space-y-4 pt-3 border-t border-[#E9E9EB]">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-[#7B7B84] font-bold mb-1">الوزن الشغال (كجم)</label>
+              <label className="block text-[11px] text-[#6B6B74] font-bold mb-1">الوزن الشغال (كجم)</label>
               <input
                 type="number"
                 value={workingWeight}
@@ -57,7 +57,7 @@ export default function WarmUpCalculator() {
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#7B7B84] font-bold mb-1">وزن البار (كجم)</label>
+              <label className="block text-[11px] text-[#6B6B74] font-bold mb-1">وزن البار (كجم)</label>
               <input
                 type="number"
                 value={barWeight}
@@ -68,7 +68,7 @@ export default function WarmUpCalculator() {
           </div>
 
           <div className="space-y-2">
-            <p className="text-[11.5px] font-bold text-[#7B7B84]">التسخين المقترح</p>
+            <p className="text-[11.5px] font-bold text-[#6B6B74]">التسخين المقترح</p>
             {warmupSets.map((s, idx) => (
               <div
                 key={idx}
@@ -80,10 +80,10 @@ export default function WarmUpCalculator() {
                   </span>
                   <div>
                     <span className="font-bold text-[#131316] text-sm">{s.weight} كجم</span>
-                    <span className="text-[#7B7B84] ms-2">× {s.reps} تكرار</span>
+                    <span className="text-[#6B6B74] ms-2">× {s.reps} تكرار</span>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 bg-white text-[#7B7B84] rounded text-[10px]">{s.pct}</span>
+                <span className="px-2 py-0.5 bg-white text-[#6B6B74] rounded text-[10px]">{s.pct}</span>
               </div>
             ))}
           </div>

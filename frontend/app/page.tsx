@@ -6,7 +6,7 @@ import Link from 'next/link';
 import ApexLogo from '@/components/ApexLogo';
 
 const INK = '#131316';
-const MUTED = '#7B7B84';
+const MUTED = '#6B6B74';
 const PRIMARY = '#F0531B';
 const LINE = '#E9E9EB';
 
@@ -846,12 +846,6 @@ export default function LandingPage() {
 
             {/* Pro */}
             <div className="rounded-2xl border-2 p-5 flex flex-col justify-between gap-6 relative" style={{ borderColor: PRIMARY }}>
-              <span
-                className="absolute -top-3 right-5 px-3 py-1 rounded-full text-[10.5px] font-black text-white"
-                style={{ backgroundColor: PRIMARY }}
-              >
-                الأكثر طلباً
-              </span>
               <div className="space-y-3">
                 <span className="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold" style={{ backgroundColor: '#FFF0E9', color: PRIMARY }}>
                   باقة المحترفين

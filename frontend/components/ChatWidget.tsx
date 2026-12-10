@@ -61,7 +61,7 @@ const VerifiedTargetsCard = ({ targets }: { targets: VerifiedTargets }) => (
       <span className="w-1.5 h-1.5 rounded-full bg-[#F0531B]" />
       أرقامك المعتمدة
     </div>
-    <div className="grid grid-cols-2 gap-1.5 text-[#7B7B84]">
+    <div className="grid grid-cols-2 gap-1.5 text-[#6B6B74]">
       <div>
         <span>بروتين: </span>
         <strong className="text-[#131316]">{targets.protein_g} جم</strong>
@@ -339,7 +339,7 @@ export default function ChatWidget({
             <span className="w-1.5 h-1.5 rounded-full bg-[#F0531B]" />
             <span className="text-[11.5px] font-black text-[#131316]">متصل</span>
           </div>
-          <span className="text-[10px] text-[#7B7B84] block mt-1">
+          <span className="text-[10px] text-[#6B6B74] block mt-1">
             {isQuotaExceeded ? 'انتهت كوتة الرسائل النهاردة' : 'اضغط للتحدث مع الكوتش'}
           </span>
         </div>
@@ -360,7 +360,7 @@ export default function ChatWidget({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 text-[10px] text-[#7B7B84]">
+                <span className="inline-flex items-center gap-1 text-[10px] text-[#6B6B74]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#F0531B]" />
                   متصل دلوقتي
                 </span>
@@ -371,7 +371,7 @@ export default function ChatWidget({
                 ) : (
                   <span
                     className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap ${
-                      remainingQuota === 0 ? 'bg-[#131316] text-white' : 'bg-[#F4F4F5] text-[#7B7B84]'
+                      remainingQuota === 0 ? 'bg-[#131316] text-white' : 'bg-[#F4F4F5] text-[#6B6B74]'
                     }`}
                   >
                     كوتة النهاردة {remainingQuota}/{effectiveLimit === Infinity ? 5 : effectiveLimit}
@@ -383,7 +383,7 @@ export default function ChatWidget({
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="w-8 h-8 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#7B7B84] hover:text-[#131316] flex items-center justify-center transition-colors shrink-0"
+            className="w-8 h-8 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#6B6B74] hover:text-[#131316] flex items-center justify-center transition-colors shrink-0"
             aria-label="إغلاق المحادثة"
           >
             <CloseIcon />
@@ -406,7 +406,7 @@ export default function ChatWidget({
               </div>
 
               <div className="space-y-1.5 pt-1">
-                <p className="text-[10.5px] font-bold text-[#7B7B84]">اسأل بسرعة</p>
+                <p className="text-[10.5px] font-bold text-[#6B6B74]">اسأل بسرعة</p>
                 <div className="flex flex-col gap-1.5">
                   {quickPrompts.map((prompt, idx) => (
                     <button

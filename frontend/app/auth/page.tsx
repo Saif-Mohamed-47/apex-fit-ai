@@ -211,7 +211,7 @@ export default function AuthPage() {
           <div className="apx-authform">
             {!isSupabaseConfigured() && (
               <div className="apx-err" style={{ marginBottom: 12 }}>
-                إعدادات الدخول ناقصة على السيرفر (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY). الشاشة دي مش هتشتغل غير لما يتظبطوا.
+                إعدادات الدخول ناقصة على السيرفر. الشاشة دي مش هتشتغل غير لما تتظبط.
               </div>
             )}
 

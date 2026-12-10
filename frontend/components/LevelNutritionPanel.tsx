@@ -129,8 +129,8 @@ const lastSessionLabel = (v: number | null) => {
 function Row({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <span className="text-[11.5px] text-[#7B7B84]">{label}</span>
-      <span className={`text-[12.5px] font-bold ${muted ? 'text-[#7B7B84]' : 'text-[#131316]'}`}>{value}</span>
+      <span className="text-[11.5px] text-[#6B6B74]">{label}</span>
+      <span className={`text-[12.5px] font-bold ${muted ? 'text-[#6B6B74]' : 'text-[#131316]'}`}>{value}</span>
     </div>
   );
 }
@@ -184,19 +184,19 @@ export default function LevelNutritionPanel({
       <section className="rounded-3xl border border-[#E9E9EB] bg-white p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold text-[#7B7B84]">مستواك</p>
+            <p className="text-[11px] font-bold text-[#6B6B74]">مستواك</p>
             <p className="text-2xl font-black text-[#131316] mt-0.5">{LEVEL_AR[level.level] || level.level}</p>
           </div>
           <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${
             level.basis === 'time+strength'
               ? 'bg-[#FFF0E9] text-[#F0531B]'
-              : 'bg-[#F4F4F5] text-[#7B7B84]'
+              : 'bg-[#F4F4F5] text-[#6B6B74]'
           }`}>
             {level.basis === 'time+strength' ? 'من وقتك وأوزانك' : 'من وقت التمرين بس'}
           </span>
         </div>
 
-        <p className="mt-2 text-[12px] leading-relaxed text-[#7B7B84]">
+        <p className="mt-2 text-[12px] leading-relaxed text-[#6B6B74]">
           {level.basis === 'time+strength'
             ? 'المستوى ده اتحسب من مدة تمرينك ومن الأوزان اللي سجلتها.'
             : 'المستوى ده اتحسب من مدة تمرينك بس، لأن لسه مفيش أوزان مسجلة تتقاس عليها.'}
@@ -227,7 +227,7 @@ export default function LevelNutritionPanel({
         {level.notes.length > 0 && (
           <ul className="mt-3 space-y-1">
             {level.notes.map((line) => (
-              <li key={line} className="text-[11.5px] text-[#7B7B84] leading-relaxed">{line}</li>
+              <li key={line} className="text-[11.5px] text-[#6B6B74] leading-relaxed">{line}</li>
             ))}
           </ul>
         )}
@@ -237,13 +237,13 @@ export default function LevelNutritionPanel({
       <section className="rounded-3xl border border-[#E9E9EB] bg-white p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold text-[#7B7B84]">هدف السعرات</p>
+            <p className="text-[11px] font-bold text-[#6B6B74]">هدف السعرات</p>
             <p className="text-3xl font-black text-[#131316] mt-0.5">
-              {n(nutrition.target_calories)} <span className="text-sm font-bold text-[#7B7B84]">كالوري</span>
+              {n(nutrition.target_calories)} <span className="text-sm font-bold text-[#6B6B74]">كالوري</span>
             </p>
           </div>
           <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-            calc.expenditure_source === 'measured' ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#7B7B84]'
+            calc.expenditure_source === 'measured' ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#6B6B74]'
           }`}>
             {calc.expenditure_source === 'measured' ? 'بالقياس' : 'بالمعادلة'}
           </span>
@@ -256,7 +256,7 @@ export default function LevelNutritionPanel({
             { label: 'دهون', value: nutrition.fat_g },
           ].map((m) => (
             <div key={m.label} className="rounded-xl bg-[#F4F4F5] px-3 py-2">
-              <p className="text-[10.5px] text-[#7B7B84]">{m.label}</p>
+              <p className="text-[10.5px] text-[#6B6B74]">{m.label}</p>
               <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{m.value} جم</p>
             </div>
           ))}
@@ -265,7 +265,7 @@ export default function LevelNutritionPanel({
         {nutrition.notes.length > 0 && (
           <ul className="mt-3 space-y-1">
             {nutrition.notes.map((line) => (
-              <li key={line} className="text-[11.5px] text-[#7B7B84] leading-relaxed">{line}</li>
+              <li key={line} className="text-[11.5px] text-[#6B6B74] leading-relaxed">{line}</li>
             ))}
           </ul>
         )}
@@ -310,13 +310,13 @@ export default function LevelNutritionPanel({
 
       {/* Expenditure state */}
       <section className="rounded-3xl border border-[#E9E9EB] bg-white p-5 sm:p-6">
-        <p className="text-[11px] font-bold text-[#7B7B84]">حرقك</p>
+        <p className="text-[11px] font-bold text-[#6B6B74]">حرقك</p>
         {measured ? (
           <>
             <p className="text-2xl font-black text-[#131316] mt-0.5">
-              {n(ex.expenditure_kcal as number)} <span className="text-sm font-bold text-[#7B7B84]">كالوري في اليوم</span>
+              {n(ex.expenditure_kcal as number)} <span className="text-sm font-bold text-[#6B6B74]">كالوري في اليوم</span>
             </p>
-            <p className="mt-2 text-[12px] leading-relaxed text-[#7B7B84]">{ex.confidence_note}</p>
+            <p className="mt-2 text-[12px] leading-relaxed text-[#6B6B74]">{ex.confidence_note}</p>
             <div className="mt-3 divide-y divide-[#E9E9EB] border-t border-[#E9E9EB]">
               <Row label="قياسات الوزن" value={`${ex.weight_entries} في ${ex.window_days} يوم`} />
               <Row label="المدة بين أول وآخر قياس" value={`${ex.span_days} يوم`} />
@@ -333,13 +333,13 @@ export default function LevelNutritionPanel({
         ) : (
           <>
             <p className="text-2xl font-black text-[#131316] mt-0.5">لسه بالمعادلة</p>
-            <p className="mt-2 text-[12px] leading-relaxed text-[#7B7B84]">{ex.confidence_note}</p>
+            <p className="mt-2 text-[12px] leading-relaxed text-[#6B6B74]">{ex.confidence_note}</p>
             {ex.missing.length > 0 && (
               <div className="mt-3 rounded-2xl bg-[#F4F4F5] px-4 py-3">
                 <p className="text-[11px] font-bold text-[#131316] mb-1.5">اللي ناقص عشان نقيسك</p>
                 <ul className="apx-missing-list space-y-1">
                   {ex.missing.map((line) => (
-                    <li key={line} className="text-[11.5px] text-[#7B7B84] leading-relaxed">{line}</li>
+                    <li key={line} className="text-[11.5px] text-[#6B6B74] leading-relaxed">{line}</li>
                   ))}
                 </ul>
               </div>
@@ -349,7 +349,7 @@ export default function LevelNutritionPanel({
         {ex.notes.length > 0 && (
           <ul className="mt-3 space-y-1">
             {ex.notes.map((line) => (
-              <li key={line} className="text-[11px] text-[#7B7B84] leading-relaxed">{line}</li>
+              <li key={line} className="text-[11px] text-[#6B6B74] leading-relaxed">{line}</li>
             ))}
           </ul>
         )}
@@ -357,7 +357,7 @@ export default function LevelNutritionPanel({
 
       {/* Weight entry */}
       <section className="rounded-3xl border border-[#E9E9EB] bg-white p-5 sm:p-6">
-        <p className="text-[11px] font-bold text-[#7B7B84]">سجّل وزنك</p>
+        <p className="text-[11px] font-bold text-[#6B6B74]">سجّل وزنك</p>
         <div className="mt-2 flex flex-col sm:flex-row gap-2">
           <input
             type="number"
@@ -366,7 +366,7 @@ export default function LevelNutritionPanel({
             value={weight}
             onChange={(e) => { setWeight(e.target.value); setRefusal(null); setSaved(false); }}
             placeholder="الوزن بالكجم"
-            className="flex-1 min-w-0 rounded-xl border border-[#E9E9EB] bg-white px-4 py-2.5 text-[12.5px] text-[#131316] placeholder:text-[#7B7B84] focus:ring-2 focus:ring-[#F0531B]/25 outline-none"
+            className="flex-1 min-w-0 rounded-xl border border-[#E9E9EB] bg-white px-4 py-2.5 text-[12.5px] text-[#131316] placeholder:text-[#6B6B74] focus:ring-2 focus:ring-[#F0531B]/25 outline-none"
           />
           <label className="relative shrink-0 cursor-pointer rounded-xl border border-[#E9E9EB] bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#131316] hover:border-[#F0531B]/40 transition-colors">
             <span className="pointer-events-none whitespace-nowrap">{dayLabel(day)}</span>

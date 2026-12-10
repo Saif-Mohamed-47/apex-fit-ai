@@ -7,7 +7,7 @@ import { toast } from 'react-hot-toast';
 const FIELD =
   'w-full min-w-0 bg-[#F4F4F5] border border-transparent focus:border-[#F0531B] focus:bg-white text-[#131316] placeholder:text-[#9A9AA2] rounded-xl p-3 text-[13px] font-bold outline-none text-right transition-colors';
 
-const LABEL = 'block text-[11px] font-bold text-[#7B7B84] mb-1';
+const LABEL = 'block text-[11px] font-bold text-[#6B6B74] mb-1';
 
 export default function MealForm() {
   const [formData, setFormData] = useState({
@@ -52,7 +52,7 @@ export default function MealForm() {
     >
       <div>
         <h2 className="text-[15px] font-bold text-[#131316]">سجّل أكلة</h2>
-        <p className="text-[11.5px] text-[#7B7B84] mt-0.5">السعرات والماكروز بتتحدث في نفس اللحظة</p>
+        <p className="text-[11.5px] text-[#6B6B74] mt-0.5">السعرات والماكروز بتتحدث في نفس اللحظة</p>
       </div>
 
       <label className="block">

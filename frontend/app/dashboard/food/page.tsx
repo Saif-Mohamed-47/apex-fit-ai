@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
-import { arabicDate } from '@/lib/ar';
+import { arabicDate, qtyAr } from '@/lib/ar';
 import '@/app/dashboard/dashboard.css';
 
 // What the backend's /nutrition/parse returns for one food.
@@ -390,6 +390,8 @@ export default function FoodLogPage() {
   // in floating point, and a total is read by a person, not a machine.
   const draftKcal = Math.round(rows.reduce((sum, row) => sum + row.kcal, 0));
   const draftProtein = Math.round(rows.reduce((sum, row) => sum + row.protein, 0) * 10) / 10;
+  const draftCarbs = Math.round(rows.reduce((sum, row) => sum + row.carbs, 0) * 10) / 10;
+  const draftFat = Math.round(rows.reduce((sum, row) => sum + row.fat, 0) * 10) / 10;
   const hasDraft = rows.length > 0;
 
   return (
@@ -422,12 +424,12 @@ export default function FoodLogPage() {
 
         <h1 className="apx-h1">اكلت إيه النهاردة؟</h1>
         {todayDate && dateLabel(todayDate) && (
-          <p className="mt-1 text-[11.5px] text-[#7B7B84]">{dateLabel(todayDate)}</p>
+          <p className="mt-1 text-[11.5px] text-[#6B6B74]">{dateLabel(todayDate)}</p>
         )}
         <p className="apx-sub">اكتبها بالمصري زي ما بتتكلم، وإحنا نحوّلها لسعرات وبروتين.</p>
 
-        <div className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
-          <div className="min-w-0">
+        <div className="mt-5 grid gap-4 apx-food-grid">
+          <div className="min-w-0 fc-input">
             <div className="apx-card">
               <label className="apx-label" htmlFor="food-text">
                 اللي أكلته
@@ -443,8 +445,8 @@ export default function FoodLogPage() {
               />
 
               <div className="mt-3">
-                <span className="text-[11px] font-bold text-[#7B7B84]">أمثلة</span>
-                <div className="mt-1.5 flex w-full min-w-0 gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible">
+                <span className="text-[11px] font-bold text-[#6B6B74]">أمثلة</span>
+                <div className="mt-1.5 flex w-full min-w-0 flex-wrap gap-2">
                   {EXAMPLES.map((example) => (
                     <button
                       key={example}
@@ -522,7 +524,7 @@ export default function FoodLogPage() {
                         setSearchError(null);
                       }}
                       aria-label="اقفل البحث"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#7B7B84] transition-colors hover:text-[#F0531B]"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#6B6B74] transition-colors hover:text-[#F0531B]"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -538,7 +540,7 @@ export default function FoodLogPage() {
                     </button>
                   </div>
 
-                  {searching && <p className="mt-2 text-[11.5px] text-[#7B7B84]">بندوّر...</p>}
+                  {searching && <p className="mt-2 text-[11.5px] text-[#6B6B74]">بندوّر...</p>}
 
                   {searchError && (
                     <p className="mt-2 text-[11.5px] leading-[1.7] text-[#F0531B]">{searchError}</p>
@@ -557,11 +559,11 @@ export default function FoodLogPage() {
                             <span className="block text-[13px] font-bold text-[#131316]">
                               {item.name_ar}
                             </span>
-                            <span className="block text-[11px] text-[#7B7B84]">
+                            <span className="block text-[11px] text-[#6B6B74]">
                               {item.unit} · {item.grams} جم
                             </span>
                           </span>
-                          <span className="shrink-0 text-[12px] text-[#7B7B84]">{item.kcal} سعرة</span>
+                          <span className="shrink-0 text-[12px] text-[#6B6B74]">{item.kcal} سعرة</span>
                         </button>
                       ))}
                     </div>
@@ -571,7 +573,7 @@ export default function FoodLogPage() {
                     !searchError &&
                     searchTerm.trim().length >= 2 &&
                     searchResults.length === 0 && (
-                      <p className="mt-2 text-[11.5px] text-[#7B7B84]">مفيش نتيجة بالاسم ده.</p>
+                      <p className="mt-2 text-[11.5px] text-[#6B6B74]">مفيش نتيجة بالاسم ده.</p>
                     )}
                 </div>
               )}
@@ -600,17 +602,19 @@ export default function FoodLogPage() {
                   محتاجين توضيح
                 </div>
                 <p className="mt-1.5 text-[14.5px] leading-[1.8] text-[#131316]">{question}</p>
-                <p className="mt-2 text-[11.5px] leading-[1.7] text-[#7B7B84]">
+                <p className="mt-2 text-[11.5px] leading-[1.7] text-[#6B6B74]">
                   زوّد التفاصيل في الكلام فوق واضغط «حلّل» تاني.
                 </p>
               </div>
             )}
+          </div>
 
+          <div className="min-w-0 fc-draft">
             {hasDraft && (
-              <div className="apx-card mt-3">
+              <div className="apx-card">
                 <div className="flex items-baseline justify-between gap-2">
                   <b className="text-[15px] text-[#131316]">اللي فهمناه</b>
-                  <span className="text-[11.5px] text-[#7B7B84]">عدّل الكمية لو مش مظبوطة</span>
+                  <span className="text-[11.5px] text-[#6B6B74]">عدّل الكمية لو مش مظبوطة</span>
                 </div>
 
                 <div className="mt-3 flex flex-col gap-2">
@@ -618,9 +622,9 @@ export default function FoodLogPage() {
                     <div key={`${row.food_id ?? row.name_ar}-${index}`} className="rounded-2xl bg-[#F4F4F5] p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-[14.5px] font-bold text-[#131316]">{row.name_ar}</p>
-                          <p className="mt-0.5 text-[11.5px] text-[#7B7B84]">
-                            {row.unit} · {row.grams} جم
+                          <p className="text-[14.5px] font-bold text-[#131316]">{qtyAr(row.qty, row.name_ar)}</p>
+                          <p className="mt-0.5 text-[11.5px] text-[#6B6B74]">
+                            {row.grams} جم
                             {row.confidence > 0 && row.confidence < 0.7 ? ' · تقدير' : ''}
                           </p>
                         </div>
@@ -628,7 +632,7 @@ export default function FoodLogPage() {
                         <div className="flex shrink-0 items-center gap-2">
                           <div>
                             <span className="text-[15px] font-extrabold text-[#131316]">{row.kcal}</span>
-                            <span className="text-[11px] text-[#7B7B84]"> سعرة</span>
+                            <span className="text-[11px] text-[#6B6B74]"> سعرة</span>
                           </div>
                           <button
                             type="button"
@@ -701,22 +705,24 @@ export default function FoodLogPage() {
                               <path d="M12 5v14M5 12h14" />
                             </svg>
                           </button>
-                          <span className="text-[11.5px] text-[#7B7B84]">{row.unit}</span>
                         </div>
 
-                        <div className="text-[11.5px] text-[#7B7B84]">
-                          بروتين {row.protein} · كارب {row.carbs} · دهون {row.fat}
+                        <div className="text-[11.5px] text-[#6B6B74]">
+                          بروتين {row.protein} جم · كارب {row.carbs} جم · دهون {row.fat} جم
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="mt-3 flex items-baseline justify-between border-t border-[#E9E9EB] pt-3">
-                  <span className="text-[12px] text-[#7B7B84]">المجموع</span>
-                  <span className="text-[13px] font-extrabold text-[#131316]">
-                    {draftKcal} سعرة · بروتين {draftProtein} جم
-                  </span>
+                <div className="mt-3 border-t border-[#E9E9EB] pt-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[12px] text-[#6B6B74]">المجموع</span>
+                    <span className="text-[15px] font-extrabold text-[#131316]">{draftKcal} سعرة</span>
+                  </div>
+                  <p className="mt-1 text-[11.5px] text-[#6B6B74]">
+                    بروتين {draftProtein} جم · كارب {draftCarbs} جم · دهون {draftFat} جم
+                  </p>
                 </div>
 
                 <button type="button" onClick={handleSave} disabled={saving} className="apx-btn mt-3">
@@ -726,12 +732,12 @@ export default function FoodLogPage() {
             )}
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 fc-sum">
             <div className="apx-card">
               <div className="flex items-baseline justify-between gap-2">
                 <b className="text-[15px] text-[#131316]">باقي النهاردة</b>
                 {target > 0 && (
-                  <span className="text-[11.5px] text-[#7B7B84]">الهدف {target} سعرة</span>
+                  <span className="text-[11.5px] text-[#6B6B74]">الهدف {target} سعرة</span>
                 )}
               </div>
 
@@ -739,7 +745,7 @@ export default function FoodLogPage() {
                 <>
                   <div className="mt-2 flex items-baseline gap-1.5">
                     <span className="text-[30px] font-extrabold leading-none text-[#131316]">{remaining}</span>
-                    <span className="text-[12.5px] text-[#7B7B84]">سعرة</span>
+                    <span className="text-[12.5px] text-[#6B6B74]">سعرة</span>
                   </div>
 
                   <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#F4F4F5]">
@@ -749,7 +755,7 @@ export default function FoodLogPage() {
                     />
                   </div>
 
-                  <div className="mt-2 flex justify-between text-[11.5px] text-[#7B7B84]">
+                  <div className="mt-2 flex justify-between text-[11.5px] text-[#6B6B74]">
                     <span>اتاكل {consumed} سعرة</span>
                     <span>من {target}</span>
                   </div>
@@ -765,11 +771,14 @@ export default function FoodLogPage() {
               )}
             </div>
 
+          </div>
+
+          <div className="min-w-0 fc-meals">
             <div className="mt-4">
               <div className="mb-2 flex items-baseline justify-between px-0.5">
                 <b className="text-[13.5px] text-[#131316]">اتسجل النهاردة</b>
                 {meals.length > 0 && (
-                  <span className="text-[11.5px] text-[#7B7B84]">{mealsCount(meals.length)}</span>
+                  <span className="text-[11.5px] text-[#6B6B74]">{mealsCount(meals.length)}</span>
                 )}
               </div>
 
@@ -787,7 +796,7 @@ export default function FoodLogPage() {
                       <span className="min-w-0 truncate text-[13.5px] font-bold text-[#131316]">
                         {meal.name && meal.name.trim() ? meal.name : 'أكلة مسجلة'}
                       </span>
-                      <span className="shrink-0 text-[12.5px] text-[#7B7B84]">
+                      <span className="shrink-0 text-[12.5px] text-[#6B6B74]">
                         {Math.round(num(meal.calories))} سعرة
                       </span>
                     </div>

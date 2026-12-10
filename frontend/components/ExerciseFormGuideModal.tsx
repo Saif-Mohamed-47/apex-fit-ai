@@ -150,7 +150,7 @@ export default function ExerciseFormGuideModal({
               <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-[#FFF0E9] text-[#F0531B]">
                 دليل التكنيك
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#F4F4F5] text-[#7B7B84]">
+              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#F4F4F5] text-[#6B6B74]">
                 {isAlt ? ar(activeAlternative.category_label) : 'التمرين الأساسي'}
               </span>
             </div>
@@ -159,7 +159,7 @@ export default function ExerciseFormGuideModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#7B7B84] hover:text-[#131316] flex items-center justify-center transition-colors shrink-0"
+            className="w-9 h-9 rounded-full bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#6B6B74] hover:text-[#131316] flex items-center justify-center transition-colors shrink-0"
             aria-label="إغلاق دليل التكنيك"
           >
             <Icon name="close" />
@@ -169,7 +169,7 @@ export default function ExerciseFormGuideModal({
         {/* Variation tabs */}
         {guide.alternatives_list && guide.alternatives_list.length > 0 && (
           <div className="bg-[#F4F4F5] p-2.5 rounded-2xl space-y-2">
-            <span className="text-[11px] font-bold text-[#7B7B84] px-1">اختار شكل التمرين اللي عايز تشوفه:</span>
+            <span className="text-[11px] font-bold text-[#6B6B74] px-1">اختار شكل التمرين اللي عايز تشوفه:</span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
@@ -177,7 +177,7 @@ export default function ExerciseFormGuideModal({
                 className={`py-2.5 px-3 rounded-xl text-[12px] font-black border transition-colors truncate ${
                   selectedVariationId === 'main'
                     ? 'bg-[#F0531B] border-[#F0531B] text-white'
-                    : 'bg-white border-[#E9E9EB] text-[#7B7B84] hover:text-[#131316]'
+                    : 'bg-white border-[#E9E9EB] text-[#6B6B74] hover:text-[#131316]'
                 }`}
               >
                 التمرين الأساسي
@@ -193,7 +193,7 @@ export default function ExerciseFormGuideModal({
                     className={`py-2.5 px-3 rounded-xl text-[12px] font-black border transition-colors truncate ${
                       isActive
                         ? 'bg-[#F0531B] border-[#F0531B] text-white'
-                        : 'bg-white border-[#E9E9EB] text-[#7B7B84] hover:text-[#131316]'
+                        : 'bg-white border-[#E9E9EB] text-[#6B6B74] hover:text-[#131316]'
                     }`}
                   >
                     {ar(alt.category_label)}
@@ -212,9 +212,9 @@ export default function ExerciseFormGuideModal({
                 <Icon name="bulb" />
               </span>
               <div>
-                <span className="text-[#7B7B84]">معروض الآن: </span>
+                <span className="text-[#6B6B74]">معروض الآن: </span>
                 <strong className="text-[#131316]">{ar(activeAlternative.arabic_title)}</strong>
-                <span className="text-[#7B7B84] text-[11px] block sm:inline sm:me-2"> (بديل لـ {ar(guide.arabic_name)})</span>
+                <span className="text-[#6B6B74] text-[11px] block sm:inline sm:me-2"> (بديل لـ {ar(guide.arabic_name)})</span>
               </div>
             </div>
             <button
@@ -239,7 +239,7 @@ export default function ExerciseFormGuideModal({
                 priority
               />
             </div>
-            <p className="text-[11.5px] text-[#7B7B84] leading-relaxed">
+            <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
               {isAlt ? `ليه البديل ده: ${ar(activeAlternative.why_choose)}` : `إيقاع الحركة المقترح: ${ar(guide.tempo)}`}
             </p>
           </div>
@@ -255,7 +255,7 @@ export default function ExerciseFormGuideModal({
             <p className="text-[12.5px] text-[#131316] font-bold">{ar(currentTargetMuscle)}</p>
           </div>
           <div className="bg-[#F4F4F5] p-4 rounded-xl space-y-1">
-            <p className="text-[11px] font-black text-[#7B7B84] flex items-center gap-1.5">
+            <p className="text-[11px] font-black text-[#6B6B74] flex items-center gap-1.5">
               <Icon name={isAlt ? 'bulb' : 'list'} className="w-3.5 h-3.5" />
               {isAlt ? 'ميزة البديل ده' : 'العضلات المساعدة'}
             </p>
@@ -274,7 +274,7 @@ export default function ExerciseFormGuideModal({
               </span>
               خطوات التكنيك
             </h4>
-            <span className="text-[11px] text-[#7B7B84] font-bold">
+            <span className="text-[11px] text-[#6B6B74] font-bold">
               {isAlt ? ar(activeAlternative.category_label) : 'التكنيك القياسي'}
             </span>
           </div>
@@ -287,7 +287,7 @@ export default function ExerciseFormGuideModal({
                   </span>
                   <p className="text-[12px] font-black text-[#131316]">{ar(step.phase)}</p>
                 </div>
-                <p className="text-[12px] text-[#7B7B84] leading-relaxed ps-7">{ar(step.description)}</p>
+                <p className="text-[12px] text-[#6B6B74] leading-relaxed ps-7">{ar(step.description)}</p>
               </div>
             ))}
           </div>
@@ -300,7 +300,7 @@ export default function ExerciseFormGuideModal({
           </span>
           <div className="text-[12px] leading-relaxed">
             <strong className="text-[#131316]">التنفس وضبط الضغط البطني: </strong>
-            <span className="text-[#7B7B84]">
+            <span className="text-[#6B6B74]">
               {isAlt
                 ? 'شهيق عميق عند النزول أو الإطالة، وزفير محكوم عند الدفع أو السحب في أصعب نقطة.'
                 : ar(guide.breathing)}
@@ -318,7 +318,7 @@ export default function ExerciseFormGuideModal({
           </h4>
           <ul className="space-y-1.5">
             {currentMistakes.map((mistake, idx) => (
-              <li key={idx} className="text-[12px] text-[#7B7B84] leading-relaxed flex items-start gap-2">
+              <li key={idx} className="text-[12px] text-[#6B6B74] leading-relaxed flex items-start gap-2">
                 <span className="w-1 h-1 rounded-full bg-[#F0531B] mt-2 shrink-0" />
                 <span>{ar(mistake)}</span>
               </li>
@@ -333,7 +333,7 @@ export default function ExerciseFormGuideModal({
           </span>
           <div className="text-[12px] leading-relaxed">
             <strong className="text-[#131316]">نصيحة لتفادي الإصابة: </strong>
-            <span className="text-[#7B7B84]">{ar(currentSafetyNote)}</span>
+            <span className="text-[#6B6B74]">{ar(currentSafetyNote)}</span>
           </div>
         </div>
 
@@ -347,7 +347,7 @@ export default function ExerciseFormGuideModal({
                 </span>
                 كل بدائل التمرين
               </h4>
-              <span className="text-[11px] text-[#7B7B84]">اضغط على أي بديل تشوف تكنيكه كامل فوق</span>
+              <span className="text-[11px] text-[#6B6B74]">اضغط على أي بديل تشوف تكنيكه كامل فوق</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -363,7 +363,7 @@ export default function ExerciseFormGuideModal({
                   >
                     <div className="relative w-full h-40 overflow-hidden bg-[#F4F4F5]">
                       <Image src={alt.image} alt="" fill className="object-cover" />
-                      <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/95 text-[#7B7B84]">
+                      <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-white/95 text-[#6B6B74]">
                         {ar(alt.category_label)}
                       </span>
                       {isCurrent && (
@@ -376,7 +376,7 @@ export default function ExerciseFormGuideModal({
                     <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
                       <div className="space-y-1">
                         <h5 className="font-black text-[13px] text-[#131316]">{ar(alt.arabic_title)}</h5>
-                        <p className="text-[11.5px] text-[#7B7B84] leading-relaxed">{ar(alt.why_choose)}</p>
+                        <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">{ar(alt.why_choose)}</p>
                       </div>
                       <button
                         type="button"
