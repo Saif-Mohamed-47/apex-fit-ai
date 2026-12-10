@@ -88,6 +88,9 @@ function clock(iso: string): string {
 export default function CoachDashboardPage() {
   const [activeTab, setActiveTab] = useState<'clients' | 'profile' | 'license'>('clients');
   const [clients, setClients] = useState<ClientSummary[]>([]);
+  // A roster that failed to load leaves the screen empty and unexplained; this
+  // keeps the failure visible and puts sign-out next to it.
+  const [rosterError, setRosterError] = useState(false);
   const [inviteCode, setInviteCode] = useState<string>('');
   const [isCoachActive, setIsCoachActive] = useState<boolean>(false);
   const [coachGender, setCoachGender] = useState<'male' | 'female'>('male');
@@ -203,10 +206,17 @@ export default function CoachDashboardPage() {
 
   const fetchCoachData = async () => {
     setLoading(true);
+    setRosterError(false);
     try {
       // 1. Fetch Coach Profile & Gender
       try {
         const meRes = await fetch('/api/me');
+        if (meRes.status === 401 || meRes.status === 403) {
+          // The session is gone. Sign-in is the only useful screen, and it
+          // carries its own way back in.
+          window.location.assign('/api/auth/expired');
+          return;
+        }
         if (meRes.ok) {
           const meData = await meRes.json();
           if (meData.gender === 'female') {
@@ -238,10 +248,15 @@ export default function CoachDashboardPage() {
 
       // 3. Fetch Clients Roster
       const clientsRes = await fetch('/api/coach/clients');
+      if (clientsRes.status === 401 || clientsRes.status === 403) {
+        window.location.assign('/api/auth/expired');
+        return;
+      }
       if (clientsRes.ok) {
         const data = await clientsRes.json();
         setClients(data);
       } else {
+        setRosterError(true);
         toast.error('فشل تحميل قائمة المتدربين');
       }
     } catch (err) {
@@ -542,6 +557,21 @@ export default function CoachDashboardPage() {
             <LogoutButton />
           </div>
         </header>
+
+        {rosterError && (
+          <div className="rounded-2xl border border-[#F0531B]/20 bg-[#FFF0E9] px-4 py-3 flex flex-wrap items-center gap-3">
+            <p className="text-[12px] font-bold text-[#131316] flex-1 min-w-0">
+              مش قادرين نحمّل قائمة المتدربين دلوقتي. بياناتك زي ما هي.
+            </p>
+            <button
+              onClick={fetchCoachData}
+              className="px-3 py-1.5 bg-white border border-[#E9E9EB] text-[#131316] font-bold rounded-lg text-[11px]"
+            >
+              جرّب تاني
+            </button>
+            <LogoutButton />
+          </div>
+        )}
 
         {/* Tabs */}
         <div className="flex gap-1.5 text-[12.5px] font-bold bg-white p-1.5 rounded-2xl border border-[#E9E9EB] overflow-x-auto whitespace-nowrap">

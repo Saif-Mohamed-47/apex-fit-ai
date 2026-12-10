@@ -54,8 +54,9 @@ async function getDashboardData() {
     return { workoutData: null, meals: [], nutritionData: null, user: null, checkIns: [] };
   }
 
-  // An expired session goes back to sign-in, not to a "server is down" message.
-  if (userRes.status === 401) redirect('/api/auth/expired');
+  // A rejected session goes back to sign-in, not to a "server is down" message.
+  // 403 belongs here too: /users/me answers it for a token the API will not accept.
+  if (userRes.status === 401 || userRes.status === 403) redirect('/api/auth/expired');
 
   // A 500 can answer with HTML, so a failed parse must not take the screen down.
   const workoutData = workoutRes.ok ? await workoutRes.json().catch(() => null) : null;
@@ -84,10 +85,12 @@ export default async function DashboardPage() {
           <p className="apx-sub mt-2">
             بياناتك زي ما هي، بس السيرفر مش رادّ. جرّب تحدّث الصفحة بعد شوية.
           </p>
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap items-center gap-4">
             <a href="/dashboard" className="apx-link" style={{ textDecoration: 'none' }}>
               جرّب تاني
             </a>
+            {/* A dashboard that will not open must still let the person out. */}
+            <LogoutButton />
           </div>
         </div>
       </main>
