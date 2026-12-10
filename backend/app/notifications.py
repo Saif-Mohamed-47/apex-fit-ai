@@ -449,6 +449,35 @@ def handle_control_phrase(db: Session, user: models.User, text: Any) -> Optional
 
 # --- what the API returns ---------------------------------------------------
 
+def message_data(message: models.CoachMessage) -> Dict[str, Any]:
+    """The message's payload as an object, whatever the row holds.
+
+    The column is text, so one row written by an older path (or by hand) with
+    something that is not JSON would raise inside the feed and take the whole
+    screen down. A row we cannot read is served as an empty object and logged,
+    so the rest of the feed still arrives and the bad row is findable.
+    """
+    raw = message.data
+    if not raw:
+        return {}
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError):
+        logger.warning(
+            "coach message %s has data that is not JSON; serving an empty object: %r",
+            message.id,
+            str(raw)[:120],
+        )
+        return {}
+    if not isinstance(value, dict):
+        logger.warning(
+            "coach message %s has JSON data that is not an object; serving an empty object",
+            message.id,
+        )
+        return {}
+    return value
+
+
 def serialize(message: models.CoachMessage) -> Dict[str, Any]:
     return {
         "id": message.id,
@@ -462,7 +491,7 @@ def serialize(message: models.CoachMessage) -> Dict[str, Any]:
         "sent_at": clock.to_app_datetime(message.sent_at).isoformat() if message.sent_at else None,
         "read_at": clock.to_app_datetime(message.read_at).isoformat() if message.read_at else None,
         "cancelled_reason": message.cancelled_reason,
-        "data": json.loads(message.data or "{}"),
+        "data": message_data(message),
     }
 
 

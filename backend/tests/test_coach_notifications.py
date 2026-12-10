@@ -409,3 +409,28 @@ def test_the_message_is_egyptian_and_carries_no_emoji():
     ):
         assert any("\u0600" <= char <= "\u06ff" for char in text), text
         assert not any(ord(char) > 0x2100 for char in text), text
+
+
+def test_one_row_with_unreadable_data_does_not_take_the_feed_down(caplog):
+    user_id, token = make_user()
+    db = TestingSessionLocal()
+    day = clock.app_now().date()
+    db.add(
+        models.CoachMessage(
+            user_id=user_id, kind=notifications.KIND_MEAL, status=notifications.STATUS_SENT,
+            body="لسه مسجلتش أكل النهاردة.", reason="meal_missing", data="not json at all",
+            for_date=day, dedupe_key="broken-data-row", scheduled_for=clock.app_now(),
+            sent_at=clock.app_now(),
+        )
+    )
+    db.commit()
+    db.close()
+
+    with caplog.at_level("WARNING"):
+        response = client.get("/notifications/", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["count"] == 1
+    assert body["messages"][0]["data"] == {}
+    assert any("not JSON" in record.message for record in caplog.records)
