@@ -120,6 +120,29 @@ class MacroOverrideRequest(BaseModel):
     custom_carbs_g: float
     custom_fat_g: float
 
+class WeightEntryCreate(BaseModel):
+    """One body-weight reading. measured_on defaults to the app-local today."""
+    weight_kg: float
+    measured_on: Optional[date] = None
+
+    @field_validator("weight_kg")
+    @classmethod
+    def check_weight(cls, value: float) -> float:
+        if value <= 0 or value > 400:
+            raise ValueError("weight_kg must be between 0 and 400")
+        return value
+
+
+class WeightEntry(BaseModel):
+    id: int
+    user_id: int
+    weight_kg: float
+    measured_on: date
+
+    class Config:
+        from_attributes = True
+
+
 class CheckInCreate(BaseModel):
     weight_kg: float
     sleep_hours: Optional[float] = None

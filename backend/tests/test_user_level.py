@@ -86,10 +86,10 @@ def test_one_rep_maxes_are_estimated_from_logged_sets():
 def test_weak_lifts_pull_a_long_career_down_and_the_basis_says_so():
     db = Session()
     user = make_user(db, months=48, weight=80.0)
-    # 48 months says advanced; 1.3x bodyweight squat says intermediate.
+    # 48 months says advanced; a 1.6x bodyweight squat says intermediate.
     # Three sessions a week so consistency is not what moves the level.
     for days_ago in (1, 3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26):
-        log_set(db, user, "Squats", days_ago=days_ago, weight=100.0, reps=5)
+        log_set(db, user, "Squats", days_ago=days_ago, weight=110.0, reps=5)
 
     result = user_level.compute_user_level(user, db)
 

@@ -86,10 +86,10 @@ def test_the_strength_band_is_skipped_without_logged_sets():
 
 
 def test_the_strength_band_can_pull_the_level_down():
-    # 48 months says advanced; a 1.3x bodyweight squat says intermediate.
+    # 48 months says advanced; a 1.6x bodyweight squat says intermediate.
     result = user_level(
         48, "male", 80.0,
-        one_rep_max_kg={"squat": 104.0, "bench": 100.0, "deadlift": 200.0},
+        one_rep_max_kg={"squat": 130.0, "bench": 100.0, "deadlift": 200.0},
         sessions_per_week=3.0,
         days_since_last_session=2,
     )
@@ -124,9 +124,9 @@ def test_the_weakest_lift_decides_the_strength_band():
 
 
 def test_women_use_their_own_standards():
-    # 0.75x bodyweight squat clears the women's beginner line but not the men's.
-    for_woman = user_level(24, "female", 60.0, one_rep_max_kg={"squat": 45.0})
-    for_man = user_level(24, "male", 60.0, one_rep_max_kg={"squat": 45.0})
+    # 0.9x bodyweight squat clears the women's beginner line but not the men's.
+    for_woman = user_level(24, "female", 60.0, one_rep_max_kg={"squat": 54.0})
+    for_man = user_level(24, "male", 60.0, one_rep_max_kg={"squat": 54.0})
     assert for_woman["strength_level"] == "intermediate"
     assert for_man["strength_level"] == "beginner"
 

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, func
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, func, UniqueConstraint
 from sqlalchemy.orm import relationship
 from .database import Base
 
@@ -79,6 +79,26 @@ class WorkoutLog(Base):
     set_number = Column(Integer)
     difficulty_rating = Column(String)
     user = relationship("User", back_populates="workout_logs")
+
+class WeightEntry(Base):
+    """One body-weight reading per user per local day.
+
+    This is the history the expenditure estimate is built on: a single current
+    weight cannot show a trend. measured_on is the app-local date, so a reading
+    belongs to the day the user had it, not to the server's day.
+    """
+    __tablename__ = "weight_entries"
+    __table_args__ = (
+        UniqueConstraint("user_id", "measured_on", name="uq_weight_entries_user_day"),
+    )
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    weight_kg = Column(Float, nullable=False)
+    measured_on = Column(Date, nullable=False, index=True)
+    created_at = Column(DateTime, default=func.now())
+
+    user = relationship("User")
+
 
 class CheckIn(Base):
     __tablename__ = "check_ins"

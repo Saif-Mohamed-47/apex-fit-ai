@@ -53,21 +53,28 @@ DETRAINING_GAP_DAYS = 90
 
 # Estimated one-rep max as a multiple of body weight, per sex and lift:
 # (beginner -> intermediate line, intermediate -> advanced line).
-# The women's squat standards were given directly. The women's bench and
-# deadlift figures are scaled from the men's by the squat ratio (0.583 and
-# 0.611) and are marked for review, not treated as sourced.
+#
+# Source: published strength standards for men, in multiples of body weight.
+# Women's figures are the same standards at 55% of the men's load at equal body
+# weight, which is the relationship the research gives directly. Do not derive
+# them any other way and do not treat them as invented.
+#   men:    squat 1.47 / 2.03, bench 1.14 / 1.39, deadlift 2.08 / 2.77
+#   women:  55% of the above (0.81 / 1.12, 0.63 / 0.76, 1.14 / 1.52)
 STRENGTH_STANDARDS = {
     "male": {
-        "squat": (1.2, 1.8),
-        "bench": (1.15, 1.4),
-        "deadlift": (2.05, 2.75),
+        "squat": (1.47, 2.03),
+        "bench": (1.14, 1.39),
+        "deadlift": (2.08, 2.77),
     },
     "female": {
-        "squat": (0.7, 1.1),
-        "bench": (0.67, 0.85),
-        "deadlift": (1.2, 1.68),
+        "squat": (0.81, 1.12),
+        "bench": (0.63, 0.76),
+        "deadlift": (1.14, 1.52),
     },
 }
+
+# The women's share of the men's standard at equal body weight.
+WOMENS_SHARE_OF_MENS_STANDARD = 0.55
 
 # Which logged exercises count as which standard lift. A name is checked
 # against the include words and then the exclude words.

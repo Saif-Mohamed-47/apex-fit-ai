@@ -6,7 +6,7 @@ from sqlalchemy import func
 from datetime import date, timedelta
 import logging
 import secrets
-from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit, user_level
+from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit, user_level, expenditure
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .database import engine, get_db
@@ -113,6 +113,10 @@ def get_nutrition_target(
         }
 
     level = user_level.compute_user_level(current_user, db)
+
+    # A measured expenditure only replaces the estimate when the guards pass.
+    measured = expenditure.estimate_measured_expenditure(db, current_user)
+
     target = nutrition.safe_calculate_macros(
         current_user.weight_kg,
         current_user.age,
@@ -125,10 +129,14 @@ def get_nutrition_target(
         days_per_week=current_user.days_per_week or 0,
         lifestyle_activity=current_user.lifestyle_activity,
         session_minutes=current_user.session_minutes,
+        measured_expenditure_kcal=(
+            measured["expenditure_kcal"] if measured["available"] else None
+        ),
     )
     target["is_custom_coach_override"] = False
     target["training_level"] = level["level"]
     target["training_level_basis"] = level["basis"]
+    target["measured_expenditure"] = measured
     return target
 
 
@@ -177,6 +185,77 @@ def create_meal(
     db.commit()
     db.refresh(new_meal)
     return new_meal
+
+@app.post("/weight-entries/", response_model=schemas.WeightEntry, status_code=status.HTTP_201_CREATED)
+def create_weight_entry(
+    entry: schemas.WeightEntryCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """Record a body-weight reading, one per local day.
+
+    A reading on a day that already has one replaces it. A reading that jumps
+    several kilos from the previous one is refused rather than stored.
+    """
+    measured_on = entry.measured_on or clock.app_today()
+    if measured_on > clock.app_today():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="تاريخ القياس في المستقبل.",
+        )
+
+    problem = expenditure.check_new_weight_entry(
+        db, current_user.id, entry.weight_kg, measured_on
+    )
+    if problem:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
+
+    existing = (
+        db.query(models.WeightEntry)
+        .filter(models.WeightEntry.user_id == current_user.id)
+        .filter(models.WeightEntry.measured_on == measured_on)
+        .first()
+    )
+    if existing:
+        existing.weight_kg = entry.weight_kg
+        record = existing
+    else:
+        record = models.WeightEntry(
+            user_id=current_user.id,
+            weight_kg=entry.weight_kg,
+            measured_on=measured_on,
+        )
+        db.add(record)
+
+    latest = (
+        db.query(models.WeightEntry)
+        .filter(models.WeightEntry.user_id == current_user.id)
+        .order_by(models.WeightEntry.measured_on.desc())
+        .first()
+    )
+    if latest is None or latest.measured_on <= measured_on:
+        # The current weight the rest of the app reads follows the newest reading.
+        current_user.weight_kg = entry.weight_kg
+
+    db.commit()
+    db.refresh(record)
+    return record
+
+
+@app.get("/weight-entries/", response_model=list[schemas.WeightEntry])
+def list_weight_entries(
+    limit: int = Query(30, gt=0, le=365),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    return (
+        db.query(models.WeightEntry)
+        .filter(models.WeightEntry.user_id == current_user.id)
+        .order_by(models.WeightEntry.measured_on.desc())
+        .limit(limit)
+        .all()
+    )
+
 
 @app.post("/workout-logs/", response_model=schemas.WorkoutLog, status_code=status.HTTP_201_CREATED)
 def create_workout_log(
