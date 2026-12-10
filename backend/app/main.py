@@ -195,7 +195,8 @@ def create_weight_entry(
     """Record a body-weight reading, one per local day.
 
     A reading on a day that already has one replaces it. A reading that jumps
-    several kilos from the previous one is refused rather than stored.
+    several kilos from the previous one is refused rather than stored, unless
+    the user confirmed that one reading after seeing the warning.
     """
     measured_on = entry.measured_on or clock.app_today()
     if measured_on > clock.app_today():
@@ -208,7 +209,11 @@ def create_weight_entry(
         )
 
     problem = expenditure.check_new_weight_entry(
-        db, current_user.id, entry.weight_kg, measured_on
+        db,
+        current_user.id,
+        entry.weight_kg,
+        measured_on,
+        confirm_jump=entry.confirm_weight_jump,
     )
     if problem:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)

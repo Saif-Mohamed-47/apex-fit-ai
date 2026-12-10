@@ -121,9 +121,14 @@ class MacroOverrideRequest(BaseModel):
     custom_fat_g: float
 
 class WeightEntryCreate(BaseModel):
-    """One body-weight reading. measured_on defaults to the app-local today."""
+    """One body-weight reading. measured_on defaults to the app-local today.
+
+    confirm_weight_jump accepts this one reading after the user has seen the
+    warning. It covers the reading it is sent with, not the ones after it.
+    """
     weight_kg: float
     measured_on: Optional[date] = None
+    confirm_weight_jump: bool = False
 
     @field_validator("weight_kg")
     @classmethod

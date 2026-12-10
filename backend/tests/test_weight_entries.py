@@ -236,3 +236,39 @@ def test_a_refused_reading_never_touches_the_profile_weight():
     assert client.get("/users/me", headers=auth_headers(token)).json()["weight_kg"] == 80.0
     listing = client.get("/weight-entries/", headers=auth_headers(token)).json()
     assert [row["weight_kg"] for row in listing] == [80.0]
+
+
+def test_a_confirmed_jump_is_accepted_for_that_reading_only():
+    _, token = make_user(email="confirm@apex.fit", weight=80.0)
+    client.post(
+        "/weight-entries/",
+        json={"weight_kg": 80.0, "measured_on": str(clock.app_today() - timedelta(days=2))},
+        headers=auth_headers(token),
+    )
+
+    res = client.post(
+        "/weight-entries/",
+        json={"weight_kg": 95.0, "confirm_weight_jump": True},
+        headers=auth_headers(token),
+    )
+
+    assert res.status_code == 201
+    assert res.json()["weight_kg"] == 95.0
+    assert client.get("/users/me", headers=auth_headers(token)).json()["weight_kg"] == 95.0
+
+    # The confirmation covered that one reading: the guard is still armed, and
+    # a correction of today's reading still has to agree with yesterday's.
+    again = client.post("/weight-entries/", json={"weight_kg": 100.0}, headers=auth_headers(token))
+    assert again.status_code == 422
+    assert "80" in again.json()["detail"]
+    assert client.get("/users/me", headers=auth_headers(token)).json()["weight_kg"] == 95.0
+
+    # Correcting the confirmed reading is not a dead end either: the same
+    # confirmation works on the correction.
+    fixed = client.post(
+        "/weight-entries/",
+        json={"weight_kg": 94.8, "confirm_weight_jump": True},
+        headers=auth_headers(token),
+    )
+    assert fixed.status_code == 201
+    assert client.get("/users/me", headers=auth_headers(token)).json()["weight_kg"] == 94.8

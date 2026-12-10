@@ -272,20 +272,32 @@ def estimate_measured_expenditure(db, user, today=None):
     return result
 
 
-def check_new_weight_entry(db, user_id, weight_kg, measured_on):
+def check_new_weight_entry(db, user_id, weight_kg, measured_on, confirm_jump=False):
     """Refuse a reading that looks like a typo instead of storing it.
 
     Compares with the nearest earlier reading, so one wrong number does not
-    become part of the history at all.
+    become part of the history at all. `confirm_jump` is the user saying they
+    have looked at the warning and the number is right: it lets this one
+    reading through, and the reading after it is compared against it as usual,
+    so the guard is never switched off.
     """
+    if confirm_jump:
+        logger.info(
+            "weight jump confirmed by user: %s kg on %s", weight_kg, measured_on
+        )
+        return None
+
+    # Strictly earlier days only: replacing today's own reading is a correction,
+    # but it still has to agree with what the scale said yesterday, or a typo
+    # entered twice would slip into the history.
     previous = (
         db.query(models.WeightEntry)
         .filter(models.WeightEntry.user_id == user_id)
-        .filter(models.WeightEntry.measured_on <= measured_on)
+        .filter(models.WeightEntry.measured_on < measured_on)
         .order_by(models.WeightEntry.measured_on.desc())
         .first()
     )
-    if previous is None or previous.measured_on == measured_on:
+    if previous is None:
         return None
     days = (measured_on - previous.measured_on).days
     if days <= 0:
