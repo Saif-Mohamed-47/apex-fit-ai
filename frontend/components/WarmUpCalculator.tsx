@@ -16,7 +16,7 @@ export default function WarmUpCalculator() {
     const set4 = Math.round((target * 0.85) / 2.5) * 2.5;
 
     return [
-      { label: 'البار لوحده', weight: set1, reps: 10, pct: 'تسخين' },
+      { label: 'البار لوحده', weight: set1, reps: 10, pct: 'البار' },
       { label: 'نص الوزن', weight: Math.max(bar, set2), reps: 6, pct: '50%' },
       { label: 'سبعين في المية', weight: Math.max(bar, set3), reps: 4, pct: '70%' },
       { label: 'تأقلم', weight: Math.max(bar, set4), reps: 2, pct: '85%' },
