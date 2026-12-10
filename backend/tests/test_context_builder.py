@@ -163,6 +163,24 @@ def test_build_coach_messages_separate_budgets(db_session, dummy_user):
     assert "Reply in the language of the user's last message" in messages[2]["content"]
     assert messages[3] == {"role": "user", "content": user_msg}
 
+def test_system_instructions_pin_the_coach_name_on_every_persona_path():
+    personas = {
+        "default": build_system_instructions(language="en"),
+        "female_coach": build_system_instructions(language="ar", user_gender="female", coach_gender="female"),
+        "male_coach": build_system_instructions(language="en", user_gender="male", coach_gender="male"),
+    }
+
+    for path, prompt in personas.items():
+        assert "Your name is Apex Fit AI." in prompt, path
+        assert "Never call yourself any other name" in prompt, path
+        assert "Instinct Agent" in prompt, path
+
+    # The identity rule must be added to each persona, not replace one of them.
+    assert "encouraging, expert AI fitness" in personas["default"]
+    assert "female fitness and sports nutrition coach" in personas["female_coach"]
+    assert "male strength and conditioning coach" in personas["male_coach"]
+
+
 def test_system_instructions_gender_rules():
     # Female trainee Arabic
     ar_fem = build_system_instructions(language="ar", user_gender="female", coach_gender="female")

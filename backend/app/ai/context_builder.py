@@ -9,6 +9,16 @@ from .. import clock
 
 ARABIC_RE = re.compile(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]')
 
+# The coach's name is fixed here rather than left to the model. A model that
+# picks its own name leaks product names the user never asked to see.
+COACH_NAME = "Apex Fit AI"
+COACH_IDENTITY_RULE = (
+    "IDENTITY:\n"
+    f"Your name is {COACH_NAME}. If you are asked who you are, say you are {COACH_NAME}. "
+    "Never call yourself any other name, and never claim to be another product, assistant "
+    f"or company (for example \"Instinct Agent\" or any similar name). You are {COACH_NAME} only."
+)
+
 def sanitize_user_data(text: Any) -> str:
     """Escapes XML/HTML tags to prevent prompt injection breakouts from <USER_CONTEXT>."""
     if text is None:
@@ -46,6 +56,10 @@ def build_system_instructions(
         coach_persona = "You are an inspiring, elite female fitness and sports nutrition coach for Apex Fit AI.\n\n"
     elif coach_gender == "male":
         coach_persona = "You are an elite, dedicated male strength and conditioning coach for Apex Fit AI.\n\n"
+
+    # The identity rule is appended after the persona is chosen, so all three
+    # paths (default, female coach, male coach) carry it.
+    coach_persona = f"{coach_persona.rstrip()}\n\n{COACH_IDENTITY_RULE}\n\n"
 
     base_instructions = (
         coach_persona +
