@@ -605,7 +605,7 @@ export default function CoachDashboardPage() {
               <div className="bg-[#F4F4F5] backdrop-blur-2xl border border-[#E9E9EB] rounded-3xl p-12 text-center text-[#6B6B74] space-y-4 shadow-2xl">
                 <p className="text-2xl font-black text-[#131316]">مفيش متدربين مرتبطين بيك لسه</p>
                 <p className="text-xs sm:text-sm max-w-md mx-auto text-[#6B6B74] leading-relaxed">
-                  شارك كود دعوتك <span className="text-[#F0531B] font-mono font-bold bg-[#FFF0E9] px-2 py-0.5 rounded border border-[#F0531B]/30">{inviteCode || 'كود غير مفعل'}</span> مع المتدرب عند تسجيل حسابه، أو اضغط زر <strong className="text-[#131316]">إضافة متدرب بالإيميل</strong> لربطه بحسابك فوراً!
+                  ابعت كود الدعوة <span className="text-[#F0531B] font-mono font-bold bg-[#FFF0E9] px-2 py-0.5 rounded border border-[#F0531B]/30">{inviteCode || 'كود غير مفعل'}</span> للمتدرب وهو بيسجل، أو اضغط <strong className="text-[#131316]">إضافة متدرب بالإيميل</strong> ونربطه بيك على طول.
                 </p>
                 <button
                   onClick={() => setAddClientModal(true)}

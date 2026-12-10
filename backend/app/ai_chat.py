@@ -10,6 +10,7 @@ from .ai.providers.base import BaseLLMProvider
 from .ai.failover import AllProvidersFailedError
 from .ai.context_builder import build_coach_messages, build_system_instructions, build_user_context_block
 from .ai.validator import validate_number_fidelity
+from .ai import reply_audit
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +48,37 @@ async def chat_with_coach(
                 messages.append({"role": role, "content": str(content)})
         messages.append({"role": "user", "content": user_message})
 
-    return await provider.generate_response(messages)
+    reply = await provider.generate_response(messages)
+    return await keep_it_egyptian(reply, messages, provider)
+
+
+# One retry, in the user's own voice, when the reply came back in فصحى.
+RETRY_INSTRUCTION = (
+    "اكتب نفس الرد تاني بس بالمصري العامي زي ما بتتكلم في الشارع. "
+    "مفيش فصحى خالص، ومتغيّرش أي رقم."
+)
+
+
+async def keep_it_egyptian(reply: str, messages: List[Any], provider: BaseLLMProvider) -> str:
+    """A فصحى reply gets one more try before it reaches the user."""
+    if reply_audit.dialect_report(reply)["verdict"] != "fusha":
+        return reply
+    try:
+        second = await provider.generate_response(
+            list(messages)
+            + [
+                {"role": "assistant", "content": reply},
+                {"role": "user", "content": RETRY_INSTRUCTION},
+            ]
+        )
+    except Exception as exc:  # a failed retry must not lose the first answer
+        logger.warning("dialect retry failed: %s", exc)
+        return reply
+    if reply_audit.dialect_report(second)["verdict"] != "fusha":
+        return second
+    logger.info("reply stayed in فصحى after one retry")
+    return reply
+
 
 async def stream_chat_with_coach(
     user_message: str,

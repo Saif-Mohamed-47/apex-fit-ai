@@ -46,6 +46,23 @@ def estimate_weighted_chars(text: str) -> float:
     non_arabic_count = len(text) - arabic_count
     return (non_arabic_count * 1.0) + (arabic_count * 2.5)
 
+# What Egyptian Arabic sounds like, shown rather than described. Every "wrong" line
+# is a shape the model actually produced: a فصحى connector welded onto a dialect
+# word, a literal translation of an English sentence, and a comparison no person
+# would say out loud.
+DIALECT_RULES = """
+
+DIALECT — مصري زي ما الناس بتتكلم في الشارع:
+- جمل قصيرة. كلمة من الشارع أحسن من كلمة من كتاب.
+- ممنوع: فصحى، خليجي، أو ترجمة حرفية لجملة إنجليزية.
+- غلط: «عشان لازم تبدأ من الأول.»            صح: «مش محتاج تبدأ من الصفر. سجّل النهاردة وكمّل.»
+- غلط: «وأنا مشغّل معاك.»                     صح: «وأنا معاك خطوة بخطوة.»
+- غلط: «الأسبوع ده التمرين شبه أسوأ. والنوم منتظم.»  صح: «تمرينك الأسبوع ده أقل من اللي قبله، لكن نومك مظبوط.»
+- غلط: «يجب أن تتناول كمية كافية من البروتين.»  صح: «خد بروتينك، متسيبهوش.»
+- لو مش عارف تقولها زي ما واحد بيقولها، قولها أقصر.
+"""
+
+
 def build_system_instructions(
     language: str = "en",
     user_gender: Optional[str] = None,
@@ -110,6 +127,7 @@ def build_system_instructions(
             "If the user writes in English, reply in English.\n"
             "Keep every number, calorie and macro exactly as it appears in USER_CONTEXT: never change, round or re-derive them.\n"
             "Do not switch to non-Arabic scripts apart from those English terms."
+            + DIALECT_RULES
         )
     else:
         language_rule = (
