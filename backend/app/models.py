@@ -50,6 +50,10 @@ class User(Base):
     coach_joined_date = Column(Date, nullable=True)
     subscription_expires_at = Column(Date, nullable=True)
 
+    # The coach writes on its own only while this is null: a user who asked to
+    # be left alone stays left alone.
+    coach_notifications_opted_out_at = Column(DateTime, nullable=True)
+
     meals = relationship("Meal", back_populates="user")
     workout_logs = relationship("WorkoutLog", back_populates="user")
     check_ins = relationship("CheckIn", foreign_keys="[CheckIn.user_id]", back_populates="user")
@@ -187,3 +191,31 @@ class MealItem(Base):
 
     meal = relationship("Meal", back_populates="items")
     food = relationship("Food", back_populates="items")
+
+
+class CoachMessage(Base):
+    """One message the coach decided to send, and why it decided that.
+
+    Pending rows are the coach's plan for today; sent rows are what the user
+    actually received. A cancelled row keeps its reason, so "why did I not get a
+    message" is answerable instead of a mystery.
+    """
+    __tablename__ = "coach_messages"
+    __table_args__ = (
+        UniqueConstraint("user_id", "dedupe_key", name="uq_coach_messages_user_key"),
+    )
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    kind = Column(String, nullable=False, index=True)
+    status = Column(String, default="pending", nullable=False, index=True)
+    body = Column(Text, nullable=False)
+    reason = Column(String, nullable=False)
+    data = Column(Text, default="{}")
+    for_date = Column(Date, nullable=False, index=True)
+    dedupe_key = Column(String, nullable=False)
+    scheduled_for = Column(DateTime, nullable=False)
+    sent_at = Column(DateTime, nullable=True)
+    cancelled_reason = Column(String, nullable=True)
+    created_at = Column(DateTime, default=func.now())
+
+    user = relationship("User")

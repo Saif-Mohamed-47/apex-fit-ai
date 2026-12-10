@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from . import auth, clock, models, nutrition, user_level
+from .targets import daily_targets as shared_daily_targets
 from .database import get_db
 from .nutrition_parse import normalize, parse_text
 
@@ -85,20 +86,18 @@ def day_totals(db: Session, user: models.User) -> Dict[str, float]:
 
 
 def daily_targets(db: Session, user: models.User) -> Dict[str, float]:
-    level = user_level.compute_user_level(user, db)
-    macros = nutrition.safe_calculate_macros(
-        user.weight_kg, user.age, user.height_cm, user.gender, user.activity_level, user.goal,
-        user_id=getattr(user, "id", None),
-        level=level["level"],
-        days_per_week=user.days_per_week or 0,
-        lifestyle_activity=user.lifestyle_activity,
-        session_minutes=user.session_minutes,
-    )
+    """The same targets the dashboard shows, so a log cannot disagree with it."""
+    targets = shared_daily_targets(db, user)
+    if targets is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="محتاجين وزنك وطولك وسنك ونوعك في البروفايل الأول عشان نحسب هدفك.",
+        )
     return {
-        "kcal": round(macros["target_calories"], 1),
-        "protein_g": round(macros["protein_g"], 1),
-        "carbs_g": round(macros["carbs_g"], 1),
-        "fat_g": round(macros["fat_g"], 1),
+        "kcal": round(targets["kcal"], 1),
+        "protein_g": round(targets["protein_g"], 1),
+        "carbs_g": round(targets["carbs_g"], 1),
+        "fat_g": round(targets["fat_g"], 1),
     }
 
 

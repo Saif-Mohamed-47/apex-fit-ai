@@ -4,6 +4,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import date, timedelta
+import json
 import logging
 import secrets
 from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit, user_level, expenditure
@@ -11,6 +12,8 @@ from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .nutrition_routes import router as nutrition_router
 from .nutrition_seed import ensure_seeded
+from .notifications import router as notifications_router
+from . import notifications
 from .database import engine, get_db
 from .ai.failover import AllProvidersFailedError
 
@@ -26,6 +29,7 @@ app.include_router(checkin.router)
 app.include_router(supabase_router)
 app.include_router(payment_routes.router)
 app.include_router(nutrition_router)
+app.include_router(notifications_router)
 
 @app.post("/login", response_model=schemas.Token)
 def login(
@@ -440,6 +444,13 @@ async def chat_with_coach_endpoint(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
+    # "بطّل تبعتلي" is the user's own instruction and outranks the model: it is
+    # answered here, before the quota is touched, so a stopped feed is always
+    # confirmed even when the coach is unavailable.
+    control_reply = notifications.handle_control_phrase(db, current_user, request.message)
+    if control_reply:
+        return {"reply": control_reply}
+
     check_ai_quota(current_user, db)
     try:
         reply = await ai_chat.chat_with_coach(
@@ -473,6 +484,16 @@ async def chat_stream_endpoint(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
+    control_reply = notifications.handle_control_phrase(db, current_user, request.message)
+    if control_reply:
+        async def _control_stream():
+            payload = json.dumps({"event": "chunk", "content": control_reply}, ensure_ascii=False)
+            yield f"data: {payload}\n\n"
+            flag = json.dumps({"event": "flag", "mismatch": False, "message": ""}, ensure_ascii=False)
+            yield f"data: {flag}\n\n"
+
+        return StreamingResponse(_control_stream(), media_type="text/event-stream")
+
     check_ai_quota(current_user, db)
     user_id = current_user.id
     generator = ai_chat.stream_chat_with_coach(
