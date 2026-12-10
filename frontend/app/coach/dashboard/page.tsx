@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import { toast } from 'react-hot-toast';
 import LogoutButton from '@/components/LogoutButton';
 import ApexLogo from '@/components/ApexLogo';
 import '@/app/dashboard/dashboard.css';
 import { errorMessage } from '@/lib/errors';
-import { exerciseAr, shortDateAr } from '@/lib/ar';
+import { exerciseAr, firstName, shortDateAr } from '@/lib/ar';
 import type { CheckInRecord, WorkoutLogEntry } from '@/lib/types';
 
 interface ClientSummary {
@@ -77,6 +78,13 @@ const AVATAR_PRESETS = [
   { id: 'preset_6', title: 'كابتن تدريب وظيفي وتنسيق قوام', src: '/images/female_trainee_workout.jpg', gender: 'female' },
 ];
 
+function clock(iso: string): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' }).format(date);
+}
+
 export default function CoachDashboardPage() {
   const [activeTab, setActiveTab] = useState<'clients' | 'profile' | 'license'>('clients');
   const [clients, setClients] = useState<ClientSummary[]>([]);
@@ -98,6 +106,11 @@ export default function CoachDashboardPage() {
 
   // Add Client Form Modal
   const [addClientModal, setAddClientModal] = useState(false);
+  const [sendPlanClient, setSendPlanClient] = useState<ClientSummary | null>(null);
+  const [sendPlanNote, setSendPlanNote] = useState('');
+  const [sendingPlan, setSendingPlan] = useState(false);
+  const [sentPlan, setSentPlan] = useState<{ message: string; sent_at: string } | null>(null);
+  const [sendPlanError, setSendPlanError] = useState<string | null>(null);
 
   // License Activation Form
   const [activationModal, setActivationModal] = useState(false);
@@ -344,6 +357,36 @@ export default function CoachDashboardPage() {
     }
   };
 
+  const openSendPlan = (clientSummary: ClientSummary) => {
+    setSendPlanClient(clientSummary);
+    setSendPlanNote('');
+    setSentPlan(null);
+    setSendPlanError(null);
+  };
+
+  const sendPlan = async () => {
+    if (!sendPlanClient) return;
+    setSendingPlan(true);
+    setSendPlanError(null);
+    try {
+      const res = await fetch('/api/coach/send-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: sendPlanClient.id, note: sendPlanNote }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSendPlanError(body?.detail || 'مش قادرين نبعت الخطة. جرّب تاني.');
+        return;
+      }
+      setSentPlan({ message: body?.message || '', sent_at: body?.sent_at || '' });
+    } catch {
+      setSendPlanError('مش قادرين نبعت الخطة. جرّب تاني.');
+    } finally {
+      setSendingPlan(false);
+    }
+  };
+
   const handleOpenClientDetails = async (clientSummary: ClientSummary) => {
     setDetailLoading(true);
     try {
@@ -535,16 +578,22 @@ export default function CoachDashboardPage() {
                 placeholder="ابحث بالإيميل أو الهدف"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 min-w-0 bg-white border border-[#E9E9EB] text-[#131316] rounded-xl px-4 py-2.5 text-[12.5px] placeholder:text-[#6B6B74] focus:ring-2 focus:ring-[#F0531B]/25 outline-none transition-all"
+                className="w-full max-w-[380px] h-11 bg-white border border-[#E9E9EB] text-[#131316] rounded-xl px-4 text-[12.5px] placeholder:text-[#6B6B74] focus:ring-2 focus:ring-[#F0531B]/25 outline-none transition-all"
               />
               <button
                 type="button"
                 onClick={() => setAddClientModal(true)}
-                className="shrink-0 px-3.5 py-2.5 rounded-xl font-bold text-[12px] text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors whitespace-nowrap"
+                className="shrink-0 h-11 px-4 rounded-xl font-bold text-[12px] text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors whitespace-nowrap"
               >
                 <span className="hidden sm:inline">إضافة متدرب</span>
                 <span className="sm:hidden">إضافة</span>
               </button>
+              <Link
+                href="/coach/analytics"
+                className="shrink-0 h-11 px-4 inline-flex items-center rounded-xl bg-[#F4F4F5] text-[#131316] text-[12px] font-bold hover:bg-[#E9E9EB] transition-colors whitespace-nowrap"
+              >
+                التحليلات
+              </Link>
             </div>
 
             {loading ? (
@@ -566,7 +615,7 @@ export default function CoachDashboardPage() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredClients.map((client) => {
                   const remainingDays = getRemainingDays(client.subscription_expires_at);
                   const isExpired = remainingDays <= 0;
@@ -673,6 +722,14 @@ export default function CoachDashboardPage() {
                           التفاصيل
                         </button>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => openSendPlan(client)}
+                        className="w-full py-2.5 rounded-xl font-bold text-[12px] bg-[#F4F4F5] text-[#131316] hover:bg-[#E9E9EB] transition-colors"
+                      >
+                        ابعت الخطة
+                      </button>
 
                       <button
                         type="button"
@@ -874,6 +931,83 @@ export default function CoachDashboardPage() {
       </div>
 
       {/* Modal: how a trainee joins (invite code only) */}
+      {sendPlanClient && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-md">
+          <div className="w-full max-w-md bg-white border border-[#E9E9EB] rounded-3xl p-5 space-y-4" dir="rtl">
+            <div className="flex items-baseline justify-between gap-2">
+              <b className="text-[16px] text-[#131316]">
+                {sentPlan ? 'الخطة اتبعتت' : `ابعت الخطة لـ${firstName(sendPlanClient.full_name, sendPlanClient.email)}`}
+              </b>
+              <button
+                type="button"
+                onClick={() => setSendPlanClient(null)}
+                className="text-[11.5px] font-bold text-[#6B6B74] hover:text-[#131316]"
+              >
+                إغلاق
+              </button>
+            </div>
+
+            {sentPlan ? (
+              <>
+                <p className="rounded-2xl bg-[#F4F4F5] px-3.5 py-3 text-[12.5px] leading-[1.9] text-[#131316]">
+                  {sentPlan.message}
+                </p>
+                <p className="text-[11.5px] text-[#6B6B74]">
+                  وصلت في {clock(sentPlan.sent_at)}، وهتلاقيها في إشعارات المتدرب.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSendPlanClient(null)}
+                  className="w-full py-3 rounded-xl font-bold text-[13px] bg-[#F0531B] text-white hover:bg-[#d94815] transition-colors"
+                >
+                  تمام
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-[12.5px] leading-[1.8] text-[#6B6B74]">
+                  هتبعتله تمرينه وأيام التمرين وهدفه اليومي من السعرات والبروتين. الكلام اللي هتكتبه هنا
+                  بيتبعت قبله.
+                </p>
+                <textarea
+                  rows={3}
+                  value={sendPlanNote}
+                  onChange={(e) => setSendPlanNote(e.target.value)}
+                  placeholder="ملاحظة اختيارية للمتدرب"
+                  className="w-full bg-[#F4F4F5] border border-transparent focus:border-[#F0531B] focus:bg-white text-[#131316] placeholder:text-[#6B6B74] rounded-xl p-3 text-[13px] outline-none text-right transition-colors"
+                />
+                {sendPlanError && (
+                  <p
+                    role="alert"
+                    className="rounded-xl px-3 py-2.5 text-[12.5px] leading-[1.7] text-[#131316]"
+                    style={{ background: '#FFF0E9', border: '1px solid rgba(240,83,27,0.25)' }}
+                  >
+                    {sendPlanError}
+                  </p>
+                )}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={sendPlan}
+                    disabled={sendingPlan}
+                    className="flex-1 py-3 rounded-xl font-bold text-[13px] bg-[#F0531B] text-white hover:bg-[#d94815] disabled:opacity-60 transition-colors"
+                  >
+                    {sendingPlan ? 'بنبعت...' : 'ابعت الخطة'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSendPlanClient(null)}
+                    className="px-4 py-3 rounded-xl font-bold text-[13px] bg-[#F4F4F5] text-[#131316] hover:bg-[#E9E9EB] transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {addClientModal && (
         <div className="fixed inset-0 bg-black/45 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in">
           <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl">

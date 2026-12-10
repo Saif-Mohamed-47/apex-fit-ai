@@ -14,7 +14,7 @@ from typing import Any, Dict, Optional
 
 import httpx
 from jose import jwt, jwk
-from jose.exceptions import JWTError
+from jose.exceptions import JOSEError, JWTError
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +97,11 @@ def verify_token(token: str) -> Dict[str, Optional[str]]:
         claims = _decode_with_jwks(token)
     except SupabaseAuthError as exc:
         logger.info("JWKS verification failed: %s", exc)
-    except (JWTError, httpx.HTTPError, ValueError) as exc:
+    except (JOSEError, httpx.HTTPError, ValueError) as exc:
+        # JOSEError, not just JWTError: a token signed with another algorithm
+        # (our own HS256 one, say) fails inside the key constructor with
+        # JWKError, and letting that escape turned every request carrying a
+        # locally issued token into a 500 instead of the local fallback.
         logger.info("JWKS verification failed (%s); trying introspection", exc)
 
     if claims:
@@ -106,8 +110,22 @@ def verify_token(token: str) -> Dict[str, Optional[str]]:
             "email": (claims.get("email") or "").strip().lower() or None,
         }
 
+    if _looks_locally_issued(token):
+        # Our own token. Supabase cannot verify it, so asking costs a network
+        # round trip and always comes back a rejection.
+        raise SupabaseAuthError("Token was not issued by Supabase")
+
     user = _introspect(token)
     return {
         "sub": user.get("id"),
         "email": (user.get("email") or "").strip().lower() or None,
     }
+
+
+def _looks_locally_issued(token: str) -> bool:
+    """True for the symmetric tokens this API issues itself."""
+    try:
+        header = jwt.get_unverified_header(token)
+    except JWTError:
+        return False
+    return str(header.get("alg") or "").upper().startswith("HS")

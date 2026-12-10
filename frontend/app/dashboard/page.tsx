@@ -117,9 +117,46 @@ export default async function DashboardPage() {
   const nutritionTarget: NutritionTarget | null =
     nutritionData?.calculation && nutritionData?.measured_expenditure ? (nutritionData as NutritionTarget) : null;
 
+  let unreadCount = 0;
+  try {
+    const notificationsRes = await authenticatedFetch('/notifications/');
+    if (notificationsRes.ok) {
+      const notificationsData = await notificationsRes.json();
+      // TODO(backend): drop this fallback once the API sends `unread_count` on the list and
+      // `read_at` on each message. Until then a message with no `read_at` counts as unread.
+      unreadCount =
+        typeof notificationsData?.unread_count === 'number'
+          ? notificationsData.unread_count
+          : Array.isArray(notificationsData?.messages)
+            ? notificationsData.messages.filter((message: { read_at?: string | null }) => !message.read_at).length
+            : 0;
+    }
+  } catch {
+    // The bell is a shortcut, not the screen: a failed read leaves it empty.
+  }
+
+  let ramadan: { enabled: boolean; fastingToday: boolean; iftarTime: string | null } | null = null;
+  try {
+    const ramadanRes = await authenticatedFetch('/ramadan/');
+    if (ramadanRes.ok) {
+      const ramadanData = await ramadanRes.json();
+      const settings = ramadanData?.settings ?? null;
+      const status = ramadanData?.status ?? null;
+      ramadan = {
+        enabled: Boolean(ramadanData?.enabled ?? settings?.enabled),
+        fastingToday: Boolean(status?.fasting_today),
+        iftarTime: settings?.iftar_time ?? null,
+      };
+    }
+  } catch {
+    // Ramadan is a shortcut on the dashboard: a failed read just leaves the row generic.
+  }
+
   return (
     <>
       <DashboardScreen
+        unreadCount={unreadCount}
+        ramadan={ramadan}
         vm={vm}
         level={levelDetail}
         nutritionTarget={nutritionTarget}

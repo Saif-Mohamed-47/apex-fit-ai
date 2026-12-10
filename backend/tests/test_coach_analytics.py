@@ -323,3 +323,68 @@ def test_the_ramadan_payload_carries_the_next_window_and_the_advice():
     for meal in ("iftar", "between", "suhoor"):
         for macro in ("kcal", "protein_g", "carbs_g", "fat_g", "share"):
             assert macro in plan[meal]
+
+
+def _sent_message(db, user_id, body="رسالة", for_date=None):
+    message = models.CoachMessage(
+        user_id=user_id, kind="nudge", status=notifications.STATUS_SENT, body=body,
+        reason="meal_not_logged", for_date=for_date or clock.app_today(),
+        dedupe_key=f"test:{user_id}:{body}", scheduled_for=clock.app_now(), sent_at=clock.app_now(),
+    )
+    db.add(message)
+    db.commit()
+    db.refresh(message)
+    return message.id
+
+
+def test_the_bell_counts_unread_not_sent():
+    coach_id, _ = make_user("coach.bell@apex.fit", role="coach")
+    client_id, token = make_user("client.bell@apex.fit", coach_id=coach_id)
+    db = TestingSessionLocal()
+    first = _sent_message(db, client_id, "الأولى")
+    second = _sent_message(db, client_id, "التانية")
+    db.close()
+
+    feed = client.get("/notifications/", headers=headers(token)).json()
+    assert feed["unread_count"] == 2
+    assert feed["sent_today"] == 2
+    assert all(message["read_at"] is None for message in feed["messages"])
+
+    read = client.post("/notifications/read", json={"ids": [first]}, headers=headers(token)).json()
+    assert read["unread_count"] == 1
+    assert read["marked"] == 1
+
+    feed = client.get("/notifications/", headers=headers(token)).json()
+    by_id = {message["id"]: message for message in feed["messages"]}
+    assert by_id[first]["read_at"] is not None
+    assert by_id[second]["read_at"] is None
+
+    everything = client.post("/notifications/read", json={"ids": None}, headers=headers(token)).json()
+    assert everything["unread_count"] == 0
+    assert client.get("/notifications/", headers=headers(token)).json()["unread_count"] == 0
+
+
+def test_reading_an_empty_list_reads_nothing():
+    _coach_id, token = make_user("client.empty@apex.fit")
+    db = TestingSessionLocal()
+    user_id = db.query(models.User).filter(models.User.email == "client.empty@apex.fit").first().id
+    _sent_message(db, user_id, "لسه")
+    db.close()
+
+    response = client.post("/notifications/read", json={"ids": []}, headers=headers(token)).json()
+    assert response["marked"] == 0
+    assert response["unread_count"] == 1
+
+
+def test_a_user_cannot_read_someone_elses_messages():
+    _c, mine = make_user("client.mine@apex.fit")
+    _c2, theirs = make_user("client.theirs@apex.fit")
+    db = TestingSessionLocal()
+    other_user_id = db.query(models.User).filter(models.User.email == "client.theirs@apex.fit").first().id
+    other_message = _sent_message(db, other_user_id, "مش بتاعتي")
+    db.close()
+
+    response = client.post("/notifications/read", json={"ids": [other_message]}, headers=headers(mine)).json()
+    assert response["marked"] == 0
+    feed = client.get("/notifications/", headers=headers(mine)).json()
+    assert feed["unread_count"] == 0

@@ -65,11 +65,15 @@ export default function DashboardScreen({
   level,
   nutritionTarget,
   onLogWeight,
+  unreadCount = 0,
+  ramadan = null,
 }: {
   vm: DashboardViewModel;
   level?: LevelDetail | null;
   nutritionTarget?: NutritionTarget | null;
   onLogWeight?: (body: { weight_kg: number; measured_on: string; confirm_weight_jump: boolean }) => Promise<WeightResult>;
+  unreadCount?: number;
+  ramadan?: { enabled: boolean; fastingToday: boolean; iftarTime: string | null } | null;
 }) {
   const { day, nutrition } = vm;
   const consumedPercent =
@@ -103,6 +107,22 @@ export default function DashboardScreen({
               <div className="dash-date">{vm.dateLabel}</div>
             </div>
           </div>
+
+          <Link href="/dashboard/notifications" className="dash-bell" aria-label="الإشعارات">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
+              <path d="M13.7 20a2 2 0 0 1-3.4 0" />
+            </svg>
+            {unreadCount > 0 && <b>{unreadCount}</b>}
+          </Link>
         </header>
 
         <main className="dash-main">
@@ -219,6 +239,31 @@ export default function DashboardScreen({
               <div className="dash-row-l">
                 <b>سجّل أكل بالكلام</b>
                 اكتب «أكلت إيه» وإحنا نحسبها
+              </div>
+              <div className="dash-row-n">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ width: 20, height: 20, color: '#F0531B' }}
+                  aria-hidden="true"
+                >
+                  <path d="m14 6-6 6 6 6" />
+                </svg>
+              </div>
+            </Link>
+
+            <Link href="/dashboard/ramadan" className="dash-row" style={{ textDecoration: 'none' }}>
+              <div className="dash-row-l">
+                <b>وضع رمضان</b>
+                {ramadan?.enabled
+                  ? ramadan.fastingToday
+                    ? `صايم النهاردة${ramadan.iftarTime ? ` · الفطار ${ramadan.iftarTime}` : ''}`
+                    : 'مفعّل · مفطر النهاردة'
+                  : 'مواعيد الصيام وتوزيع الأكل عليها'}
               </div>
               <div className="dash-row-n">
                 <svg

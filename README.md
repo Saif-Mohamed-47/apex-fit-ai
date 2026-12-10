@@ -19,8 +19,12 @@ Apex Fit AI is an AI-powered fitness coaching web application designed to help u
 ### Prerequisites
 - Python 3.10+
 - Node.js 18+
-- Docker Desktop
-- Ollama (for local LLM execution)
+- A Supabase project (Auth). The auth screen signs people up and in through
+  Supabase, and the API verifies the tokens it issues. Without one, the app
+  starts but nobody can get past the login screen.
+- Ollama (for local LLM execution) or a Gemini key (for the coach chat)
+- Docker Desktop, only if you want PostgreSQL. Leave `DATABASE_URL` unset and
+  the API uses a local SQLite file instead.
 
 ### 1. Clone Repository
 ```bash
@@ -28,12 +32,20 @@ git clone https://github.com/Saif-Mohamed-47/apex-fit-ai.git
 cd apex-fit-ai
 ```
 
-### 2. Database Setup (Local Dev Only)
-Start the PostgreSQL container:
+### 2. Database Setup
+Either start the PostgreSQL container:
 ```bash
 docker compose up -d
 ```
 *Note: DB port is bound strictly to `127.0.0.1:5433` for local development security.*
+
+or skip Docker entirely and leave `DATABASE_URL` out of `backend/.env`. The API
+then keeps a SQLite file at `backend/apexfit.db`, which is enough to click
+through the whole app.
+
+Tables and the Egyptian food table are created the first time the API starts,
+so there is no seed step to run. `alembic upgrade head` (from `backend/`) is
+only needed for a database that was created by an older version.
 
 ### 3. Backend Setup
 ```bash
@@ -49,24 +61,22 @@ pip install -r requirements.txt
 ```
 
 #### Environment Configuration (`backend/.env`):
-Copy `backend/.env.example` to `backend/.env`:
-```bash
-# Security
-JWT_SECRET=generate_strong_secret_hex_key_here
+Copy `backend/.env.example` to `backend/.env`. It documents every variable;
+these are the ones the app will not run without:
 
-# Database
-DATABASE_URL=postgresql://apexuser:apexpassword@localhost:5433/apexfit
+| Variable | What it is |
+| --- | --- |
+| `JWT_SECRET` | Signs the API's own tokens. Generate it with `python -c "import secrets; print(secrets.token_hex(32))"`. |
+| `SUPABASE_URL` | Your Supabase project URL. Access tokens are verified against its public keys. |
+| `SUPABASE_PUBLISHABLE_KEY` | The project's publishable (anon) key. |
+| `SUPABASE_SECRET_KEY` | The project's secret key. Server only: never ship it to the frontend. |
+| `APP_TIMEZONE` | The day boundary for today's meals, the workout rotation and the daily quota. Use `Africa/Cairo`. |
 
-# LLM Configuration
-LLM_PROVIDER=ollama
-OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=qwen2.5:7b
-
-# Gemini (Optional)
-GEMINI_API_KEY=your_api_key_here
-GEMINI_MODEL=gemini-3.8-flash
-```
-*To generate a strong JWT_SECRET, run:* `python -c "import secrets; print(secrets.token_hex(32))"`
+Optional: `DATABASE_URL` (defaults to SQLite), `LLM_PROVIDER` with
+`OLLAMA_BASE_URL`/`OLLAMA_MODEL` or `GEMINI_API_KEY`/`GEMINI_MODEL` (the coach
+chat needs one of them), and `NOTIFICATIONS_RUN_TOKEN` (the scheduler sends it
+in the `X-Notifications-Token` header; without it `POST /notifications/run`
+answers 503 and sends nothing).
 
 #### Start Backend:
 ```bash
@@ -77,17 +87,28 @@ uvicorn app.main:app --reload
 ```bash
 cd ../frontend
 npm install
+cp .env.example .env.local   # then fill in the three values
 npm run dev
 ```
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are the same
+project as the backend, and `BACKEND_URL` points at the API
+(`http://localhost:8000`).
+
+Open `http://localhost:3000`. Use `localhost`, not `127.0.0.1`: the dev server
+blocks its own hot-reload resources on a different host, and the app looks
+broken while it is only the dev server refusing to talk to itself.
+
+Signing up sends a confirmation email. The account is usable only after the
+link in that email is opened, so the project needs a working mailer.
 
 ---
 
 ## Running Tests & Evaluations
 
 ### Automated Test Suite (Pytest)
-Run unit and integration tests from the project root:
+Run them from the project root with the backend's virtualenv:
 ```bash
-python -m pytest -q
+./backend/venv/bin/python -m pytest -q
 ```
 
 ### AI Coach Evaluation Suite

@@ -92,11 +92,28 @@ def create_user(request: Request, user: schemas.UserCreate, db: Session = Depend
     db.refresh(new_user)
     return new_user
 
+PROFILE_FIELDS = (
+    "age", "weight_kg", "height_cm", "gender", "goal", "activity_level",
+    "training_experience_months", "days_per_week",
+)
+
+
 @app.get("/users/me", response_model=schemas.User)
 def get_me(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
+    # A Supabase identity with no app profile yet is a normal state: the person
+    # signed up and the app sends them to onboarding. Answering with the
+    # half-built row would fail the response model and come back as a 500, so
+    # the screen that was supposed to open never does.
+    missing = [name for name in PROFILE_FIELDS if getattr(current_user, name, None) in (None, "")]
+    if missing:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "profile_required", "email": current_user.email, "missing": missing},
+        )
+
     tier = current_user.subscription_tier or "free"
     is_unlimited = tier in ("pro", "vip_coach") or current_user.role == "coach"
     current_user.ai_daily_limit = 99999 if is_unlimited else 5

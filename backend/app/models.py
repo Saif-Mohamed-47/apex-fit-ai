@@ -216,6 +216,9 @@ class CoachMessage(Base):
     scheduled_for = Column(DateTime, nullable=False)
     sent_at = Column(DateTime, nullable=True)
     cancelled_reason = Column(String, nullable=True)
+    # When the user actually looked at it. NULL means it is still unread, which
+    # is what the bell counts; a sent message is not a read one.
+    read_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=func.now())
 
     user = relationship("User")

@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from pydantic import BaseModel
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
@@ -459,6 +460,7 @@ def serialize(message: models.CoachMessage) -> Dict[str, Any]:
         "scheduled_for": clock.to_app_datetime(message.scheduled_for).isoformat()
         if message.scheduled_for else None,
         "sent_at": clock.to_app_datetime(message.sent_at).isoformat() if message.sent_at else None,
+        "read_at": clock.to_app_datetime(message.read_at).isoformat() if message.read_at else None,
         "cancelled_reason": message.cancelled_reason,
         "data": json.loads(message.data or "{}"),
     }
@@ -485,6 +487,10 @@ def list_messages(
         models.CoachMessage.status == STATUS_SENT,
         models.CoachMessage.for_date == today,
     ).count()
+    unread_count = db.query(models.CoachMessage).filter(
+        models.CoachMessage.user_id == current_user.id,
+        models.CoachMessage.read_at.is_(None),
+    ).count()
     return {
         "enabled": current_user.coach_notifications_opted_out_at is None,
         "today": today.isoformat(),
@@ -497,9 +503,45 @@ def list_messages(
         "next_allowed_at": next_allowed_time(moment).isoformat(),
         "max_per_day": NOTIFICATION_RULES["max_messages_per_day"],
         "sent_today": sent_today,
+        "unread_count": unread_count,
         "count": len(messages),
         "messages": [serialize(message) for message in messages],
     }
+
+
+class ReadRequest(BaseModel):
+    """Which messages the user just looked at. `null` means all of them."""
+
+    ids: Optional[List[int]] = None
+
+
+@router.post("/read")
+def mark_read(
+    payload: ReadRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    """Marks the user's own messages as read and answers with what is left."""
+    query = db.query(models.CoachMessage).filter(
+        models.CoachMessage.user_id == current_user.id,
+        models.CoachMessage.read_at.is_(None),
+    )
+    if payload.ids is not None:
+        if not payload.ids:
+            # An empty list is "nothing", not "everything".
+            return {"unread_count": _unread_count(db, current_user.id), "marked": 0}
+        query = query.filter(models.CoachMessage.id.in_(payload.ids))
+
+    marked = query.update({models.CoachMessage.read_at: clock.app_now()}, synchronize_session=False)
+    db.commit()
+    return {"unread_count": _unread_count(db, current_user.id), "marked": marked}
+
+
+def _unread_count(db: Session, user_id: int) -> int:
+    return db.query(models.CoachMessage).filter(
+        models.CoachMessage.user_id == user_id,
+        models.CoachMessage.read_at.is_(None),
+    ).count()
 
 
 @router.post("/opt-out")

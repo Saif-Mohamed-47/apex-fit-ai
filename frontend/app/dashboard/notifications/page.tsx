@@ -1,0 +1,287 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { arabicDate, shortDateAr } from '@/lib/ar';
+import '@/app/dashboard/dashboard.css';
+
+type Message = {
+  id: number;
+  kind: string;
+  status: string;
+  body: string;
+  reason: string;
+  for_date: string | null;
+  scheduled_for: string | null;
+  sent_at: string | null;
+  cancelled_reason: string | null;
+  data: Record<string, unknown>;
+  read_at?: string | null;
+};
+
+type Feed = {
+  enabled: boolean;
+  today: string;
+  now: string;
+  quiet_hours: { start_hour: number; end_hour: number };
+  quiet_now: boolean;
+  next_allowed_at: string;
+  max_per_day: number;
+  sent_today: number;
+  count: number;
+  unread_count?: number;
+  messages: Message[];
+};
+
+const KIND_LABEL: Record<string, string> = {
+  meal_missing: 'تنبيه أكل',
+  workout_missing: 'تنبيه تمرين',
+  comeback: 'رجوع بعد غياب',
+  coach_plan: 'خطة من الكوتش',
+};
+
+function clock(iso: string | null): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
+export default function NotificationsPage() {
+  const [feed, setFeed] = useState<Feed | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [readIds, setReadIds] = useState<number[]>([]);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [markingAll, setMarkingAll] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch('/api/notifications', { cache: 'no-store' });
+      if (!res.ok) throw new Error('failed');
+      setFeed((await res.json()) as Feed);
+    } catch {
+      setError('مش قادرين نجيب الرسايل دلوقتي. جرّب تحدّث الصفحة.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // Next tick: the first paint should not be interrupted by a state write.
+    const timer = setTimeout(load, 0);
+    return () => clearTimeout(timer);
+  }, [load]);
+
+  const toggle = async () => {
+    if (!feed) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch(feed.enabled ? '/api/notifications/opt-out' : '/api/notifications/opt-in', {
+        method: 'POST',
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(body?.detail || 'مش قادرين نغيّر الإعداد. جرّب تاني.');
+        return;
+      }
+      await load();
+    } catch {
+      setError('مش قادرين نغيّر الإعداد. جرّب تاني.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const messages = feed?.messages ?? [];
+  const isRead = (message: Message) => Boolean(message.read_at) || readIds.includes(message.id);
+  const unread = messages.filter((message) => !isRead(message)).length;
+
+  // TODO(backend): the API is getting a mark-read endpoint. This is the shape we expect:
+  // POST /notifications/read with { ids } (null means every message). Until it exists the
+  // call fails quietly and the screen keeps the local state. Remove this note when it lands.
+  const markRead = async (ids: number[] | null) => {
+    try {
+      await fetch('/api/notifications/read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids }),
+      });
+    } catch {
+      // The badge already moved on this screen; a failed write is not worth a banner.
+    }
+  };
+
+  const openMessage = (message: Message) => {
+    setOpenId((current) => (current === message.id ? null : message.id));
+    if (!isRead(message)) {
+      setReadIds((current) => [...current, message.id]);
+      markRead([message.id]);
+    }
+  };
+
+  const markAll = async () => {
+    const ids = messages.filter((message) => !isRead(message)).map((message) => message.id);
+    if (!ids.length) return;
+    setMarkingAll(true);
+    setReadIds((current) => [...current, ...ids]);
+    await markRead(null);
+    setMarkingAll(false);
+  };
+
+  return (
+    <div className="apx" dir="rtl" lang="ar">
+      <div className="mx-auto w-full max-w-[520px] px-[18px] lg:max-w-[760px]">
+        <div className="flex items-center justify-between gap-3 py-5">
+          <Link href="/dashboard" className="apx-link" style={{ textDecoration: 'none' }}>
+            رجوع للوحة
+          </Link>
+          <div className="apx-brand" style={{ padding: 0 }}>
+            <span className="apx-brand-dot" />
+            أبيكس فيت
+          </div>
+        </div>
+
+        <h1 className="apx-h1">الإشعارات</h1>
+        <p className="apx-sub">{arabicDate(new Date())} · رسايل الكوتش ليك.</p>
+
+        {loading && <p className="apx-sub mt-4">بنحمّل...</p>}
+
+        {!loading && feed && (
+          <>
+            <div className="apx-card mt-5">
+              <div className="apx-row">
+                <div>
+                  <b className="text-[15px] text-[#131316]">تنبيهات الكوتش</b>
+                  <p className="apx-sub mt-0.5">
+                    {feed.enabled
+                      ? `تنبيه واحد في اليوم بالكتير، ومش بالليل.`
+                      : 'التنبيهات مقفولة. مش هيوصلك أي رسالة.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={feed.enabled}
+                  aria-label="تنبيهات الكوتش"
+                  onClick={toggle}
+                  disabled={saving}
+                  className="apx-switch"
+                  data-on={feed.enabled ? '1' : '0'}
+                >
+                  <i />
+                </button>
+              </div>
+
+              {feed.enabled && (
+                <p className="mt-3 rounded-2xl bg-[#F4F4F5] px-3.5 py-3 text-[12.5px] leading-[1.8] text-[#131316]">
+                  {feed.quiet_now
+                    ? `دلوقتي وقت هدوء (من ${feed.quiet_hours.start_hour} بالليل لـ${feed.quiet_hours.end_hour} الصبح). أول رسالة ممكنة ${clock(
+                        feed.next_allowed_at
+                      )}.`
+                    : `وصلتك ${feed.sent_today} رسالة النهاردة من ${feed.max_per_day} مسموحين.`}
+                </p>
+              )}
+
+              {error && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-xl px-3 py-2.5 text-[12.5px] leading-[1.7] text-[#131316]"
+                  style={{ background: '#FFF0E9', border: '1px solid rgba(240,83,27,0.25)' }}
+                >
+                  {error}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-4">
+              <div className="mb-2 flex items-baseline justify-between gap-2 px-0.5">
+                <b className="text-[13.5px] text-[#131316]">الرسايل</b>
+                {messages.length > 0 && (
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-[11.5px] text-[#6B6B74]">
+                      {unread > 0
+                        ? unread === 1
+                          ? 'رسالة واحدة جديدة'
+                          : `${unread} رسايل جديدة`
+                        : 'كله مقروء'}
+                    </span>
+                    {unread > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAll}
+                        disabled={markingAll}
+                        className="text-[11.5px] font-bold text-[#F0531B] disabled:opacity-60"
+                      >
+                        تعلّم الكل كمقروء
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {messages.length === 0 ? (
+                <div className="apx-card">
+                  <p className="apx-sub">مفيش رسايل لسه. أول ما يحصل حاجة تستاهل تنبيه، هتلاقيها هنا.</p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {messages.map((message) => {
+                    const cancelled = message.status === 'cancelled';
+                    const opened = openId === message.id;
+                    const read = isRead(message);
+                    return (
+                      <div
+                        key={message.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={opened}
+                        onClick={() => openMessage(message)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            openMessage(message);
+                          }
+                        }}
+                        className={`apx-card notif-card${read ? '' : ' notif-card-unread'}`}
+                      >
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#F0531B]">
+                            {!read && <i className="notif-dot" aria-hidden="true" />}
+                            {KIND_LABEL[message.kind] || message.kind}
+                          </span>
+                          <span className="text-[11px] text-[#6B6B74]">
+                            {cancelled ? 'اتلغت' : clock(message.sent_at)}
+                          </span>
+                        </div>
+                        <p
+                          className={`notif-body mt-1.5 text-[13.5px] leading-[1.9] text-[#131316]${opened ? ' open' : ''}`}
+                        >
+                          {message.body}
+                        </p>
+                        <p className="mt-2 text-[11px] text-[#6B6B74]">
+                          {cancelled
+                            ? `ملغية: ${message.cancelled_reason || 'مش محتاجة'}${
+                                message.for_date ? ` · ${shortDateAr(message.for_date)}` : ''
+                              }`
+                            : `السبب: ${message.reason}${
+                                message.for_date ? ` · ${shortDateAr(message.for_date)}` : ''
+                              }`}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
