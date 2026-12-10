@@ -40,6 +40,28 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
+def admin_emails() -> set:
+    """Emails the owner listed as admins, lowercased. Empty means nobody."""
+    raw = os.getenv("ADMIN_EMAILS", "") or ""
+    return {part.strip().lower() for part in raw.split(",") if part.strip()}
+
+
+def promote_admin_if_listed(db: Session, user: Optional[models.User]) -> Optional[models.User]:
+    """An email on ADMIN_EMAILS becomes an admin the first time it signs in.
+
+    Removing an email later does not demote anyone: the flag is set once and
+    stays until someone changes it on purpose. An email with no account yet is
+    simply ignored until that person signs up.
+    """
+    if user is None or getattr(user, "is_admin", False):
+        return user
+    if (user.email or "").strip().lower() in admin_emails():
+        user.is_admin = True
+        db.commit()
+        db.refresh(user)
+    return user
+
+
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(database.get_db)):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -61,7 +83,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail={"code": "profile_required", "email": identity.get("email")},
                 )
-            return user
+            return promote_admin_if_listed(db, user)
 
     # 2. Legacy locally-issued JWT (kept until every client is on Supabase Auth)
     try:
@@ -75,7 +97,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     user = db.query(models.User).filter(func.lower(models.User.email) == str(email).strip().lower()).first()
     if user is None:
         raise credentials_exception
-    return user
+    return promote_admin_if_listed(db, user)
 
 
 def get_supabase_identity(token: str = Depends(oauth2_scheme)) -> dict:

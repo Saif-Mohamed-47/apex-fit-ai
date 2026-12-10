@@ -246,3 +246,42 @@ def test_a_coach_cannot_review_the_queue(numbers):
     assert client.post(
         "/admin/activations/1/reject", json={"reason": "لأ"}, headers=headers
     ).status_code == 403
+
+
+def test_an_email_on_the_admin_list_becomes_an_admin_on_first_request(monkeypatch):
+    """The owner names admins in the environment, not by hand in the database."""
+    monkeypatch.setenv("ADMIN_EMAILS", " owner@apex.fit , second@apex.fit ")
+    user, token = make_user("owner@apex.fit", role="client")
+    assert user.is_admin is False
+
+    res = client.get("/admin/activations", headers={"Authorization": f"Bearer {token}"})
+
+    assert res.status_code == 200
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == user.id).first()
+    db.close()
+    assert refreshed.is_admin is True
+
+
+def test_an_email_off_the_list_stays_a_regular_user(monkeypatch):
+    monkeypatch.setenv("ADMIN_EMAILS", "owner@apex.fit")
+    user, token = make_user("someone@apex.fit", role="client")
+
+    res = client.get("/admin/activations", headers={"Authorization": f"Bearer {token}"})
+
+    assert res.status_code == 403
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == user.id).first()
+    db.close()
+    assert refreshed.is_admin is False
+
+
+def test_taking_an_email_off_the_list_does_not_demote(monkeypatch):
+    user, token = make_user("owner@apex.fit", role="client")
+    headers = {"Authorization": f"Bearer {token}"}
+    monkeypatch.setenv("ADMIN_EMAILS", "owner@apex.fit")
+    assert client.get("/admin/activations", headers=headers).status_code == 200
+
+    # Removing the email stops new accounts being promoted; it does not demote.
+    monkeypatch.setenv("ADMIN_EMAILS", "")
+    assert client.get("/admin/activations", headers=headers).status_code == 200
