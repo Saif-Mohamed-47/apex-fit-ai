@@ -1,51 +1,154 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
+import { exerciseAr } from '@/lib/ar';
+
+type ProgressPoint = { date: string; max_weight_kg: number };
+
+const shortDate = (value: string) => {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }).format(parsed);
+};
 
 export default function ProgressChart({ exercise_name }: { exercise_name: string }) {
-  const [data, setData] = useState<Array<Record<string, unknown>>>([]);
+  const [data, setData] = useState<ProgressPoint[]>([]);
   const [loading, setLoading] = useState(true);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [chartWidth, setChartWidth] = useState(0);
 
   useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => {
+      const width = Math.floor(entries[0].contentRect.width);
+      if (width > 0) setChartWidth(width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading]);
+
+  useEffect(() => {
+    let cancelled = false;
     async function fetchData() {
       try {
         const res = await fetch(`/api/workout-logs/progress/${encodeURIComponent(exercise_name)}`);
         if (res.ok) {
           const json = await res.json();
-          setData(json);
+          if (!cancelled && Array.isArray(json)) {
+            setData(
+              json
+                .filter((row: ProgressPoint) => row && row.date && typeof row.max_weight_kg === 'number')
+                .slice()
+                .sort((a: ProgressPoint, b: ProgressPoint) => a.date.localeCompare(b.date))
+            );
+          }
         }
-      } catch (err) {
-        console.error('Failed to fetch progress', err);
+      } catch {
+        // A missing chart is not worth an error banner here; the empty state covers it.
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     fetchData();
+    return () => {
+      cancelled = true;
+    };
   }, [exercise_name]);
 
-  if (loading) return <div className="text-gray-500 p-4">Loading...</div>;
-  if (data.length === 0) return <p className="text-gray-400 p-4 text-sm">Log a few sessions to see your progress here.</p>;
+  const best = useMemo(
+    () => (data.length ? Math.max(...data.map((point) => point.max_weight_kg)) : 0),
+    [data]
+  );
+  const domain = useMemo<[number, number]>(() => {
+    if (!data.length) return [0, 10];
+    const weights = data.map((point) => point.max_weight_kg);
+    return [Math.floor(Math.min(...weights)) - 2, Math.ceil(Math.max(...weights)) + 2];
+  }, [data]);
+
+  const title = `تقدمك في ${exerciseAr(exercise_name)}`;
+
+  if (loading) {
+    return (
+      <div className="bg-white border border-[#E9E9EB] rounded-2xl p-4 text-[11.5px] text-[#7B7B84]">
+        بنجيب بيانات تقدمك...
+      </div>
+    );
+  }
+
+  if (data.length === 0) {
+    return (
+      <div className="bg-white border border-[#E9E9EB] rounded-2xl p-4">
+        <p className="text-[12.5px] font-black text-[#131316]">{title}</p>
+        <p className="text-[11.5px] text-[#7B7B84] mt-1 leading-relaxed">
+          لسه مفيش أوزان مسجلة للتمرين ده. سجّل مجموعتين تلاتة وهتشوف تقدمك هنا.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="h-64 w-full mt-4">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-          <XAxis dataKey="date" stroke="#9CA3AF" fontSize={12} />
-          <YAxis stroke="#9CA3AF" fontSize={12} />
-          <Tooltip 
-            contentStyle={{ backgroundColor: '#1A1D21', border: 'none' }}
-            itemStyle={{ color: '#fff' }}
-          />
-          <Line 
-            type="monotone" 
-            dataKey="max_weight_kg" 
-            stroke="#3B82F6" 
-            strokeWidth={2} 
-            dot={{ fill: '#3B82F6' }} 
-          />
-        </LineChart>
-      </ResponsiveContainer>
+    <div className="bg-white border border-[#E9E9EB] rounded-2xl p-4 overflow-hidden">
+      <div className="flex items-start justify-between gap-2 mb-1">
+        <div className="min-w-0">
+          <p className="text-[12.5px] font-black text-[#131316]">{title}</p>
+          <p className="text-[11px] text-[#7B7B84] mt-0.5">أعلى وزن في كل مجموعة مسجلة</p>
+        </div>
+        <span className="text-[11px] font-black text-[#131316] bg-[#F4F4F5] rounded-lg px-2 py-1 whitespace-nowrap shrink-0">
+          أحسن وزن {best} كجم
+        </span>
+      </div>
+
+      <div ref={boxRef} className="mt-2 w-full max-w-full overflow-hidden" dir="ltr" style={{ direction: 'ltr', height: 190 }}>
+        {chartWidth > 0 && (
+          <LineChart width={chartWidth} height={190} data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#EFEFF1" vertical={false} />
+            <XAxis
+              dataKey="date"
+              tickFormatter={shortDate}
+              stroke="#7B7B84"
+              tick={{ fontSize: 10.5, fill: '#7B7B84' }}
+              tickLine={false}
+              axisLine={{ stroke: '#E9E9EB' }}
+              reversed
+              minTickGap={12}
+            />
+            <YAxis
+              orientation="right"
+              stroke="#7B7B84"
+              tick={{ fontSize: 10.5, fill: '#7B7B84' }}
+              tickLine={false}
+              axisLine={false}
+              width={34}
+              domain={domain}
+              tickMargin={4}
+            />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: '#ffffff',
+                border: '1px solid #E9E9EB',
+                borderRadius: 12,
+                fontSize: 11.5,
+                boxShadow: '0 6px 20px rgba(19,19,22,0.08)',
+              }}
+              labelStyle={{ color: '#7B7B84', fontWeight: 700 }}
+              itemStyle={{ color: '#131316', fontWeight: 700 }}
+              labelFormatter={(label) => shortDate(String(label))}
+              formatter={(value) => [`${value} كجم`, 'أعلى وزن'] as [string, string]}
+            />
+            <Line
+              type="monotone"
+              dataKey="max_weight_kg"
+              stroke="#F0531B"
+              strokeWidth={2.5}
+              isAnimationActive={false}
+              dot={{ fill: '#F0531B', r: 3, strokeWidth: 0 }}
+              activeDot={{ fill: '#F0531B', r: 5, stroke: '#ffffff', strokeWidth: 2 }}
+            />
+          </LineChart>
+        )}
+      </div>
     </div>
   );
 }
