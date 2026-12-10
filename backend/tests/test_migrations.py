@@ -63,3 +63,47 @@ def test_models_and_migrations_agree(tmp_path):
     check = run_alembic("check", database_url=url)
     assert check.returncode == 0, check.stdout + check.stderr
     assert "No new upgrade operations detected" in (check.stdout + check.stderr)
+
+
+def test_the_lifestyle_backfill_uses_the_activity_level_already_stored(tmp_path):
+    """Existing rows keep their activity level; nobody is asked to re-enter it."""
+    from sqlalchemy import text
+
+    db_path = tmp_path / "backfill.db"
+    url = f"sqlite:///{db_path}"
+
+    before = run_alembic("upgrade", "728aa1341bf4", database_url=url)
+    assert before.returncode == 0, before.stderr
+
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        for email, activity in (
+            ("moderate@apex.fit", "moderate"),
+            ("sedentary@apex.fit", "sedentary"),
+            ("active@apex.fit", "active"),
+            ("unknown@apex.fit", "couch"),
+            ("missing@apex.fit", None),
+        ):
+            conn.execute(
+                text("INSERT INTO users (email, activity_level) VALUES (:email, :activity)"),
+                {"email": email, "activity": activity},
+            )
+    engine.dispose()
+
+    after = run_alembic("upgrade", "head", database_url=url)
+    assert after.returncode == 0, after.stderr
+
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        rows = dict(
+            conn.execute(text("SELECT email, lifestyle_activity FROM users")).fetchall()
+        )
+    engine.dispose()
+
+    assert rows == {
+        "moderate@apex.fit": "mixed",
+        "sedentary@apex.fit": "desk",
+        "active@apex.fit": "on_feet",
+        "unknown@apex.fit": None,
+        "missing@apex.fit": None,
+    }
