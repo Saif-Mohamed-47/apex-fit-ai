@@ -4,6 +4,7 @@ from typing import List, Dict, Any, Optional
 from datetime import date
 from sqlalchemy.orm import Session
 from .. import models, workout, nutrition, adaptive
+from .. import user_level
 from .. import clock
 
 ARABIC_RE = re.compile(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]')
@@ -115,9 +116,14 @@ def build_user_context_block(user: models.User, db: Session, max_budget_chars: O
     else:
         schedule_str = sanitize_user_data("; ".join([f"{day['day']}: {', '.join([ex['exercise_name'] for ex in day['exercises']])}" for day in schedule]))
     
+    level = user_level.compute_user_level(user, db)
     targets = nutrition.safe_calculate_macros(
         user.weight_kg, user.age, user.height_cm, user.gender, user.activity_level, user.goal,
-        user_id=getattr(user, "id", None)
+        user_id=getattr(user, "id", None),
+        level=level["level"],
+        days_per_week=user.days_per_week or 0,
+        lifestyle_activity=user.lifestyle_activity,
+        session_minutes=user.session_minutes,
     )
     
     today = clock.app_today()

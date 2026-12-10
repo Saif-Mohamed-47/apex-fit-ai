@@ -4,6 +4,7 @@ import asyncio
 from sqlalchemy.orm import Session
 from typing import Optional, List, Any, AsyncGenerator
 from . import models, nutrition, workout
+from . import user_level
 from .ai.factory import get_llm_provider
 from .ai.providers.base import BaseLLMProvider
 from .ai.context_builder import build_coach_messages, build_system_instructions, build_user_context_block
@@ -64,10 +65,16 @@ async def stream_chat_with_coach(
     if provider is None:
         provider = get_llm_provider()
 
-    # 1. Calculate verified targets deterministically
+    # 1. Calculate verified targets deterministically. These must match what the
+    # dashboard shows, so the level and the training inputs come along too.
+    level = user_level.compute_user_level(user, db)
     macros = nutrition.safe_calculate_macros(
         user.weight_kg, user.age, user.height_cm, user.gender, user.activity_level, user.goal,
-        user_id=getattr(user, "id", None)
+        user_id=getattr(user, "id", None),
+        level=level["level"],
+        days_per_week=user.days_per_week or 0,
+        lifestyle_activity=user.lifestyle_activity,
+        session_minutes=user.session_minutes,
     )
     rec = workout.get_workout_recommendation(
         user.training_experience_months, 

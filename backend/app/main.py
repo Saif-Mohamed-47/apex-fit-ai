@@ -6,7 +6,7 @@ from sqlalchemy import func
 from datetime import date, timedelta
 import logging
 import secrets
-from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit
+from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, checkin, clock, ratelimit, user_level
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .database import engine, get_db
@@ -82,14 +82,27 @@ def create_user(request: Request, user: schemas.UserCreate, db: Session = Depend
     return new_user
 
 @app.get("/users/me", response_model=schemas.User)
-def get_me(current_user: models.User = Depends(auth.get_current_user)):
+def get_me(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
     tier = current_user.subscription_tier or "free"
     is_unlimited = tier in ("pro", "vip_coach") or current_user.role == "coach"
     current_user.ai_daily_limit = 99999 if is_unlimited else 5
+
+    # The displayed level needs the logged training as well as the months, so it
+    # is resolved here rather than derived from the row.
+    level = user_level.compute_user_level(current_user, db)
+    current_user.training_level = level["level"]
+    current_user.training_level_basis = level["basis"]
+    current_user.training_level_detail = level
     return current_user
 
 @app.get("/nutrition-target/")
-def get_nutrition_target(current_user: models.User = Depends(auth.get_current_user)):
+def get_nutrition_target(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
     if current_user.custom_calories and current_user.custom_protein_g:
         return {
             "protein_g": round(current_user.custom_protein_g),
@@ -98,6 +111,8 @@ def get_nutrition_target(current_user: models.User = Depends(auth.get_current_us
             "target_calories": round(current_user.custom_calories),
             "is_custom_coach_override": True
         }
+
+    level = user_level.compute_user_level(current_user, db)
     target = nutrition.safe_calculate_macros(
         current_user.weight_kg,
         current_user.age,
@@ -105,9 +120,15 @@ def get_nutrition_target(current_user: models.User = Depends(auth.get_current_us
         current_user.gender,
         current_user.activity_level,
         current_user.goal,
-        user_id=current_user.id
+        user_id=current_user.id,
+        level=level["level"],
+        days_per_week=current_user.days_per_week or 0,
+        lifestyle_activity=current_user.lifestyle_activity,
+        session_minutes=current_user.session_minutes,
     )
     target["is_custom_coach_override"] = False
+    target["training_level"] = level["level"]
+    target["training_level_basis"] = level["basis"]
     return target
 
 
@@ -127,7 +148,7 @@ def get_recommendation(
     
     return {
         "split": rec["split"],
-        "level": rec["level"],
+        "programme_level": rec["level"],
         "schedule": rec["schedule"],
         "today_focus_index": today_focus_index
     }

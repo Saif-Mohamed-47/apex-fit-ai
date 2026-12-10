@@ -1,10 +1,9 @@
-from pydantic import BaseModel, computed_field, field_validator
+from pydantic import BaseModel, field_validator
 from typing import Optional
 from datetime import date, datetime
 from enum import Enum
 
-from .nutrition import ACTIVITY_MULTIPLIERS
-from .training_level import training_level as level_for_months
+from .nutrition import LEGACY_ACTIVITY_TO_LIFESTYLE, LIFESTYLE_FACTORS
 
 class DifficultyRating(str, Enum):
     EASY = "easy"
@@ -31,6 +30,8 @@ class UserBase(BaseModel):
     gender: str
     goal: GoalEnum
     activity_level: str
+    lifestyle_activity: Optional[str] = None
+    session_minutes: Optional[int] = None
     training_experience_months: int
     days_per_week: int
     role: Optional[str] = "client"
@@ -42,9 +43,21 @@ MIN_PASSWORD_LENGTH = 8
 def validate_activity_level(value: str) -> str:
     """A new profile must name a real activity level, not an unknown label."""
     cleaned = (value or "").strip().lower()
-    if cleaned not in ACTIVITY_MULTIPLIERS:
+    if cleaned not in LEGACY_ACTIVITY_TO_LIFESTYLE:
         raise ValueError(
-            f"activity_level must be one of: {', '.join(sorted(ACTIVITY_MULTIPLIERS))}"
+            f"activity_level must be one of: {', '.join(sorted(LEGACY_ACTIVITY_TO_LIFESTYLE))}"
+        )
+    return cleaned
+
+
+def validate_lifestyle_activity(value):
+    """The lifestyle factor is a named level, not a free number."""
+    if value is None:
+        return None
+    cleaned = str(value).strip().lower()
+    if cleaned not in LIFESTYLE_FACTORS:
+        raise ValueError(
+            f"lifestyle_activity must be one of: {', '.join(sorted(LIFESTYLE_FACTORS))}"
         )
     return cleaned
 
@@ -92,11 +105,11 @@ class User(UserBase):
     coach_joined_date: Optional[date] = None
     subscription_expires_at: Optional[date] = None
 
-    @computed_field
-    @property
-    def training_level(self) -> str:
-        """Derived from training_experience_months, which stays the source of truth."""
-        return level_for_months(self.training_experience_months)
+    # Filled by the endpoint: the level needs logged training to cross-check
+    # time, so it cannot be derived from the stored row alone.
+    training_level: Optional[str] = None
+    training_level_basis: Optional[str] = None
+    training_level_detail: Optional[dict] = None
 
     class Config:
         from_attributes = True
@@ -232,6 +245,8 @@ class ProfileCreate(BaseModel):
     gender: str
     goal: GoalEnum
     activity_level: str
+    lifestyle_activity: Optional[str] = None
+    session_minutes: Optional[int] = None
     training_experience_months: int
     days_per_week: int
     role: Optional[str] = "client"
@@ -241,6 +256,11 @@ class ProfileCreate(BaseModel):
     @classmethod
     def check_activity_level(cls, value: str) -> str:
         return validate_activity_level(value)
+
+    @field_validator("lifestyle_activity")
+    @classmethod
+    def check_lifestyle_activity(cls, value):
+        return validate_lifestyle_activity(value)
 
 
 class TransactionOut(BaseModel):

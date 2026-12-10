@@ -16,6 +16,10 @@ class User(Base):
     gender = Column(String)
     goal = Column(String)
     activity_level = Column(String)
+    # Newer activity model: habitual lifestyle only, with training counted from
+    # days_per_week and session_minutes. activity_level stays for older rows.
+    lifestyle_activity = Column(String, nullable=True)
+    session_minutes = Column(Integer, nullable=True)
     training_experience_months = Column(Integer)
     days_per_week = Column(Integer)
 

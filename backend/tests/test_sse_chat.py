@@ -7,6 +7,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.database import Base
 from app import models
+from app import nutrition, user_level
 from app.ai_chat import stream_chat_with_coach
 from app.ai.validator import validate_number_fidelity
 from app.ai.providers.base import BaseLLMProvider
@@ -95,10 +96,20 @@ async def test_sse_stream_verified_targets_event_first(db_session, dummy_user):
             payload = json.loads(event_line[6:].strip())
             events.append(payload)
 
+    level = user_level.compute_user_level(dummy_user, db_session)
+    expected = nutrition.safe_calculate_macros(
+        dummy_user.weight_kg, dummy_user.age, dummy_user.height_cm, dummy_user.gender,
+        dummy_user.activity_level, dummy_user.goal,
+        level=level["level"],
+        days_per_week=dummy_user.days_per_week,
+        lifestyle_activity=dummy_user.lifestyle_activity,
+        session_minutes=dummy_user.session_minutes,
+    )
+
     assert len(events) >= 3
     assert events[0]["event"] == "targets"
-    assert events[0]["data"]["protein_g"] == 156
-    assert events[0]["data"]["target_calories"] == 3040
+    assert events[0]["data"]["protein_g"] == expected["protein_g"]
+    assert events[0]["data"]["target_calories"] == expected["target_calories"]
     assert events[0]["data"]["workout_split"] == "Push/Pull/Legs (Intermediate)"
     assert events[1]["event"] == "chunk"
     assert events[-1]["event"] == "flag"
