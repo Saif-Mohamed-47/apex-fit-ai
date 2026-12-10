@@ -112,7 +112,7 @@ def test_one_session_a_week_is_not_consistent():
 
     assert result["sessions_per_week"] == 1.0
     assert result["time_level"] == "beginner"
-    assert any("sessions a week" in note for note in result["notes"])
+    assert any("في الأسبوع" in note for note in result["notes"])
     db.close()
 
 
@@ -125,7 +125,7 @@ def test_a_three_month_gap_is_detraining():
 
     assert result["days_since_last_session"] == 120
     assert result["time_level"] == "intermediate"
-    assert any("days" in note for note in result["notes"])
+    assert any("من غير تمرين" in note for note in result["notes"])
     db.close()
 
 

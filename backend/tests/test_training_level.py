@@ -75,7 +75,7 @@ def test_the_level_reports_time_as_its_basis_when_there_is_no_strength_data():
     assert result["basis"] == "time"
     assert result["strength_level"] is None
     assert result["one_rep_max_kg"] == {}
-    assert any("time alone" in note for note in result["notes"])
+    assert any("مدة تمرينك" in note for note in result["notes"])
 
 
 def test_the_strength_band_is_skipped_without_logged_sets():
@@ -134,13 +134,13 @@ def test_women_use_their_own_standards():
 def test_too_few_sessions_a_week_drops_one_band():
     result = user_level(48, "male", 80.0, sessions_per_week=1.0, days_since_last_session=2)
     assert result["time_level"] == "intermediate"
-    assert any("sessions a week" in note for note in result["notes"])
+    assert any("في الأسبوع" in note for note in result["notes"])
 
 
 def test_a_long_gap_drops_one_band():
     result = user_level(48, "male", 80.0, sessions_per_week=3.0, days_since_last_session=120)
     assert result["time_level"] == "intermediate"
-    assert any("days" in note for note in result["notes"])
+    assert any("من غير تمرين" in note for note in result["notes"])
 
 
 def test_both_penalties_stack_and_stop_at_beginner():
@@ -153,7 +153,7 @@ def test_no_logged_history_is_not_judged_as_inconsistent():
     result = user_level(24, "male", 80.0, sessions_per_week=None, days_since_last_session=None)
     assert result["level"] == "intermediate"
     assert result["notes"] == [
-        "No logged sets to estimate strength from, so the level comes from time alone."
+        "لسه مفيش تمارين مسجّلة نحسب منها قوتك، فالمستوى جاي من مدة تمرينك بس."
     ]
 
 

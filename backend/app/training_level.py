@@ -145,6 +145,17 @@ def lift_for_exercise(exercise_name):
     return None
 
 
+def _sessions_word(count):
+    """How many sessions, said the way a person says it."""
+    if count == 1:
+        return "مرة واحدة"
+    if count == 2:
+        return "مرتين"
+    if 3 <= count <= 10:
+        return f"{count} مرات"
+    return f"{count} مرة"
+
+
 def _band_index(level):
     return USER_LEVELS.index(level)
 
@@ -207,14 +218,14 @@ def user_level(
     if sessions_per_week is not None and sessions_per_week < MIN_SESSIONS_PER_WEEK:
         penalties += 1
         notes.append(
-            f"Fewer than {MIN_SESSIONS_PER_WEEK} sessions a week over the last "
-            f"{CONSISTENCY_WINDOW_WEEKS} weeks, so the level drops one band."
+            f"تمرّنك أقل من {_sessions_word(MIN_SESSIONS_PER_WEEK)} في الأسبوع "
+            f"في آخر {CONSISTENCY_WINDOW_WEEKS} أسابيع، فنزّلنا مستواك درجة."
         )
     if days_since_last_session is not None and days_since_last_session > DETRAINING_GAP_DAYS:
         penalties += 1
         notes.append(
-            f"No logged session for {days_since_last_session} days "
-            f"(over {DETRAINING_GAP_DAYS}), so the level drops one band."
+            f"بقالك {days_since_last_session} يوم من غير تمرين، فنزّلنا مستواك درجة. "
+            "ارجع تمرّن عشان يرجع."
         )
     if penalties:
         time_level = drop_bands(time_level, penalties)
@@ -224,7 +235,7 @@ def user_level(
 
     if strength is None:
         notes.append(
-            "No logged sets to estimate strength from, so the level comes from time alone."
+            "لسه مفيش تمارين مسجّلة نحسب منها قوتك، فالمستوى جاي من مدة تمرينك بس."
         )
 
     return {

@@ -78,6 +78,17 @@ LIFESTYLE_FACTORS = {
 }
 DEFAULT_LIFESTYLE_ACTIVITY = "mixed"
 
+# What each lifestyle level is called when a note is shown to the user.
+LIFESTYLE_ARABIC = {
+    "desk": "شغل مكتبي",
+    "mixed": "حركة متوسطة",
+    "on_feet": "شغل واقف",
+}
+
+
+def lifestyle_arabic(lifestyle):
+    return LIFESTYLE_ARABIC.get(str(lifestyle or "").lower(), "حركة متوسطة")
+
 # Stored rows only have the old five-step activity_level. Map it onto the
 # lifestyle factor so those rows keep working; new rows set lifestyle_activity.
 LEGACY_ACTIVITY_TO_LIFESTYLE = {
@@ -220,8 +231,8 @@ def calculate_macros(
     if not lifestyle:
         lifestyle = legacy_lifestyle_activity(activity_level)
         notes.append(
-            f"No lifestyle_activity set; the stored activity_level {activity_level!r} "
-            f"was read as {lifestyle!r}."
+            "مفيش نشاط يومي محفوظ، فحسبناه من إعدادك القديم: "
+            f"{lifestyle_arabic(lifestyle)}. راجعه من الإعدادات."
         )
     factor = lifestyle_factor(lifestyle)
     minutes = DEFAULT_SESSION_MINUTES if session_minutes is None else session_minutes
@@ -235,7 +246,9 @@ def calculate_macros(
     if measured_expenditure_kcal:
         tdee = round(measured_expenditure_kcal)
         expenditure_source = EXPENDITURE_MEASURED
-        notes.append("Used a measured expenditure instead of the estimate.")
+        notes.append(
+            "حسبنا الحرق من وزنك وأكلك المسجّل بدل المعادلة، فكمّل تسجيلهم."
+        )
     else:
         tdee = estimated_tdee
         expenditure_source = EXPENDITURE_ESTIMATED
@@ -252,8 +265,7 @@ def calculate_macros(
         adjustment = min(rate_kcal_per_day, surplus_cap)
         if adjustment < rate_kcal_per_day:
             notes.append(
-                f"The {rate_pct}% per week gain would exceed the "
-                f"{round(GAIN_SURPLUS_CAP_FRACTION * 100)}% surplus cap, so the surplus is capped."
+                "قلّلنا الزيادة شوية، لأن الزيادة السريعة أغلبها بيطلع دهون."
             )
     else:
         adjustment = 0.0
@@ -263,8 +275,8 @@ def calculate_macros(
     calorie_floor_applied = target_calories != round(requested_calories)
     if calorie_floor_applied:
         notes.append(
-            f"Calorie target raised to the {MIN_CALORIES} kcal floor "
-            f"(the goal would have given {round(requested_calories)} kcal)."
+            f"رفعنا التارجت لأقل حد آمن ({MIN_CALORIES} كالوري)، لأن هدفك كان "
+            "هيقل عنه."
         )
 
     # --- protein ---------------------------------------------------------
@@ -273,7 +285,7 @@ def calculate_macros(
     protein_capped = protein_g > protein_cap_g
     if protein_capped:
         protein_g = protein_cap_g
-        notes.append("Protein hit its hard cap.")
+        notes.append("البروتين عند أقصى حد مفيد؛ الزيادة عنه مش بتزوّد عضل.")
 
     # --- fat -------------------------------------------------------------
     fat_floor_g = max(FAT_MIN_G_PER_KG * weight_kg, FAT_MIN_G)
@@ -281,10 +293,13 @@ def calculate_macros(
     fat_g = (FAT_ENERGY_FRACTION * target_calories) / 9.0
     if fat_g < fat_floor_g:
         fat_g = fat_floor_g
-        notes.append(f"Fat raised to its {round(fat_floor_g)} g floor.")
+        notes.append(f"رفعنا الدهون لأقل حد صحي ({round(fat_floor_g)} جم).")
     elif fat_g > fat_ceiling_g:
         fat_g = fat_ceiling_g
-        notes.append(f"Fat held at its {round(fat_ceiling_g)} g ceiling.")
+        notes.append(
+            f"الدهون عند أقصى حد ({round(fat_ceiling_g)} جم) عشان سعراتك محدودة. "
+            "لو عايز دسم أكتر، قلّل من حاجة تانية."
+        )
 
     # --- carbs, and the floors that defend them ---------------------------
     carb_floor_g = CARBS_ABSOLUTE_MIN_G_PER_KG * weight_kg
@@ -301,21 +316,24 @@ def calculate_macros(
         if fat_cut > 0:
             fat_g -= fat_cut / 9.0
             shortfall_kcal -= fat_cut
-            notes.append("Fat taken to its floor to keep carbohydrate above the minimum.")
+            notes.append(
+                "قلّلنا الدهون لأقل حد عشان الكارب يفضل فوق الحد الأدنى."
+            )
 
         # 2. Then the deficit gives way: the calorie target moves up.
         if shortfall_kcal > 0:
             target_calories += shortfall_kcal
             notes.append(
-                "The deficit was reduced (calorie target raised) to keep "
-                f"carbohydrate at {round(carb_floor_g)} g."
+                f"رفعنا التارجت شوية عشان الكارب ما ينزلش تحت {round(carb_floor_g)} جم."
             )
             carbs_g = (target_calories - (4 * protein_g) - (9 * fat_g)) / 4.0
 
         carbs_g = (target_calories - (4 * protein_g) - (9 * fat_g)) / 4.0
         if carbs_g < CARBS_ABSOLUTE_MIN_G_PER_KG * weight_kg:
             carbs_g = CARBS_ABSOLUTE_MIN_G_PER_KG * weight_kg
-            notes.append("Carbohydrate held at its absolute minimum of 1 g/kg.")
+            notes.append(
+                "الكارب عند أقل حد ليه؛ لو حسّيت إن طاقتك واطية، زوّد الكارب شوية."
+            )
 
     protein_g = round(protein_g)
     fat_g = round(fat_g)
@@ -395,8 +413,8 @@ def safe_calculate_macros(
                 activity_level, user_id, DEFAULT_LIFESTYLE_ACTIVITY,
             )
             notes.append(
-                f"activity_level {activity_level!r} is not recognised; "
-                f"used {DEFAULT_LIFESTYLE_ACTIVITY!r}."
+                f"نشاطك اليومي ({activity_level}) مش معروف، فحسبناه "
+                f"{lifestyle_arabic(DEFAULT_LIFESTYLE_ACTIVITY)}. ظبطه من الإعدادات."
             )
             kwargs["lifestyle_activity"] = DEFAULT_LIFESTYLE_ACTIVITY
             effective_activity = DEFAULT_LIFESTYLE_ACTIVITY
@@ -410,7 +428,10 @@ def safe_calculate_macros(
             "Unrecognised goal %r (user %s); falling back to 'maintain' targets.",
             goal, user_id,
         )
-        notes.append(f"goal {goal!r} is not recognised; used 'maintain'.")
+        notes.append(
+            f"هدفك ({goal}) مش معروف، فحسبنا التارجت على الحفاظ على الوزن. "
+            "اختار هدفك من الإعدادات."
+        )
         result = calculate_macros(
             weight_kg, age, height_cm, gender, effective_activity, "maintain", **kwargs
         )

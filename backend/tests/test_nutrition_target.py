@@ -134,7 +134,7 @@ def test_a_legacy_row_without_a_lifestyle_level_still_works_and_says_so():
 
     expected = LEGACY_ACTIVITY_TO_LIFESTYLE["active"]
     assert body["calculation"]["lifestyle_activity"] == expected
-    assert any("activity_level" in note for note in body["notes"])
+    assert any("من إعدادك القديم" in note for note in body["notes"])
 
 
 def test_a_stored_activity_level_nobody_recognises_falls_back_loudly():
@@ -144,7 +144,7 @@ def test_a_stored_activity_level_nobody_recognises_falls_back_loudly():
     body = res.json()
 
     assert body["calculation"]["lifestyle_activity"] in LIFESTYLE_FACTORS
-    assert any("activity_level" in note for note in body["notes"])
+    assert any("نشاطك اليومي" in note for note in body["notes"])
     assert body["calculation"]["lifestyle_factor"] >= LIFESTYLE_FACTORS["desk"]
 
 
@@ -155,7 +155,7 @@ def test_a_stored_goal_nobody_recognises_falls_back_to_maintain():
     body = res.json()
 
     assert body["calculation"]["goal"] == "maintain"
-    assert any("goal" in note for note in body["notes"])
+    assert any("هدفك" in note for note in body["notes"])
 
 
 def test_the_profile_response_carries_the_level_and_its_basis():

@@ -93,14 +93,14 @@ def test_a_measured_expenditure_replaces_the_estimate():
     assert measured["calculation"]["measured_expenditure_kcal"] == 3200
     assert measured["calculation"]["estimated_tdee"] == estimated["calculation"]["tdee"]
     assert measured["target_calories"] == 3200
-    assert any("measured" in note for note in measured["notes"])
+    assert any("بدل المعادلة" in note for note in measured["notes"])
 
 
 def test_the_old_activity_level_still_picks_a_lifestyle_factor():
     result = macros("maintain", activity_level="sedentary", days_per_week=3)
     expected = LEGACY_ACTIVITY_TO_LIFESTYLE["sedentary"]
     assert result["calculation"]["lifestyle_activity"] == expected
-    assert any("activity_level" in note for note in result["notes"])
+    assert any("من إعدادك القديم" in note for note in result["notes"])
 
 
 def test_an_unknown_activity_level_is_rejected():
@@ -141,7 +141,7 @@ def test_a_gain_surplus_is_capped_against_maintenance():
     calc = result["calculation"]
     cap = GAIN_SURPLUS_CAP_FRACTION * calc["tdee"]
     assert calc["goal_adjustment_kcal"] <= round(cap) + 1
-    assert any("cap" in note for note in result["notes"])
+    assert any("قلّلنا الزيادة" in note for note in result["notes"])
 
 
 def test_maintenance_adds_nothing():
@@ -215,7 +215,7 @@ def test_the_carb_floor_takes_fat_to_its_floor_first():
     result = macros("lose_fat", weight_kg=120, lifestyle_activity="desk", days_per_week=4)
     calc = result["calculation"]
     assert result["fat_g"] == calc["fat_floor_g"]
-    assert any("Fat taken to its floor" in note for note in result["notes"])
+    assert any("عشان الكارب يفضل" in note for note in result["notes"])
     assert result["carbs_g"] >= round(CARBS_MIN_G_PER_KG_TRAINING * 120)
 
 
@@ -224,7 +224,7 @@ def test_the_carb_floor_then_reduces_the_deficit_and_says_so():
     calc = result["calculation"]
     unadjusted = calc["tdee"] - (120 * RATE_OF_CHANGE_PCT["lose_fat"]["default"] / 100 * KCAL_PER_KG_BODYWEIGHT / 7)
     assert result["target_calories"] > round(unadjusted)
-    assert any("deficit was reduced" in note for note in result["notes"])
+    assert any("رفعنا التارجت شوية" in note for note in result["notes"])
 
 
 def test_carbs_never_fall_below_the_absolute_minimum():
@@ -276,11 +276,11 @@ def test_a_bad_stored_goal_falls_back_to_maintain_and_says_so():
     expected = calculate_macros(80, 25, 180, "male", "moderate", "maintain", lifestyle_activity="mixed")
     assert fallback["target_calories"] == expected["target_calories"]
     assert fallback["calculation"]["goal"] == "maintain"
-    assert any("goal" in note for note in fallback["notes"])
+    assert any("هدفك" in note for note in fallback["notes"])
 
 
 def test_a_bad_stored_activity_level_falls_back_loudly():
     fallback = safe_calculate_macros(80, 25, 180, "male", "couch", "maintain")
     assert fallback["calculation"]["lifestyle_activity"] in LIFESTYLE_FACTORS
-    assert any("activity_level" in note for note in fallback["notes"])
+    assert any("نشاطك اليومي" in note for note in fallback["notes"])
     assert fallback["calculation"]["lifestyle_factor"] >= LIFESTYLE_FACTORS["desk"]

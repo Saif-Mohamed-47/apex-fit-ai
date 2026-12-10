@@ -49,7 +49,7 @@ def test_safe_calculate_macros_falls_back_to_maintain_for_unknown_goal():
     for key in ("protein_g", "carbs_g", "fat_g", "target_calories"):
         assert fallback[key] == expected[key]
     assert fallback["calculation"]["goal"] == "maintain"
-    assert any("goal" in note for note in fallback["notes"])
+    assert any("هدفك" in note for note in fallback["notes"])
 
 
 def test_signup_rejects_an_unknown_activity_level():
