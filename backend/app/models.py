@@ -63,6 +63,8 @@ class User(Base):
     # The coach writes on its own only while this is null: a user who asked to
     # be left alone stays left alone.
     coach_notifications_opted_out_at = Column(DateTime, nullable=True)
+    # Who may review the coach license queue. Set by hand, never by signup.
+    is_admin = Column(Boolean, default=False, nullable=False)
 
     meals = relationship("Meal", back_populates="user")
     workout_logs = relationship("WorkoutLog", back_populates="user")
@@ -250,6 +252,31 @@ class CoachInvite(Base):
     created_at = Column(DateTime, default=func.now())
     used_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     used_at = Column(DateTime, nullable=True)
+
+
+class CoachPaymentRequest(Base):
+    """One manual transfer a coach says they made, and what an admin did with it.
+
+    There is no gateway: the coach transfers to the number the owner published,
+    types the reference, and an admin approves it. The row keeps the amount and
+    the plan at the moment of asking, so a later price change never rewrites
+    what the coach agreed to pay.
+    """
+    __tablename__ = "coach_payment_requests"
+    id = Column(Integer, primary_key=True, index=True)
+    coach_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    plan_months = Column(Integer, nullable=False, default=1)
+    amount_egp = Column(Integer, nullable=False)
+    method = Column(String, nullable=False)  # instapay / vodafone_cash
+    reference = Column(String, nullable=False)
+    proof_url = Column(String, nullable=True)
+    status = Column(String, nullable=False, default="pending", index=True)
+    created_at = Column(DateTime, default=func.now())
+    reviewed_at = Column(DateTime, nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+
+    coach = relationship("User", foreign_keys=[coach_id])
 
 
 class CoachNote(Base):

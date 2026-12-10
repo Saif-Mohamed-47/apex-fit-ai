@@ -62,7 +62,10 @@ def test_coach_generate_invite_code():
     assert "invite_code" in response.json()
     assert response.json()["invite_code"] == "COACH-TEST-1234"
 
-def test_coach_license_activation_is_closed_until_payments_exist():
+def test_the_activation_screen_opens_without_granting_anything(monkeypatch):
+    """The screen answers with the price and where to send it, and changes nothing."""
+    monkeypatch.delenv("INSTAPAY_NUMBER", raising=False)
+    monkeypatch.delenv("VODAFONE_CASH_NUMBER", raising=False)
     coach, token = create_test_coach("coach_license@apex.fit")
 
     db = TestingSessionLocal()
@@ -70,17 +73,22 @@ def test_coach_license_activation_is_closed_until_payments_exist():
     db.commit()
     db.close()
 
-    response = client.post(
-        "/coach/activate",
-        json={"payment_method": "vodafone_cash", "sender_phone": "01000000000"},
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    assert response.status_code == 503
-    assert "مش متاح" in response.json()["detail"]
+    response = client.post("/coach/activate", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 200
+    body = response.json()
+    # No published number yet, so there is nothing to transfer to.
+    assert body["available"] is False
+    assert body["message"] == "الدفع مش متاح دلوقتي."
+    assert body["methods"] == []
+    assert body["amount_egp"] == 249
+    assert body["launch"] is True
+    assert body["is_active"] is False
 
     db = TestingSessionLocal()
     refreshed = db.query(models.User).filter(models.User.id == coach.id).first()
     db.close()
+    # Looking at the screen never turns the license on.
     assert refreshed.is_coach_active is False
     assert refreshed.invite_code is None
 

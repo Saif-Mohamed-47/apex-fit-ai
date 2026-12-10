@@ -13,9 +13,6 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/coach", tags=["Coach Portal"])
 
-LICENSE_NEEDS_PAYMENT = (
-    "تفعيل رخصة المدرب محتاج دفع، والدفع لسه مش متاح. رخصتك مش هتتفعل ومفيش أي مبلغ هيتخصم."
-)
 
 def get_current_coach(current_user: models.User = Depends(auth.get_current_user)) -> models.User:
     if current_user.role != "coach":
@@ -49,19 +46,6 @@ def get_or_generate_invite_code(
     db.commit()
     db.refresh(coach)
     return {"invite_code": coach.invite_code, "is_active": True}
-
-@router.post("/activate")
-def activate_coach_license(
-    req: schemas.CoachActivationRequest,
-    db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach)
-):
-    # The coach license is a paid product and payments are not open yet, so this
-    # cannot hand one out for free. Nothing is written and the license stays off.
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail=LICENSE_NEEDS_PAYMENT,
-    )
 
 def _new_invite_code(db: Session) -> str:
     """A code nobody else holds, in the same shape the old one had."""

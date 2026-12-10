@@ -107,3 +107,53 @@ def test_the_lifestyle_backfill_uses_the_activity_level_already_stored(tmp_path)
         "unknown@apex.fit": None,
         "missing@apex.fit": None,
     }
+
+
+def test_the_billing_migration_adds_the_queue_and_the_admin_flag(tmp_path):
+    """The coach payment queue, and the flag that lets someone review it."""
+    db_path = tmp_path / "billing.db"
+    url = f"sqlite:///{db_path}"
+
+    upgrade = run_alembic("upgrade", "head", database_url=url)
+    assert upgrade.returncode == 0, upgrade.stderr
+
+    engine = create_engine(url)
+    inspector = inspect(engine)
+    tables = set(inspector.get_table_names())
+    user_columns = {column["name"] for column in inspector.get_columns("users")}
+    queue_columns = {column["name"] for column in inspector.get_columns("coach_payment_requests")}
+    indexes = {index["name"] for index in inspector.get_indexes("coach_payment_requests")}
+    engine.dispose()
+
+    assert "coach_payment_requests" in tables
+    assert {"id", "coach_id", "plan_months", "amount_egp", "method", "reference",
+            "proof_url", "status", "created_at", "reviewed_at", "reviewed_by",
+            "rejection_reason"} <= queue_columns
+    assert {"ix_coach_payment_requests_coach_id", "ix_coach_payment_requests_status"} <= indexes
+    assert "is_admin" in user_columns
+    # The trainee columns from the earlier migration are still there.
+    assert {"injuries", "available_equipment", "preferred_days", "preferred_times"} <= user_columns
+
+
+def test_the_billing_migration_rolls_back_and_comes_back(tmp_path):
+    db_path = tmp_path / "billing_round_trip.db"
+    url = f"sqlite:///{db_path}"
+
+    assert run_alembic("upgrade", "head", database_url=url).returncode == 0
+    down = run_alembic("downgrade", "e5b2c8d3f4a7", database_url=url)
+    assert down.returncode == 0, down.stderr
+
+    engine = create_engine(url)
+    inspector = inspect(engine)
+    assert "coach_payment_requests" not in set(inspector.get_table_names())
+    assert "is_admin" not in {column["name"] for column in inspector.get_columns("users")}
+    engine.dispose()
+
+    again = run_alembic("upgrade", "head", database_url=url)
+    assert again.returncode == 0, again.stderr
+
+    engine = create_engine(url)
+    inspector = inspect(engine)
+    assert "coach_payment_requests" in set(inspector.get_table_names())
+    assert "is_admin" in {column["name"] for column in inspector.get_columns("users")}
+    engine.dispose()
