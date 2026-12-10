@@ -56,6 +56,18 @@ function num(value: number | null | undefined, unit: string): string {
   return `${Math.round(Number(value))} ${unit}`;
 }
 
+/** Minutes between two "HH:MM" clock times, wrapping past midnight. */
+function minutesBetween(from: string, to: string): number | null {
+  const parse = (value: string) => {
+    const [h, m] = value.split(':').map(Number);
+    return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
+  };
+  const start = parse(from);
+  const end = parse(to);
+  if (start === null || end === null) return null;
+  return (((end - start) % 1440) + 1440) % 1440;
+}
+
 /** "فاضل ساعتين و20 دقيقة" instead of "140". */
 function untilText(minutes: number): string {
   const safe = Math.max(Math.round(minutes), 0);
@@ -168,6 +180,7 @@ export default function RamadanPage() {
   const status = data?.status ?? null;
   const plan = data?.plan ?? null;
   const on = Boolean(data?.enabled);
+  const fastingMinutes = status ? minutesBetween(status.fajr_time, status.iftar_time) : null;
 
   return (
     <div className="apx" dir="rtl" lang="ar">
@@ -294,14 +307,14 @@ export default function RamadanPage() {
                 <div className="flex items-baseline justify-between gap-2">
                   <b className="text-[15px] text-[#131316]">النهاردة</b>
                   <span className="text-[11.5px] text-[#6B6B74]">
-                    صيام {num(status.fasting_hours, 'ساعة')}
+                    صيام {fastingMinutes === null ? 'مفيش داتا' : untilText(fastingMinutes)}
                   </span>
                 </div>
 
                 <p className="mt-2 text-[15px] font-extrabold text-[#131316]">
                   {status.fasting_now
                     ? `صايم دلوقتي · فاضل ${untilText(
-                        (status.hours_to_iftar ?? 0) * 60
+                        status.next_window.minutes_until
                       )} على الفطار`
                     : status.can_eat_now
                       ? 'مش صايم دلوقتي'
