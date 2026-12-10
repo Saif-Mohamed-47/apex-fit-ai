@@ -7,6 +7,21 @@ import '@/app/dashboard/dashboard.css';
 import { arabicDate } from '@/lib/ar';
 import type { CheckInRecord } from '@/lib/types';
 
+// The backend answers a rejected check-in with `detail`, either as a sentence
+// (business rule) or as a validation list. Show the sentence as-is.
+function readableError(data: unknown): string | null {
+  if (!data || typeof data !== 'object') return null;
+  const detail = (data as { detail?: unknown }).detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    const parts = detail
+      .map((item) => (item && typeof item === 'object' ? (item as { msg?: string }).msg : null))
+      .filter((msg): msg is string => Boolean(msg));
+    if (parts.length) return parts.join(' · ');
+  }
+  return null;
+}
+
 export default function CheckInPage() {
   const [weightKg, setWeightKg] = useState<number | ''>('');
   const [sleepHours, setSleepHours] = useState<number | ''>(7.5);
@@ -14,6 +29,7 @@ export default function CheckInPage() {
   const [sorenessRating, setSorenessRating] = useState<number>(2);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [history, setHistory] = useState<CheckInRecord[]>([]);
 
   const fetchCheckInHistory = async () => {
@@ -44,6 +60,7 @@ export default function CheckInPage() {
     }
 
     setSubmitting(true);
+    setSubmitError(null);
     try {
       const res = await fetch('/api/check-ins', {
         method: 'POST',
@@ -63,10 +80,11 @@ export default function CheckInPage() {
         setNotes('');
         fetchCheckInHistory();
       } else {
-        toast.error('تعذّر إرسال التقرير. جرّب تاني.');
+        const data = await res.json().catch(() => null);
+        setSubmitError(readableError(data) || 'مش قادرين نستقبل التقرير دلوقتي. جرّب تاني.');
       }
     } catch {
-      toast.error('مشكلة في الاتصال. جرّب تاني.');
+      setSubmitError('في مشكلة في الاتصال. جرّب تاني.');
     } finally {
       setSubmitting(false);
     }
@@ -149,6 +167,23 @@ export default function CheckInPage() {
                 style={{ resize: 'vertical', lineHeight: 1.7 }}
               />
             </div>
+
+            {submitError && (
+              <p
+                role="alert"
+                style={{
+                  background: '#FFF0E9',
+                  border: '1px solid rgba(240,83,27,0.25)',
+                  color: '#131316',
+                  borderRadius: 12,
+                  padding: '10px 12px',
+                  fontSize: 12.5,
+                  lineHeight: 1.7,
+                }}
+              >
+                {submitError}
+              </p>
+            )}
 
             <button type="submit" disabled={submitting} className="apx-btn">
               {submitting ? 'بنبعت...' : 'احفظ التقرير'}

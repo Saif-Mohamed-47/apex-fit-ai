@@ -16,9 +16,17 @@ export async function POST(req: NextRequest) {
     method: 'POST',
     body: JSON.stringify(body),
   });
+
+  const payload = await res.json().catch(() => null);
+
   if (!res.ok) {
-    return new Response('Failed to submit check-in', { status: res.status });
+    // Pass the backend's own message through: a rejected check-in usually
+    // explains why (for example a weight that jumps too far from the last one),
+    // and the screen shows that sentence as-is instead of a generic failure.
+    return Response.json(payload ?? { detail: 'مش قادرين نستقبل التقرير دلوقتي. جرّب تاني.' }, {
+      status: res.status,
+    });
   }
-  const data = await res.json();
-  return Response.json(data, { status: 201 });
+
+  return Response.json(payload, { status: 201 });
 }

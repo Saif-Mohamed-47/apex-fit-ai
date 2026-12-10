@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 
 const FIELD =
-  'bg-[#F4F4F5] border border-transparent focus:border-[#F0531B] text-[#131316] placeholder:text-[#9A9AA2] rounded-xl p-3 outline-none text-right transition-colors';
+  'w-full min-w-0 bg-[#F4F4F5] border border-transparent focus:border-[#F0531B] focus:bg-white text-[#131316] placeholder:text-[#9A9AA2] rounded-xl p-3 text-[13px] font-bold outline-none text-right transition-colors';
+
+const LABEL = 'block text-[11px] font-bold text-[#7B7B84] mb-1';
 
 export default function MealForm() {
   const [formData, setFormData] = useState({
@@ -53,48 +55,71 @@ export default function MealForm() {
         <p className="text-[11.5px] text-[#7B7B84] mt-0.5">السعرات والماكروز بتتحدث في نفس اللحظة</p>
       </div>
 
-      <input
-        type="text"
-        placeholder="اسم الأكلة"
-        value={formData.name}
-        className={FIELD}
-        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-        required
-      />
+      <label className="block">
+        <span className={LABEL}>اسم الأكلة</span>
+        <input
+          type="text"
+          placeholder="مثال: فراخ مشوية ورز"
+          value={formData.name}
+          className={FIELD}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          required
+        />
+      </label>
 
       <div className="grid grid-cols-2 gap-3">
-        <input
-          type="number"
-          placeholder="سعرات"
-          value={formData.calories}
-          className={FIELD}
-          onChange={(e) => setFormData({ ...formData, calories: e.target.value })}
-          required
-        />
-        <input
-          type="number"
-          placeholder="بروتين (جم)"
-          value={formData.protein_g}
-          className={FIELD}
-          onChange={(e) => setFormData({ ...formData, protein_g: e.target.value })}
-          required
-        />
-        <input
-          type="number"
-          placeholder="كارب (جم)"
-          value={formData.carbs_g}
-          className={FIELD}
-          onChange={(e) => setFormData({ ...formData, carbs_g: e.target.value })}
-          required
-        />
-        <input
-          type="number"
-          placeholder="دهون (جم)"
-          value={formData.fat_g}
-          className={FIELD}
-          onChange={(e) => setFormData({ ...formData, fat_g: e.target.value })}
-          required
-        />
+        <label className="block min-w-0">
+          <span className={LABEL}>سعرات</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            dir="ltr"
+            placeholder="450"
+            value={formData.calories}
+            className={FIELD}
+            onChange={(e) => setFormData({ ...formData, calories: e.target.value })}
+            required
+          />
+        </label>
+        <label className="block min-w-0">
+          <span className={LABEL}>بروتين (جم)</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            dir="ltr"
+            placeholder="35"
+            value={formData.protein_g}
+            className={FIELD}
+            onChange={(e) => setFormData({ ...formData, protein_g: e.target.value })}
+            required
+          />
+        </label>
+        <label className="block min-w-0">
+          <span className={LABEL}>كارب (جم)</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            dir="ltr"
+            placeholder="50"
+            value={formData.carbs_g}
+            className={FIELD}
+            onChange={(e) => setFormData({ ...formData, carbs_g: e.target.value })}
+            required
+          />
+        </label>
+        <label className="block min-w-0">
+          <span className={LABEL}>دهون (جم)</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            dir="ltr"
+            placeholder="12"
+            value={formData.fat_g}
+            className={FIELD}
+            onChange={(e) => setFormData({ ...formData, fat_g: e.target.value })}
+            required
+          />
+        </label>
       </div>
 
       <button

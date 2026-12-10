@@ -147,9 +147,9 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
             key={dur}
             onClick={() => startTimer(dur)}
             className={`flex-1 px-2 py-1.5 rounded-lg text-[11.5px] font-bold transition-all ${
-              selectedDuration === dur && isActive
+              selectedDuration === dur
                 ? 'bg-[#F0531B] text-white'
-                : 'text-[#7B7B84]'
+                : 'text-[#7B7B84] hover:text-[#131316]'
             }`}
           >
             {dur < 60 ? `${dur} ث` : `${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, '0')}`}
