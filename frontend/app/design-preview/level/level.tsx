@@ -32,7 +32,7 @@ const MEASURED: NutritionTarget = {
     fat_ceiling_g: 82, carb_floor_g: 165, carbs_g_per_kg: 2.68, carbs_are_remainder: true,
     calories_from_macros: 2148,
   },
-  notes: [],
+  notes: ['حسبنا الحرق من وزنك وأكلك المسجّل بدل المعادلة، فكمّل تسجيلهم.'],
   is_custom_coach_override: false,
   measured_expenditure: {
     available: true, expenditure_kcal: 2601, confidence: 'medium',

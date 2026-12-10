@@ -1,4 +1,5 @@
 import '@/app/dashboard/dashboard.css';
+import LevelNutritionPanel, { type LevelDetail, type NutritionTarget, type WeightResult } from '@/components/LevelNutritionPanel';
 
 export type DashboardDay = {
   title: string;
@@ -58,7 +59,17 @@ function WorkoutRing({ done, total }: { done: number; total: number }) {
   );
 }
 
-export default function DashboardScreen({ vm }: { vm: DashboardViewModel }) {
+export default function DashboardScreen({
+  vm,
+  level,
+  nutritionTarget,
+  onLogWeight,
+}: {
+  vm: DashboardViewModel;
+  level?: LevelDetail | null;
+  nutritionTarget?: NutritionTarget | null;
+  onLogWeight?: (body: { weight_kg: number; measured_on: string; confirm_weight_jump: boolean }) => Promise<WeightResult>;
+}) {
   const { day, nutrition } = vm;
   const consumedPercent =
     nutrition && nutrition.target > 0
@@ -122,6 +133,12 @@ export default function DashboardScreen({ vm }: { vm: DashboardViewModel }) {
               </>
             )}
           </section>
+
+          {level && nutritionTarget && onLogWeight && (
+            <section id="level">
+              <LevelNutritionPanel level={level} nutrition={nutritionTarget} onLogWeight={onLogWeight} />
+            </section>
+          )}
 
           <section id="nutrition">
             {nutrition ? (

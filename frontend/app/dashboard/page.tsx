@@ -11,11 +11,31 @@ import PricingModal from '@/components/PricingModal';
 import LogoutButton from '@/components/LogoutButton';
 import Link from 'next/link';
 import DashboardScreen, { DashboardViewModel } from '@/components/dashboard/DashboardScreen';
+import type { LevelDetail, NutritionTarget, WeightResult } from '@/components/LevelNutritionPanel';
 import { arabicDate, dayAr, firstName } from '@/lib/ar';
 import { countExercisesDoneToday } from '@/lib/workout-progress';
 import type { CheckInRecord, ExerciseEntry, MealEntry, ScheduleDay } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
+
+async function logWeight(body: {
+  weight_kg: number;
+  measured_on: string;
+  confirm_weight_jump: boolean;
+}): Promise<WeightResult> {
+  'use server';
+  const res = await authenticatedFetch('/weight-entries/', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+  if (res.ok) return { ok: true };
+  const data = await res.json().catch(() => null);
+  return {
+    ok: false,
+    detail:
+      typeof data?.detail === 'string' ? data.detail : 'القياس مااتسجّلش. جرّب تاني.',
+  };
+}
 
 async function getDashboardData() {
   const today = new Date().toLocaleDateString('en-CA');
@@ -94,9 +114,18 @@ export default async function DashboardPage() {
     remaining: remainingCalories,
   };
 
+  const levelDetail: LevelDetail | null = user?.training_level_detail ?? null;
+  const nutritionTarget: NutritionTarget | null =
+    nutritionData?.calculation && nutritionData?.measured_expenditure ? (nutritionData as NutritionTarget) : null;
+
   return (
     <>
-      <DashboardScreen vm={vm} />
+      <DashboardScreen
+        vm={vm}
+        level={levelDetail}
+        nutritionTarget={nutritionTarget}
+        onLogWeight={logWeight}
+      />
 
       <div className="apex-dash" dir="rtl" lang="ar">
         <div className="dash-shell">

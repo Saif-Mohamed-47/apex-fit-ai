@@ -98,6 +98,34 @@ const LIFT_AR: Record<string, string> = {
 
 const n = (v: number) => new Intl.NumberFormat('en-US').format(v);
 
+const todayISO = () => new Date().toLocaleDateString('en-CA');
+
+const dayLabel = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+};
+
+const sessionsLabel = (v: number | null) => {
+  if (v === null) return 'مفيش جلسات مسجّلة';
+  if (v <= 0) return 'مفيش جلسات';
+  if (v < 1) return 'أقل من مرة في الأسبوع';
+  if (v < 1.5) return 'مرة في الأسبوع';
+  if (v < 2.5) return 'مرتين في الأسبوع';
+  const r = Math.round(v);
+  if (r >= 7) return 'كل يوم';
+  if (r === 2) return 'مرتين في الأسبوع';
+  return `${r} مرات في الأسبوع`;
+};
+
+const lastSessionLabel = (v: number | null) => {
+  if (v === null) return 'مفيش جلسة مسجّلة';
+  if (v === 0) return 'النهاردة';
+  if (v === 1) return 'إمبارح';
+  if (v === 2) return 'من يومين';
+  return `من ${v} أيام`;
+};
+
 function Row({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1.5">
@@ -121,7 +149,7 @@ export default function LevelNutritionPanel({
 }) {
   const [showMath, setShowMath] = useState(!!startOpen);
   const [weight, setWeight] = useState('');
-  const [day, setDay] = useState('');
+  const [day, setDay] = useState(todayISO());
   const [refusal, setRefusal] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -138,7 +166,7 @@ export default function LevelNutritionPanel({
     setSaved(false);
     const res = await onLogWeight({
       weight_kg: value,
-      measured_on: day || new Date().toISOString().slice(0, 10),
+      measured_on: day || todayISO(),
       confirm_weight_jump: confirmJump,
     });
     setSaving(false);
@@ -186,12 +214,12 @@ export default function LevelNutritionPanel({
           ))}
           <Row
             label="أيام التمرين في الأسبوع (آخر 4 أسابيع)"
-            value={level.sessions_per_week === null ? 'مفيش جلسات مسجّلة' : String(level.sessions_per_week)}
+            value={sessionsLabel(level.sessions_per_week)}
             muted={level.sessions_per_week === null}
           />
           <Row
             label="آخر جلسة"
-            value={level.days_since_last_session === null ? 'مفيش' : `من ${level.days_since_last_session} يوم`}
+            value={lastSessionLabel(level.days_since_last_session)}
             muted={level.days_since_last_session === null}
           />
         </div>
@@ -226,6 +254,14 @@ export default function LevelNutritionPanel({
           ))}
         </div>
 
+        {nutrition.notes.length > 0 && (
+          <ul className="mt-3 space-y-1">
+            {nutrition.notes.map((line) => (
+              <li key={line} className="text-[11.5px] text-[#7B7B84] leading-relaxed">{line}</li>
+            ))}
+          </ul>
+        )}
+
         <button
           type="button"
           onClick={() => setShowMath((v) => !v)}
@@ -258,7 +294,7 @@ export default function LevelNutritionPanel({
             )}
             <Row label="بروتين لكل كجم" value={`${calc.protein_g_per_kg} جم`} />
             <Row label="دهون لكل كجم" value={`${calc.fat_g_per_kg} جم`} />
-            <Row label="الكاربس بياخد الباقي" value={calc.carbs_are_remainder ? 'أيوه' : 'لأ'} />
+            {calc.carbs_are_remainder && <Row label="الكاربس" value="الباقي بعد البروتين والدهون" />}
             <Row label="مجموع الماكروز" value={`${n(calc.calories_from_macros)} كالوري`} />
           </div>
         )}
@@ -279,7 +315,10 @@ export default function LevelNutritionPanel({
               <Row label="أيام فيها أكل مسجّل" value={`${ex.intake_days} يوم`} />
               {ex.mean_intake_kcal !== null && <Row label="متوسط اللي بتاكله" value={`${n(ex.mean_intake_kcal)} كالوري`} />}
               {ex.weight_change_per_week_kg !== null && (
-                <Row label="تغيير الوزن في الأسبوع" value={`${ex.weight_change_per_week_kg} كجم`} />
+                <Row
+                  label="تغيير الوزن في الأسبوع"
+                  value={`${ex.weight_change_per_week_kg < 0 ? '−' : '+'}${Math.abs(ex.weight_change_per_week_kg)} كجم`}
+                />
               )}
             </div>
           </>
@@ -324,12 +363,16 @@ export default function LevelNutritionPanel({
             placeholder="الوزن بالكجم"
             className="flex-1 min-w-0 rounded-xl border border-[#E9E9EB] bg-white px-4 py-2.5 text-[12.5px] text-[#131316] placeholder:text-[#7B7B84] focus:ring-2 focus:ring-[#F0531B]/25 outline-none"
           />
-          <input
-            type="date"
-            value={day}
-            onChange={(e) => setDay(e.target.value)}
-            className="rounded-xl border border-[#E9E9EB] bg-white px-3 py-2.5 text-[12.5px] text-[#131316] outline-none"
-          />
+          <label className="relative shrink-0 cursor-pointer rounded-xl border border-[#E9E9EB] bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#131316] hover:border-[#F0531B]/40 transition-colors">
+            <span className="pointer-events-none whitespace-nowrap">{dayLabel(day)}</span>
+            <input
+              type="date"
+              value={day}
+              onChange={(e) => setDay(e.target.value)}
+              aria-label="يوم القياس"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            />
+          </label>
           <button
             type="button"
             onClick={() => submit(false)}
