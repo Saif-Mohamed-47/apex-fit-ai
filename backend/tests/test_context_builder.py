@@ -181,6 +181,35 @@ def test_system_instructions_pin_the_coach_name_on_every_persona_path():
     assert "male strength and conditioning coach" in personas["male_coach"]
 
 
+def test_gemini_payload_carries_persona_rules_and_user_context(db_session, dummy_user):
+    """The Gemini payload must reach the model with the whole coach prompt.
+
+    The prompt is split over several system messages (persona + core rules,
+    then the <USER_CONTEXT> block, then a language reminder). Gemini accepts a
+    single system_instruction, so all of them have to be joined: keeping only
+    the last one silently drops the safety rules and the user's own numbers.
+    """
+    from app.ai.providers.gemini import GeminiProvider
+
+    messages = build_coach_messages(
+        user=dummy_user,
+        db=db_session,
+        user_message="وزني 75 وعايز أخس، آكل إيه بعد التمرين؟",
+        raw_history=[],
+    )
+    assert [m["role"] for m in messages].count("system") >= 2
+
+    provider = GeminiProvider(api_key="dummy_test_key")
+    system_text = provider._convert_messages(messages)["system_instruction"]["parts"][0]["text"]
+
+    assert "Your name is Apex Fit AI." in system_text
+    assert "CORE RULES:" in system_text
+    assert "NEVER give medical diagnoses" in system_text
+    assert "<USER_CONTEXT>" in system_text
+    assert "Daily Nutrition Targets:" in system_text
+    assert "Reply in the language of the user's last message" in system_text
+
+
 def test_system_instructions_gender_rules():
     # Female trainee Arabic
     ar_fem = build_system_instructions(language="ar", user_gender="female", coach_gender="female")

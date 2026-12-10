@@ -41,25 +41,32 @@ class GeminiProvider(BaseLLMProvider):
             await self._client.aclose()
 
     def _convert_messages(self, messages: List[Dict[str, str]]) -> Dict[str, Any]:
-        """Converts OpenAI-style message dicts to Gemini API format."""
-        system_instruction = None
+        """Converts OpenAI-style message dicts to Gemini API format.
+
+        Gemini accepts a single system_instruction, so every system message is
+        joined into it. Keeping only the last one would drop the persona, the
+        safety rules and the <USER_CONTEXT> block, which are all separate
+        system messages in the coach prompt.
+        """
+        system_parts: List[str] = []
         contents = []
-        
+
         for msg in messages:
             role = msg.get("role", "user")
             content = msg.get("content", "")
-            
+
             if role == "system":
-                system_instruction = {"parts": [{"text": content}]}
+                if content:
+                    system_parts.append(content)
             elif role == "assistant":
                 contents.append({"role": "model", "parts": [{"text": content}]})
             else:  # "user"
                 contents.append({"role": "user", "parts": [{"text": content}]})
-                
+
         payload = {"contents": contents}
-        if system_instruction:
-            payload["system_instruction"] = system_instruction
-            
+        if system_parts:
+            payload["system_instruction"] = {"parts": [{"text": "\n\n".join(system_parts)}]}
+
         return payload
 
     def _mask_secret(self, text: str) -> str:

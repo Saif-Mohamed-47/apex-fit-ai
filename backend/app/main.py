@@ -444,9 +444,12 @@ async def chat_with_coach_endpoint(
             db=db
         )
     except Exception as exc:
+        # The user only ever sees a short sentence, so the real cause has to reach
+        # the log or the failure is undiagnosable.
+        logger.exception("Coach chat failed for user %s (%s)", current_user.id, type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="تعذر الوصول إلى المدرب الذكي الآن. جرّب مرة أخرى بعد لحظات."
+            detail="تعذر الوصول إلى المدرب الذكي الآن، وسجّلنا التفاصيل. جرّب بعد لحظات، ولو اتكررت كلّم الدعم."
         ) from exc
     consume_ai_quota(current_user.id, db)
     return {"reply": reply}

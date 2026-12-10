@@ -28,6 +28,22 @@ def test_factory_unsupported_provider():
     with pytest.raises(ValueError, match="Unsupported LLM provider"):
         get_llm_provider("unsupported_llm")
 
+
+def test_gemini_payload_joins_every_system_message():
+    """Gemini takes one system_instruction, so no system message may be dropped."""
+    provider = GeminiProvider(api_key="dummy_test_key")
+    payload = provider._convert_messages([
+        {"role": "system", "content": "first"},
+        {"role": "system", "content": "second"},
+        {"role": "system", "content": "third"},
+        {"role": "user", "content": "hello"},
+        {"role": "assistant", "content": "hi"},
+        {"role": "user", "content": "how are you"},
+    ])
+
+    assert payload["system_instruction"]["parts"][0]["text"] == "first\n\nsecond\n\nthird"
+    assert [c["role"] for c in payload["contents"]] == ["user", "model", "user"]
+
 @pytest.mark.asyncio
 async def test_ollama_provider_generate_success():
     provider = OllamaProvider(base_url="http://localhost:11434", model="llama3:latest")
