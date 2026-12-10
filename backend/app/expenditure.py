@@ -306,7 +306,7 @@ def check_new_weight_entry(db, user_id, weight_kg, measured_on, confirm_jump=Fal
     if jump > MAX_DAILY_WEIGHT_JUMP_KG:
         return (
             f"الرقم ده بعيد عن آخر قياس ({previous.weight_kg:g} كجم يوم "
-            f"{previous.measured_on}) بفارق {jump:.1f} كجم، والقياس مااتسجّلش. "
-            "راجع الرقم أو الميزان الأول."
+            f"{clock.arabic_date(previous.measured_on)}) بفارق {jump:.1f} كجم، "
+            "والقياس مااتسجّلش. راجع الرقم أو الميزان الأول."
         )
     return None

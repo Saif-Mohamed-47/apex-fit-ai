@@ -73,3 +73,22 @@ def to_app_datetime(value: datetime) -> datetime:
 def to_app_date(value: datetime) -> date:
     """Converts a stored timestamp to the app-local date."""
     return to_app_datetime(value).date()
+
+
+ARABIC_MONTHS = (
+    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+)
+
+
+def arabic_date(value: date) -> str:
+    """A date written for an Arabic sentence: 6 ديسمبر 2026.
+
+    An ISO date inside right-to-left text is reordered on screen (2026-12-06
+    renders as 06-12-2026), because the hyphens make the digits one run that
+    the bidi algorithm flips. Spelling the month out keeps the date in the
+    order the sentence reads.
+    """
+    if value is None:
+        return ""
+    return f"{value.day} {ARABIC_MONTHS[value.month - 1]} {value.year}"

@@ -272,3 +272,32 @@ def test_a_confirmed_jump_is_accepted_for_that_reading_only():
     )
     assert fixed.status_code == 201
     assert client.get("/users/me", headers=auth_headers(token)).json()["weight_kg"] == 94.8
+
+
+def test_a_refusal_writes_the_date_the_way_an_arabic_sentence_reads():
+    """An ISO date inside RTL text flips on screen (2026-12-06 -> 06-12-2026)."""
+    import re
+
+    _, token = make_user(email="dates@apex.fit", weight=80.0)
+    two_days_ago = clock.app_today() - timedelta(days=2)
+    client.post(
+        "/weight-entries/",
+        json={"weight_kg": 80.0, "measured_on": str(two_days_ago)},
+        headers=auth_headers(token),
+    )
+
+    jump = client.post("/weight-entries/", json={"weight_kg": 95.0}, headers=auth_headers(token))
+    future = client.post(
+        "/weight-entries/",
+        json={"weight_kg": 79.0, "measured_on": str(clock.app_today() + timedelta(days=2))},
+        headers=auth_headers(token),
+    )
+
+    for response, expected in (
+        (jump, two_days_ago),
+        (future, clock.app_today() + timedelta(days=2)),
+    ):
+        detail = response.json()["detail"]
+        assert not re.search(r"\d{4}-\d{2}-\d{2}", detail)
+        assert clock.arabic_date(expected) in detail
+        assert str(expected.year) in detail

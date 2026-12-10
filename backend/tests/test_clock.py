@@ -25,3 +25,17 @@ def test_invalid_timezone_falls_back_instead_of_breaking(monkeypatch):
     monkeypatch.setattr(clock, "APP_TIMEZONE", "Mars/Olympus_Mons")
     # Falls back to the default zone and still answers.
     assert isinstance(clock.app_today(), date)
+
+
+def test_arabic_date_spells_the_month_out():
+    assert clock.arabic_date(date(2026, 12, 6)) == "6 ديسمبر 2026"
+    assert clock.arabic_date(date(2026, 1, 31)) == "31 يناير 2026"
+    assert clock.arabic_date(date(2027, 7, 1)) == "1 يوليو 2027"
+
+
+def test_arabic_date_never_returns_an_iso_date():
+    for month in range(1, 13):
+        written = clock.arabic_date(date(2026, month, 9))
+        assert "-" not in written
+        assert "/" not in written
+        assert any(name in written for name in clock.ARABIC_MONTHS)

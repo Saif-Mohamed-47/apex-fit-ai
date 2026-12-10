@@ -203,8 +203,8 @@ def create_weight_entry(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=(
-                f"التاريخ اللي اخترته ({measured_on}) لسه مجاش. سجّل وزن النهاردة، "
-                "أو ارجع لتاريخ فات."
+                f"التاريخ اللي اخترته ({clock.arabic_date(measured_on)}) لسه مجاش. "
+                "سجّل وزن النهاردة، أو ارجع لتاريخ فات."
             ),
         )
 
