@@ -17,23 +17,32 @@ export default function ResetPasswordPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) {
-      setReady(true);
-      return;
-    }
+    let cancelled = false;
 
     const check = async () => {
+      if (!isSupabaseConfigured()) {
+        if (!cancelled) setReady(true);
+        return;
+      }
+
       const supabase = getSupabase();
       let session = (await supabase.auth.getSession()).data.session;
       for (let i = 0; i < 10 && !session; i += 1) {
         await new Promise((resolve) => setTimeout(resolve, 400));
         session = (await supabase.auth.getSession()).data.session;
       }
+      if (cancelled) return;
       setHasSession(Boolean(session));
       setReady(true);
     };
 
-    check().catch(() => setReady(true));
+    check().catch(() => {
+      if (!cancelled) setReady(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
