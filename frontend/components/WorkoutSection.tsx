@@ -161,7 +161,7 @@ export default function WorkoutSection({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedGuideExercise(ex.exercise_name);
+                          setTechniqueExercise({ name: ex.exercise_name, muscle: ex.target_muscle });
                         }}
                         className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold text-[#F0531B] shrink-0"
                       >

@@ -1,0 +1,22 @@
+{
+  "Bench Press": "barbell",
+  "Incline Dumbbell Press": "dumbbell",
+  "Cable Chest Flyes": "cable",
+  "Arnold Press": "dumbbell",
+  "Lateral Raises": "dumbbell",
+  "Triceps Pushdowns": "cable",
+  "Skull Crushers": "barbell",
+  "Lat Pulldowns": "machine",
+  "Barbell Rows": "barbell",
+  "Seated Cable Rows": "cable",
+  "Face Pulls": "cable",
+  "Bicep Curls": "barbell",
+  "Hammer Curls": "dumbbell",
+  "Squats": "barbell",
+  "Bulgarian Split Squats": "dumbbell",
+  "Romanian Deadlifts": "barbell",
+  "Lying Leg Curls": "machine",
+  "Calf Raises": "machine",
+  "Hanging Leg Raises": "bodyweight",
+  "Hip Thrusts": "barbell"
+}
