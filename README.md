@@ -16,9 +16,12 @@ Apex Fit AI is an AI-powered fitness coaching web application designed to help u
 
 ## Setup & Installation
 
+For the one-command Antigravity / VS Code setup, see [SETUP.md](SETUP.md).
+The steps below are for manual setup.
+
 ### Prerequisites
 - Python 3.10+
-- Node.js 18+
+- Node.js 22+
 - A Supabase project (Auth). The auth screen signs people up and in through
   Supabase, and the API verifies the tokens it issues. Without one, the app
   starts but nobody can get past the login screen.
@@ -92,7 +95,7 @@ npm run dev
 ```
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are the same
 project as the backend, and `BACKEND_URL` points at the API
-(`http://localhost:8000`).
+(`http://127.0.0.1:8000`).
 
 Open `http://localhost:3000`. Use `localhost`, not `127.0.0.1`: the dev server
 blocks its own hot-reload resources on a different host, and the app looks
