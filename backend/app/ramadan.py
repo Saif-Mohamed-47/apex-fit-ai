@@ -197,6 +197,31 @@ def is_fasting_at(settings: models.RamadanSettings, moment: datetime) -> bool:
     return settings.fajr_time <= now < settings.iftar_time
 
 
+WINDOW_LABELS = {
+    "iftar": "الفطار",
+    "suhoor": "السحور",
+    "fajr": "الفجر (بداية الصيام)",
+}
+
+
+def next_window(settings: models.RamadanSettings, moment: datetime) -> Dict[str, Any]:
+    """The next moment of the day that matters, and how long until it."""
+    if moment.time() < settings.fajr_time:
+        kind, at_time, day_offset = "fajr", settings.fajr_time, 0
+    elif moment.time() < settings.iftar_time:
+        kind, at_time, day_offset = "iftar", settings.iftar_time, 0
+    else:
+        kind, at_time, day_offset = "suhoor", settings.suhoor_time, 1
+
+    at = datetime.combine(moment.date() + timedelta(days=day_offset), at_time, tzinfo=moment.tzinfo)
+    return {
+        "kind": kind,
+        "label": WINDOW_LABELS[kind],
+        "at": at_time.strftime("%H:%M"),
+        "minutes_until": max(int(round((at - moment).total_seconds() / 60.0)), 0),
+    }
+
+
 def day_status(settings: models.RamadanSettings, moment: datetime) -> Dict[str, Any]:
     fasting_now = is_fasting_at(settings, moment)
     if fasting_now:
@@ -222,6 +247,8 @@ def day_status(settings: models.RamadanSettings, moment: datetime) -> Dict[str, 
         "fasting_hours": round(fasting_hours(settings.fajr_time, settings.iftar_time), 1),
         "training_timing": settings.training_timing,
         "training_advice": TRAINING_ADVICE[settings.training_timing],
+        "now": moment.isoformat(),
+        "next_window": next_window(settings, moment),
         "food_rule": (
             "مفيش أكل ولا شرب دلوقتي لحد الفطار."
             if fasting_now
@@ -241,6 +268,7 @@ def today_payload(db: Session, user: models.User, moment: Optional[datetime] = N
     return {
         "enabled": True,
         "settings": {
+            "enabled": True,
             "fasting": bool(settings.fasting),
             "suhoor_time": settings.suhoor_time.strftime("%H:%M"),
             "fajr_time": settings.fajr_time.strftime("%H:%M"),

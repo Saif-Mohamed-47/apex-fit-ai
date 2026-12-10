@@ -478,13 +478,25 @@ def list_messages(
         .limit(limit)
         .all()
     )
+    moment = clock.app_now()
+    today = moment.date()
+    sent_today = db.query(models.CoachMessage).filter(
+        models.CoachMessage.user_id == current_user.id,
+        models.CoachMessage.status == STATUS_SENT,
+        models.CoachMessage.for_date == today,
+    ).count()
     return {
         "enabled": current_user.coach_notifications_opted_out_at is None,
+        "today": today.isoformat(),
+        "now": moment.isoformat(),
         "quiet_hours": {
             "start_hour": NOTIFICATION_RULES["quiet_start_hour"],
             "end_hour": NOTIFICATION_RULES["quiet_end_hour"],
         },
+        "quiet_now": in_quiet_hours(moment),
+        "next_allowed_at": next_allowed_time(moment).isoformat(),
         "max_per_day": NOTIFICATION_RULES["max_messages_per_day"],
+        "sent_today": sent_today,
         "count": len(messages),
         "messages": [serialize(message) for message in messages],
     }

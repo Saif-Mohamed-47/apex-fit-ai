@@ -1,3 +1,5 @@
+import json
+import logging
 import secrets
 from datetime import date, timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -6,6 +8,8 @@ from sqlalchemy import func
 from typing import List, Optional
 from . import models, schemas, database, auth
 from . import clock
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/coach", tags=["Coach Portal"])
 
@@ -221,3 +225,158 @@ def reset_client_macros(
 
     db.commit()
     return {"message": "Reset to automated AI macro calculations.", "client_id": client_id}
+
+
+# --- what the coach reads and sends ----------------------------------------
+
+from datetime import datetime  # noqa: E402
+from pydantic import BaseModel  # noqa: E402
+from . import analytics, notifications  # noqa: E402
+from .targets import daily_targets  # noqa: E402
+from . import workout  # noqa: E402
+
+WEEKDAY_ARABIC = {
+    5: "السبت", 6: "الأحد", 0: "الاتنين", 1: "التلات",
+    2: "الأربعاء", 3: "الخميس", 4: "الجمعة",
+}
+
+NOT_YOUR_CLIENT = "المتدرب ده مش في قائمتك، أو مش موجود."
+
+
+class SendPlanRequest(BaseModel):
+    note: Optional[str] = None
+
+
+def owned_client(db: Session, coach: models.User, client_id: int) -> models.User:
+    """The client, or a 404: one coach never reaches another coach's client."""
+    client = db.query(models.User).filter(
+        models.User.id == client_id,
+        models.User.coach_id == coach.id,
+    ).first()
+    if client is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NOT_YOUR_CLIENT)
+    return client
+
+
+def client_plan(db: Session, client: models.User) -> dict:
+    """The plan the coach is sending: the split, the days, the targets."""
+    split = None
+    try:
+        recommendation = workout.get_workout_recommendation(
+            client.training_experience_months, client.days_per_week or 0,
+            getattr(client, "gender", "male"),
+        )
+        split = recommendation.get("split")
+    except (TypeError, ValueError) as exc:
+        logger.warning("no split for client %s: %s", client.id, exc)
+
+    targets = daily_targets(db, client)
+    days = notifications.training_weekdays(client.days_per_week)
+
+    return {
+        "split": split,
+        "days_per_week": client.days_per_week,
+        "training_days": [WEEKDAY_ARABIC[day] for day in days],
+        "targets": {
+            "kcal": round(targets["kcal"], 1),
+            "protein_g": round(targets["protein_g"], 1),
+            "carbs_g": round(targets["carbs_g"], 1),
+            "fat_g": round(targets["fat_g"], 1),
+        } if targets else None,
+    }
+
+
+def plan_sentence(plan: dict) -> str:
+    parts = ["الكوتش بتاعك بعتلك خطتك"]
+    if plan.get("split"):
+        parts.append(f"تمرين {plan['split']}")
+    if plan.get("training_days"):
+        parts.append("أيام " + "، ".join(plan["training_days"]))
+    sentence = "، ".join(parts)
+    if plan.get("targets"):
+        sentence += (
+            f". هدفك {int(round(plan['targets']['kcal']))} سعرة و"
+            f"{int(round(plan['targets']['protein_g']))} جم بروتين في اليوم"
+        )
+    return sentence + "."
+
+
+@router.get("/analytics")
+def coach_analytics(
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    """Every client the coach has, with the numbers that say how it is going."""
+    today = clock.app_today()
+    clients = (
+        db.query(models.User)
+        .filter(models.User.coach_id == coach.id)
+        .order_by(models.User.id.asc())
+        .all()
+    )
+    return {
+        "coach_id": coach.id,
+        "generated_at": clock.app_now().isoformat(),
+        "window": analytics.window_payload(),
+        "count": len(clients),
+        "clients": [analytics.client_analytics(db, client, today) for client in clients],
+    }
+
+
+@router.get("/clients/{client_id}/analytics")
+def client_analytics(
+    client_id: int,
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    client = owned_client(db, coach, client_id)
+    today = clock.app_today()
+    return {
+        "coach_id": coach.id,
+        "generated_at": clock.app_now().isoformat(),
+        "window": analytics.window_payload(),
+        **analytics.client_analytics(db, client, today, include_series=True),
+    }
+
+
+@router.post("/clients/{client_id}/send-plan")
+def send_plan_to_client(
+    client_id: int,
+    request: Optional[SendPlanRequest] = None,
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    """Sends the client their plan, and leaves it in their own feed."""
+    client = owned_client(db, coach, client_id)
+    plan = client_plan(db, client)
+
+    note = (request.note or "").strip() if request else ""
+    sentence = plan_sentence(plan)
+    body = f"{note}\n\n{sentence}" if note else sentence
+
+    sent_at = datetime.utcnow()
+    notification = models.CoachMessage(
+        user_id=client.id,
+        kind="coach_plan",
+        status=notifications.STATUS_SENT,
+        body=body,
+        reason="coach_sent_plan",
+        data=json.dumps({"plan": plan, "coach_id": coach.id, "note": note or None}, ensure_ascii=False),
+        for_date=clock.app_today(),
+        scheduled_for=sent_at,
+        sent_at=sent_at,
+        dedupe_key=f"coach_plan:{coach.id}:{sent_at.isoformat()}",
+    )
+    db.add(notification)
+    db.commit()
+    db.refresh(notification)
+
+    return {
+        "sent": True,
+        "client_id": client.id,
+        "coach_id": coach.id,
+        "sent_at": clock.to_app_datetime(sent_at).isoformat(),
+        "notification_id": notification.id,
+        "message": body,
+        "plan": plan,
+    }
