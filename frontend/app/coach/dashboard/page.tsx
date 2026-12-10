@@ -142,7 +142,7 @@ export default function CoachDashboardPage() {
         ctx?.drawImage(img, 0, 0, width, height);
         const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
         setSelectedAvatarPreview(compressedDataUrl);
-        toast.success('تم تحميل الصورة بنجاح! اضغط حفظ لتطبيقها 📸');
+        toast.success('تم تحميل الصورة، اضغط حفظ لتطبيقها');
       };
       img.src = result;
     };
@@ -160,7 +160,7 @@ export default function CoachDashboardPage() {
       });
       if (res.ok) {
         setCoachAvatarUrl(urlToSave);
-        toast.success('تم حفظ وتحديث صورتك الشخصية بنجاح! 📸');
+        toast.success('تم حفظ صورتك الشخصية');
         setAvatarModal(false);
       } else {
         toast.error('فشل حفظ الصورة الشخصية');
@@ -232,6 +232,12 @@ export default function CoachDashboardPage() {
     });
   }, []);
 
+  // Deep link into a tab (?tab=profile|license) so a coach can be sent straight there.
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'profile' || tab === 'license' || tab === 'clients') setActiveTab(tab);
+  }, []);
+
   const handleCopyInviteCode = () => {
     if (!inviteCode) {
       toast.error('يجب تفعيل اشتراك المدرب أولاً لإصدار كود المتدربين');
@@ -263,7 +269,7 @@ export default function CoachDashboardPage() {
       setIsCoachActive(true);
       setInviteCode(data.invite_code);
       setActivationModal(false);
-      toast.success('تم تفعيل رخصة المدرب وإصدار كود المتدربين بنجاح! 🎉');
+      toast.success('تم تفعيل رخصة المدرب وإصدار كود المتدربين');
       fetchCoachData();
     } catch (err) {
       toast.error(errorMessage(err, 'حدث خطأ في عملية التفعيل'));
@@ -285,7 +291,7 @@ export default function CoachDashboardPage() {
       });
 
       if (res.ok) {
-        toast.success('تم حفظ النبذة التعريفية والملف الشخصي بنجاح! 💾');
+        toast.success('تم حفظ النبذة والملف الشخصي');
       } else {
         toast.error('فشل حفظ التعديلات');
       }
@@ -409,163 +415,114 @@ export default function CoachDashboardPage() {
     <div className="apx" dir="rtl" lang="ar" style={{ paddingTop: 20 }}>
       <div className="max-w-7xl mx-auto space-y-8 relative z-10">
         
-        {/* Top Header Banner with Gender Persona Theme */}
-        <header className={`relative overflow-hidden rounded-3xl p-6 sm:p-8  border backdrop-blur-2xl transition-all duration-300 ${
-          isFemaleCoach
-            ? 'bg-white border-[#F0531B]/30'
-            : 'bg-white border-[#F0531B]/30'
-        }`}>
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6 relative z-10">
-            
-            <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-right">
-              {/* Profile Avatar Frame (Click to change) */}
-              <div 
-                onClick={() => {
-                  setSelectedAvatarPreview(currentAvatar);
-                  setAvatarModal(true);
-                }}
-                className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 transition-all duration-300 shrink-0 cursor-pointer group  ${
-                  isFemaleCoach 
-                    ? 'border-[#F0531B]/30 hover:border-[#F0531B]/30' 
-                    : 'border-[#F0531B]/30 hover:border-[#F0531B]/30'
-                }`}
-                title="اضغط هنا لتغيير الصورة الشخصية (من هاتفك/كمبيوترك أو أفتار جاهز)"
-              >
-                <Image 
-                  src={currentAvatar} 
-                  alt="Coach Avatar" 
-                  fill 
-                  priority
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                {/* Camera Hover Overlay */}
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[#131316]">
-                  <span className="text-xl">📷</span>
-                  <span className="text-[10px] font-black">تغيير الصورة</span>
-                </div>
-                <span className="absolute bottom-1.5 right-1.5 w-4 h-4 rounded-full bg-[#FFF0E9] border-2 border-white animate-pulse"></span>
+        {/* Coach header: identity, invite code, sign out */}
+        <header className="rounded-3xl border border-[#E9E9EB] bg-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+          <div className="flex items-start gap-4 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedAvatarPreview(currentAvatar);
+                setAvatarModal(true);
+              }}
+              title="تغيير الصورة الشخصية"
+              className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border border-[#E9E9EB] shrink-0 group"
+            >
+              <Image src={currentAvatar} alt="صورة المدرب" fill priority className="object-cover" />
+              <span className="absolute inset-0 bg-[#131316]/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1L9 4h6l1.5 2h1A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+              </span>
+            </button>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <ApexLogo size="sm" showText={false} />
+                <span className="text-[#7B7B84] font-bold text-[11px]">أبيكس فيت برو</span>
               </div>
+              <h1 className="text-lg sm:text-2xl font-black text-[#131316] mt-1 leading-snug">
+                {isFemaleCoach ? 'لوحة تحكم الكابتن المدربة والبطلات' : 'لوحة تحكم الكابتن المدرب والأبطال'}
+              </h1>
+              <p className="text-[#7B7B84] text-[11.5px] sm:text-[12.5px] mt-1 leading-relaxed">
+                {isFemaleCoach
+                  ? 'متابعة متدرباتك، أوزانهن وتمارينهن، وتعيين الماكروز.'
+                  : 'متابعة متدربينك، أوزانهم وتمارينهم، وتعيين الماكروز.'}
+              </p>
+            </div>
+          </div>
 
-              <div>
-                <div className="flex items-center gap-1.5 mb-1">
-                  <ApexLogo size="sm" showText={false} />
-                  <span className="text-[#7B7B84] font-bold text-[11.5px]">أبيكس فيت برو</span>
-                </div>
-
-                <h1 className="text-2xl sm:text-3xl font-black mt-2 text-[#131316]">
-                  {isFemaleCoach ? 'لوحة تحكم الكابتن المدربة والبطلات' : 'لوحة تحكم الكابتن المدرب والأبطال'}
-                </h1>
-                <p className="text-[#7B7B84] text-xs sm:text-sm mt-1 max-w-xl">
-                  {isFemaleCoach 
-                    ? 'إدارة متدربات قسم الرشاقة وتنسيق القوام، متابعة الأوزان، وتعيين الماكروز الدقيقة.'
-                    : 'إدارة أبطال كمال الأجسام والقوة البدنية، مراقبة الزيادة التدريجية في الأوزان، وضبط الماكروز.'}
-                </p>
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+            {isCoachActive ? (
+              <div className="flex items-center gap-2 rounded-xl bg-[#F4F4F5] border border-[#E9E9EB] px-3 py-2">
+                <span className="hidden sm:inline text-[10.5px] font-bold text-[#7B7B84] whitespace-nowrap shrink-0">كود المتدربين</span>
+                <span className="font-mono text-[13px] font-black text-[#131316] tracking-wider select-all whitespace-nowrap shrink-0">{inviteCode || '—'}</span>
+                <button
+                  type="button"
+                  onClick={handleCopyInviteCode}
+                  aria-label="نسخ الكود"
+                  title="نسخ الكود"
+                  className="w-7 h-7 rounded-lg bg-white border border-[#E9E9EB] text-[#F0531B] flex items-center justify-center hover:border-[#F0531B]/40 transition-colors shrink-0"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>
+                </button>
               </div>
-            </div>
-
-            {/* Invite Code Status / Activation Badge */}
-            <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
-              {isCoachActive ? (
-                <div className="bg-[#F4F4F5] border border-[#F0531B]/30 rounded-2xl p-4 flex items-center justify-between gap-4  w-full sm:w-auto">
-                  <div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#F0531B] font-bold uppercase tracking-wider">
-                      <span className="w-2 h-2 rounded-full bg-[#FFF0E9] animate-ping"></span>
-                      <span>كود المتدربين النشط</span>
-                    </div>
-                    <p className="font-mono text-xl font-black text-[#131316] mt-0.5 tracking-wider">{inviteCode}</p>
-                  </div>
-                  <button
-                    onClick={handleCopyInviteCode}
-                    className="px-4 py-2 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold rounded-xl text-xs transition-all shrink-0"
-                  >
-                    نسخ الكود
-                  </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#FFF0E9] border border-[#F0531B]/20 px-3 py-2">
+                <div>
+                  <p className="text-[11.5px] font-bold text-[#131316]">رخصة الكود مش مفعّلة</p>
+                  <p className="text-[10px] text-[#7B7B84] mt-0.5">فعّل الرخصة عشان يبقى عندك كود تدعو بيه المتدربين</p>
                 </div>
-              ) : (
-                <div className="bg-[#FFF0E9] border border-[#F0531B]/30 rounded-2xl p-3.5 flex items-center justify-between gap-3  w-full sm:w-auto">
-                  <div>
-                    <p className="text-xs text-[#F0531B] font-bold">رخصة الكود غير مفعلة</p>
-                    <p className="text-[10px] text-[#7B7B84]">سدد رسوم اشتراك المدرب لإصدار كودك</p>
-                  </div>
-                  <button
-                    onClick={() => setActivationModal(true)}
-                    className="px-3.5 py-2 bg-[#F0531B] hover:bg-[#d94815] text-white font-black rounded-xl text-xs transition-all shrink-0"
-                  >
-                    تفعيل الرخصة
-                  </button>
-                </div>
-              )}
-
-              <LogoutButton />
-            </div>
-
+                <button
+                  onClick={() => setActivationModal(true)}
+                  className="px-3 py-1.5 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold rounded-lg text-[11px] transition-colors"
+                >
+                  تفعيل الرخصة
+                </button>
+              </div>
+            )}
+            <LogoutButton />
           </div>
         </header>
 
-        {/* Global Navigation Tabs */}
-        <div className="flex gap-2 text-sm font-bold bg-[#F4F4F5] backdrop-blur-xl p-2 rounded-2xl border border-[#E9E9EB] overflow-x-auto">
-          <button
-            onClick={() => setActiveTab('clients')}
-            className={`py-2.5 px-4 rounded-xl transition-all flex items-center gap-2 ${
-              activeTab === 'clients'
-                ? isFemaleCoach ? 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30' : 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30'
-                : 'text-[#7B7B84] hover:text-[#131316] hover:bg-[#F4F4F5]'
-            }`}
-          >
-            <span>قائمة المتدربين والاشتراكات ({clients.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('profile')}
-            className={`py-2.5 px-4 rounded-xl transition-all flex items-center gap-2 ${
-              activeTab === 'profile'
-                ? isFemaleCoach ? 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30' : 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30'
-                : 'text-[#7B7B84] hover:text-[#131316] hover:bg-[#F4F4F5]'
-            }`}
-          >
-            <span>ملفي الشخصي والنبذة والتقييم</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('license')}
-            className={`py-2.5 px-4 rounded-xl transition-all flex items-center gap-2 ${
-              activeTab === 'license'
-                ? isFemaleCoach ? 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30' : 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30'
-                : 'text-[#7B7B84] hover:text-[#131316] hover:bg-[#F4F4F5]'
-            }`}
-          >
-            <span>رخصة الكود والاشتراك الشهري</span>
-          </button>
+        {/* Tabs */}
+        <div className="flex gap-1.5 text-[12.5px] font-bold bg-white p-1.5 rounded-2xl border border-[#E9E9EB] overflow-x-auto whitespace-nowrap">
+          {([
+            { id: 'clients', label: `المتدربون (${clients.length})` },
+            { id: 'profile', label: 'ملفي الشخصي' },
+            { id: 'license', label: 'الرخصة والاشتراك' },
+          ] as const).map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`shrink-0 py-2 px-3.5 rounded-xl transition-colors ${
+                activeTab === tab.id
+                  ? 'bg-[#FFF0E9] text-[#F0531B]'
+                  : 'text-[#7B7B84] hover:text-[#131316] hover:bg-[#F4F4F5]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {/* TAB 1: CLIENTS ROSTER & SUBSCRIPTIONS */}
         {activeTab === 'clients' && (
           <section className="space-y-6">
-            {/* Action Bar */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <input 
-                  type="text" 
-                  placeholder="ابحث بالإيميل أو الهدف" 
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full sm:w-80 bg-white backdrop-blur-xl border border-[#E9E9EB] text-[#131316] rounded-xl px-4 py-3 text-xs sm:text-sm focus:ring-2 focus:ring-[#F0531B]/30 outline-none transition-all shadow-lg"
-                />
-              </div>
-
-              <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-                <button
-                  type="button"
-                  onClick={() => setAddClientModal(true)}
-                  className={`px-5 py-3 rounded-xl font-black text-xs text-white transition-all flex items-center gap-2 ${
-                    isFemaleCoach 
-                      ? 'bg-[#F0531B] hover:bg-[#d94815] ' 
-                      : 'bg-[#F0531B] hover:bg-[#d94815] '
-                  }`}
-                >
-                  <span>إضافة متدرب</span>
-                </button>
-              </div>
+            {/* Search + add */}
+            <div className="flex items-center gap-2 mx-2.5 sm:mx-0">
+              <input
+                type="text"
+                placeholder="ابحث بالإيميل أو الهدف"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="flex-1 min-w-0 bg-white border border-[#E9E9EB] text-[#131316] rounded-xl px-4 py-2.5 text-[12.5px] placeholder:text-[#7B7B84] focus:ring-2 focus:ring-[#F0531B]/25 outline-none transition-all"
+              />
+              <button
+                type="button"
+                onClick={() => setAddClientModal(true)}
+                className="shrink-0 px-3.5 py-2.5 rounded-xl font-bold text-[12px] text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors whitespace-nowrap"
+              >
+                <span className="hidden sm:inline">إضافة متدرب</span>
+                <span className="sm:hidden">إضافة</span>
+              </button>
             </div>
 
             {loading ? (
@@ -627,7 +584,7 @@ export default function CoachDashboardPage() {
                                   ? 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30'
                                   : 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30'
                               }`}>
-                                {client.gender === 'female' ? '🌸 بطلة' : '⚡ بطل'}
+                                {client.gender === 'female' ? 'بطلة' : 'بطل'}
                               </span>
                               <span className="text-[10px] text-[#7B7B84] bg-[#F4F4F5] px-2 py-0.5 rounded border border-[#E9E9EB] font-semibold">
                                 {client.goal === 'lose_fat' ? 'تنشيف' : client.goal === 'gain_muscle' ? 'تضخيم' : 'لياقة وثبات'}
@@ -643,7 +600,7 @@ export default function CoachDashboardPage() {
                           title="طرد / إلغاء اشتراك المتدرب"
                           className="w-8 h-8 rounded-xl bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30 flex items-center justify-center transition-all hover:scale-105 shrink-0"
                         >
-                          ✕
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
                         </button>
                       </div>
 
@@ -734,8 +691,8 @@ export default function CoachDashboardPage() {
                   title="اضغط هنا لتغيير صورتك الشخصية"
                 >
                   <Image src={currentAvatar} alt="Coach Avatar" fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[#131316]">
-                    <span className="text-xl">📷</span>
+                  <div className="absolute inset-0 bg-[#131316]/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-white">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1L9 4h6l1.5 2h1A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
                     <span className="text-[10px] font-black">تغيير الصورة</span>
                   </div>
                 </div>
@@ -745,12 +702,11 @@ export default function CoachDashboardPage() {
                     {isFemaleCoach ? 'ملف الكابتن المدربة' : 'ملف الكابتن المدرب'}
                   </h2>
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                    <span className="px-3 py-1 bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30 rounded-full text-xs font-black flex items-center gap-1">
-                      <span>⭐</span>
-                      <span>{coachRating.toFixed(1)} / 5.0 ({coachRatingCount} تقييم متدرب)</span>
+                    <span className="px-3 py-1 bg-[#FFF0E9] text-[#F0531B] rounded-full text-xs font-black">
+                      <span dir="ltr">{coachRating.toFixed(1)} / 5.0</span> ({coachRatingCount} تقييم)
                     </span>
-                    <span className="px-3 py-1 bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30 rounded-full text-xs font-bold">
-                      🏆 معتمد رسمياً
+                    <span className="px-3 py-1 bg-[#F4F4F5] text-[#7B7B84] rounded-full text-xs font-bold">
+                      معتمد رسمياً
                     </span>
                   </div>
                   <p className="text-xs text-[#7B7B84]">
@@ -764,7 +720,7 @@ export default function CoachDashboardPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <label className="block text-xs font-black text-[#131316] uppercase tracking-wider">
-                      📸 الصورة الشخصية للكوتش (Avatar Photo)
+                      الصورة الشخصية للمدرب
                     </label>
                     <p className="text-[11px] text-[#7B7B84] mt-0.5">
                       ارفع صورتك من جهازك أو هاتفك المحمول، أو اختر أفتار رياضي جاهز بضغطة زر.
@@ -778,13 +734,8 @@ export default function CoachDashboardPage() {
                         setSelectedAvatarPreview(currentAvatar);
                         setAvatarModal(true);
                       }}
-                      className={`px-4 py-2.5 rounded-xl font-black text-xs text-[#131316]  transition-all flex items-center gap-1.5 ${
-                        isFemaleCoach
-                          ? 'bg-[#F0531B] hover:bg-[#d94815] '
-                          : 'bg-[#F0531B] hover:bg-[#d94815] '
-                      }`}
+                      className="px-4 py-2.5 rounded-xl font-black text-xs text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors flex items-center gap-1.5"
                     >
-                      <span>📷</span>
                       <span>تغيير الصورة أو اختيار أفتار</span>
                     </button>
 
@@ -804,7 +755,7 @@ export default function CoachDashboardPage() {
               {/* Bio & Credentials Input */}
               <div className="space-y-3">
                 <label className="block text-xs font-black text-[#7B7B84] uppercase tracking-wider">
-                  📝 نبذة تعريفية عنك (Bio & الشهادات الرياضية)
+                  نبذة تعريفية عنك والشهادات الرياضية
                 </label>
                 <textarea
                   rows={4}
@@ -826,7 +777,6 @@ export default function CoachDashboardPage() {
                       : 'bg-[#F0531B] hover:bg-[#d94815] '
                   }`}
                 >
-                  <span>💾</span>
                   <span>{savingBio ? 'جاري الحفظ...' : 'حفظ النبذة والملف الشخصي'}</span>
                 </button>
               </div>
@@ -838,16 +788,12 @@ export default function CoachDashboardPage() {
         {/* TAB 3: LICENSE ACTIVATION & INVITE CODE */}
         {activeTab === 'license' && (
           <section className="max-w-3xl mx-auto space-y-6">
-            <div className={`rounded-3xl p-8 border backdrop-blur-2xl  space-y-6 ${
-              isCoachActive 
-                ? 'bg-[#0E1A14]/80 border-[#F0531B]/30' 
-                : 'bg-[#181111]/80 border-[#F0531B]/30'
-            }`}>
+            <div className="rounded-3xl p-6 sm:p-8 border border-[#E9E9EB] bg-white space-y-6">
               <div className="flex items-center gap-4">
-                <span className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0 ${
-                  isCoachActive ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#FFF0E9] text-[#F0531B]'
+                <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                  isCoachActive ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#7B7B84]'
                 }`}>
-                  {isCoachActive ? '👑' : '🔒'}
+                  {isCoachActive ? (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.3 7.5 9.5 4.4-1.2 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>) : (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>)}
                 </span>
                 <div>
                   <h3 className="text-2xl font-black text-[#131316]">
@@ -862,7 +808,7 @@ export default function CoachDashboardPage() {
               </div>
 
               {isCoachActive ? (
-                <div className="p-6 bg-[#080D0B] border border-[#F0531B]/30 rounded-2xl space-y-4">
+                <div className="p-5 bg-[#F4F4F5] border border-[#E9E9EB] rounded-2xl space-y-4">
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div>
                       <p className="text-xs text-[#7B7B84]">كود الدعوة الفريد الخاص بك:</p>
@@ -871,14 +817,14 @@ export default function CoachDashboardPage() {
                     <div className="flex gap-2">
                       <button
                         onClick={handleCopyInviteCode}
-                        className="px-5 py-2.5 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#131316] font-bold rounded-xl text-xs transition-all shadow-lg"
+                        className="px-5 py-2.5 bg-white border border-[#E9E9EB] hover:border-[#F0531B]/40 text-[#131316] font-bold rounded-xl text-xs transition-colors"
                       >
                         نسخ الكود
                       </button>
                     </div>
                   </div>
                   <p className="text-[11px] text-[#7B7B84] border-t border-[#E9E9EB] pt-3 leading-relaxed">
-                    💡 يضع المتدرب هذا الكود عند إنشاء حسابه الجديد في خانة (كود دعوة الكابتن)، وسيظهر فوراً في لوحة تحكمك مع إمكانية تعديل خطة أكله وتمرينه.
+                    يضع المتدرب هذا الكود عند إنشاء حسابه الجديد في خانة (كود دعوة الكابتن)، وسيظهر فوراً في لوحة تحكمك مع إمكانية تعديل خطة أكله وتمرينه.
                   </p>
                 </div>
               ) : (
@@ -897,7 +843,7 @@ export default function CoachDashboardPage() {
                     onClick={() => setActivationModal(true)}
                     className="w-full py-4 bg-[#F0531B] hover:bg-[#d94815] hover:bg-[#d94815] text-white font-black text-sm rounded-2xl   transition-all flex items-center justify-center gap-2"
                   >
-                    <span>⚡ سداد الاشتراك وتفعيل كود المتدربين الآن</span>
+                    <span>سداد الاشتراك وتفعيل كود المتدربين</span>
                   </button>
                 </div>
               )}
@@ -913,10 +859,9 @@ export default function CoachDashboardPage() {
           <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center pb-3 border-b border-[#E9E9EB]">
               <h3 className="text-lg font-black text-[#131316] flex items-center gap-2">
-                <span>🔑</span>
                 <span>إضافة متدرب لقائمتك</span>
               </h3>
-              <button onClick={() => setAddClientModal(false)} className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg">✕</button>
+              <button onClick={() => setAddClientModal(false)} className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
 
             <div className="space-y-3">
@@ -924,13 +869,13 @@ export default function CoachDashboardPage() {
                 المتدرب هو اللي يضيف نفسه بكودك، مش انت اللي تضيفه. ابعتله الكود ده وهو يكتبه وقت إنشاء الحساب
                 (خانة كود دعوة الكوتش) أو من بياناته بعد التسجيل.
               </p>
-              <div className="p-3 bg-black/60 rounded-xl text-center font-mono text-lg font-black text-[#F0531B] border border-[#F0531B]/30 tracking-widest select-all">
+              <div className="p-3 bg-[#FFF0E9] rounded-xl text-center font-mono text-lg font-black text-[#131316] border border-[#F0531B]/20 tracking-widest select-all">
                 {inviteCode || 'لسه مفيش كود — فعّل رخصة المدرب الأول'}
               </div>
               <button
                 type="button"
                 onClick={handleCopyInviteCode}
-                className="w-full py-3 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#131316] font-black text-xs rounded-xl  transition-all"
+                className="w-full py-3 bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#131316] font-black text-xs rounded-xl transition-colors"
               >
                 نسخ الكود
               </button>
@@ -947,7 +892,7 @@ export default function CoachDashboardPage() {
               <h3 className="text-lg font-black text-[#131316] flex items-center gap-2">
                     <span>رخصة المدرب</span>
               </h3>
-              <button onClick={() => setActivationModal(false)} className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg">✕</button>
+              <button onClick={() => setActivationModal(false)} className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
 
             <div className="bg-[#F4F4F5] border border-[#F0531B]/30 rounded-2xl p-4 space-y-2 text-center">
@@ -981,13 +926,13 @@ export default function CoachDashboardPage() {
                 onClick={() => setEditMacroModal(null)} 
                 className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"
               >
-                ✕
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="text-xs text-[#7B7B84] font-bold block mb-1">السعرات الحرارية اليومية (Calories kcal)</label>
+                <label className="text-xs text-[#7B7B84] font-bold block mb-1">السعرات الحرارية اليومية</label>
                 <input 
                   type="number" 
                   value={customCalories} 
@@ -998,7 +943,7 @@ export default function CoachDashboardPage() {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs text-[#F0531B] font-bold block mb-1">بروتين (غرام)</label>
+                  <label className="text-xs text-[#7B7B84] font-bold block mb-1">بروتين (غرام)</label>
                   <input 
                     type="number" 
                     value={customProtein} 
@@ -1007,7 +952,7 @@ export default function CoachDashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#F0531B] font-bold block mb-1">كاربوهيدرات (غرام)</label>
+                  <label className="text-xs text-[#7B7B84] font-bold block mb-1">كاربوهيدرات</label>
                   <input 
                     type="number" 
                     value={customCarbs} 
@@ -1016,7 +961,7 @@ export default function CoachDashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#F0531B] font-bold block mb-1">دهون (غرام)</label>
+                  <label className="text-xs text-[#7B7B84] font-bold block mb-1">دهون</label>
                   <input 
                     type="number" 
                     value={customFat} 
@@ -1031,7 +976,7 @@ export default function CoachDashboardPage() {
                   type="button"
                   onClick={handleSaveMacroOverride}
                   disabled={submittingMacros}
-                  className="flex-1 py-3 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#131316] font-bold text-xs rounded-xl  transition-all"
+                  className="flex-1 py-3 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold text-xs rounded-xl transition-colors"
                 >
                   {submittingMacros ? 'جاري الحفظ...' : 'تطبيق الخطة فورياً'}
                 </button>
@@ -1040,9 +985,9 @@ export default function CoachDashboardPage() {
                   <button
                     type="button"
                     onClick={() => handleResetMacroOverride(editMacroModal.id)}
-                    className="px-4 py-3 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30 rounded-xl text-xs font-bold transition-all"
+                    className="px-4 py-3 bg-white hover:bg-[#F4F4F5] text-[#131316] border border-[#E9E9EB] rounded-xl text-xs font-bold transition-colors"
                   >
-                    استعادة AI
+                    استعادة الحساب التلقائي
                   </button>
                 )}
               </div>
@@ -1061,9 +1006,9 @@ export default function CoachDashboardPage() {
                   {selectedClient.client.full_name || selectedClient.client.email.split('@')[0]}
                 </h3>
                 <div className="flex items-center gap-3 mt-1 text-xs text-[#7B7B84] font-mono">
-                  <span>✉️ {selectedClient.client.email}</span>
+                  <span dir="ltr">{selectedClient.client.email}</span>
                   {selectedClient.client.phone_number && (
-                    <span className="text-[#F0531B] font-bold">📱 {selectedClient.client.phone_number}</span>
+                    <span className="text-[#F0531B] font-bold" dir="ltr">{selectedClient.client.phone_number}</span>
                   )}
                 </div>
               </div>
@@ -1071,7 +1016,7 @@ export default function CoachDashboardPage() {
                 onClick={() => setSelectedClient(null)} 
                 className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"
               >
-                ✕
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
             </div>
 
@@ -1101,14 +1046,13 @@ export default function CoachDashboardPage() {
           <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6  max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div className="flex justify-between items-center pb-3 border-b border-[#E9E9EB]">
               <h3 className="text-lg sm:text-xl font-black text-[#131316] flex items-center gap-2">
-                <span>📸</span>
                 <span>تغيير صورة الكابتن (رفع من الجهاز أو اختيار أفتار)</span>
               </h3>
               <button 
                 onClick={() => setAvatarModal(false)} 
                 className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg"
               >
-                ✕
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
               </button>
             </div>
 
@@ -1133,13 +1077,9 @@ export default function CoachDashboardPage() {
                   type="button"
                   onClick={() => handleSaveAvatar(selectedAvatarPreview || currentAvatar)}
                   disabled={savingAvatar}
-                  className={`mt-2 px-5 py-2 rounded-xl text-xs font-black text-[#131316]  transition-all ${
-                    isFemaleCoach
-                      ? 'bg-[#F0531B] hover:bg-[#d94815] '
-                      : 'bg-[#F0531B] hover:bg-[#d94815] '
-                  }`}
+                  className="mt-2 px-5 py-2 rounded-xl text-xs font-black text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors"
                 >
-                  {savingAvatar ? 'جاري الحفظ...' : '💾 تأكيد وحفظ هذه الصورة'}
+                  {savingAvatar ? 'جاري الحفظ...' : 'تأكيد وحفظ هذه الصورة'}
                 </button>
               </div>
             </div>
@@ -1148,8 +1088,7 @@ export default function CoachDashboardPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black text-[#7B7B84] uppercase tracking-wider flex items-center gap-2">
-                  <span>📁</span>
-                  <span>رفع صورة من هاتفك أو جهازك (Camera / Files)</span>
+                  <span>رفع صورة من هاتفك أو جهازك</span>
                 </label>
               </div>
 
@@ -1164,11 +1103,11 @@ export default function CoachDashboardPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full py-4 px-4 bg-[#F0531B] hover:from-white/10 hover:to-white/15 border-2 border-dashed border-[#E9E9EB] hover:border-[#F0531B]/30 rounded-2xl text-xs sm:text-sm font-bold text-[#131316] transition-all flex flex-col items-center justify-center gap-2 group"
+                className="w-full py-5 px-4 bg-[#FFF0E9] hover:bg-[#F4F4F5] border border-dashed border-[#F0531B]/35 rounded-2xl text-xs sm:text-[13px] font-bold text-[#131316] transition-colors flex flex-col items-center justify-center gap-2 group"
               >
-                <span className="text-2xl group-hover:scale-110 transition-transform">📱 / 💻</span>
+                <span className="text-[#F0531B] group-hover:scale-105 transition-transform"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></span>
                 <span>اضغط هنا لاختيار صورة من هاتفك أو جهاز الكمبيوتر</span>
-                <span className="text-[11px] text-[#7B7B84] font-normal">يدعم التقاط بالكاميرا أو اختيار من المعرض JPG, PNG, WebP</span>
+                <span className="text-[11px] text-[#7B7B84] font-normal">كاميرا أو معرض الصور · JPG, PNG, WebP</span>
               </button>
             </div>
 
@@ -1200,8 +1139,8 @@ export default function CoachDashboardPage() {
                           className="object-cover group-hover:scale-105 transition-transform duration-300" 
                         />
                         {isSelected && (
-                          <span className="absolute top-1.5 right-1.5 bg-[#FFF0E9] text-black text-[10px] font-black px-1.5 py-0.5 rounded-md shadow">
-                            ✓ مختار
+                          <span className="absolute top-1.5 right-1.5 bg-white text-[#131316] text-[10px] font-black px-1.5 py-0.5 rounded-md shadow">
+                            مختار
                           </span>
                         )}
                       </div>
@@ -1218,13 +1157,9 @@ export default function CoachDashboardPage() {
                 type="button"
                 onClick={() => handleSaveAvatar(selectedAvatarPreview || currentAvatar)}
                 disabled={savingAvatar}
-                className={`flex-1 py-3 rounded-xl font-black text-xs text-[#131316]  transition-all ${
-                  isFemaleCoach
-                    ? 'bg-[#F0531B] hover:bg-[#d94815]'
-                    : 'bg-[#F0531B] hover:bg-[#d94815]'
-                }`}
+                className="flex-1 py-3 rounded-xl font-black text-xs text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors"
               >
-                {savingAvatar ? 'جاري الحفظ...' : 'تأكيد وحفظ الصورة 💾'}
+                {savingAvatar ? 'جاري الحفظ...' : 'تأكيد وحفظ الصورة'}
               </button>
               <button
                 type="button"
