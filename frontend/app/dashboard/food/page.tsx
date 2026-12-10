@@ -386,8 +386,10 @@ export default function FoodLogPage() {
   const proteinConsumed = meals.reduce((sum, meal) => sum + num(meal.protein_g), 0);
   const proteinLeft = Math.max(proteinTarget - proteinConsumed, 0);
 
-  const draftKcal = rows.reduce((sum, row) => sum + row.kcal, 0);
-  const draftProtein = rows.reduce((sum, row) => sum + row.protein, 0);
+  // Rounded for the screen only: the parser's decimals add up to 994.4000000000001
+  // in floating point, and a total is read by a person, not a machine.
+  const draftKcal = Math.round(rows.reduce((sum, row) => sum + row.kcal, 0));
+  const draftProtein = Math.round(rows.reduce((sum, row) => sum + row.protein, 0) * 10) / 10;
   const hasDraft = rows.length > 0;
 
   return (
