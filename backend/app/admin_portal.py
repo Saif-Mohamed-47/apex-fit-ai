@@ -1,0 +1,480 @@
+"""The admin console: real numbers, the queue, every account, every code.
+
+Everything here is behind users.is_admin (or an email on ADMIN_EMAILS, which
+sets that flag on first sign-in). Nothing here touches a password.
+"""
+import csv
+import io
+from datetime import datetime, timedelta
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel
+from sqlalchemy import func
+from sqlalchemy.orm import Session
+
+from . import app_settings, clock, models, notifications
+from .coach_billing import require_admin
+from .database import get_db
+
+router = APIRouter(prefix="/admin", tags=["Admin"])
+
+# How many days before expiry the coach hears about it.
+EXPIRY_WARNING_DAYS = 7
+
+
+def _coach_emails(db: Session, ids: List[int]) -> dict:
+    if not ids:
+        return {}
+    return {
+        user.id: user.email
+        for user in db.query(models.User).filter(models.User.id.in_(ids)).all()
+    }
+
+
+# --- overview ---------------------------------------------------------------
+
+
+@router.get("/overview")
+def overview(db: Session = Depends(get_db), admin: models.User = Depends(require_admin)):
+    """The numbers the owner wants at a glance, counted from the database."""
+    active_coaches = (
+        db.query(models.User)
+        .filter(models.User.role == "coach", models.User.is_coach_active.is_(True))
+        .count()
+    )
+    inactive_coaches = (
+        db.query(models.User)
+        .filter(models.User.role == "coach", models.User.is_coach_active.is_(False))
+        .count()
+    )
+    trainees = (
+        db.query(models.User)
+        .filter(models.User.role == "client", models.User.is_admin.is_(False))
+        .count()
+    )
+    pending = (
+        db.query(models.CoachPaymentRequest)
+        .filter(models.CoachPaymentRequest.status == "pending")
+        .count()
+    )
+    approved_total = (
+        db.query(func.coalesce(func.sum(models.CoachPaymentRequest.amount_egp), 0))
+        .filter(models.CoachPaymentRequest.status == "approved")
+        .scalar()
+    )
+    today = clock.app_today()
+    month_start = today.replace(day=1)
+    month_rows = (
+        db.query(models.CoachPaymentRequest)
+        .filter(
+            models.CoachPaymentRequest.status == "approved",
+            models.CoachPaymentRequest.reviewed_at.isnot(None),
+            models.CoachPaymentRequest.reviewed_at >= datetime.combine(month_start, datetime.min.time()),
+        )
+        .all()
+    )
+    soon = today + timedelta(days=EXPIRY_WARNING_DAYS)
+    expiring = (
+        db.query(models.User)
+        .filter(
+            models.User.role == "coach",
+            models.User.is_coach_active.is_(True),
+            models.User.subscription_expires_at.isnot(None),
+            models.User.subscription_expires_at <= soon,
+        )
+        .order_by(models.User.subscription_expires_at.asc())
+        .all()
+    )
+    cap = app_settings.as_int(db, "TRAINEE_CAP")
+    per_coach = (
+        db.query(models.User.coach_id, func.count(models.User.id))
+        .filter(models.User.role == "client", models.User.coach_id.isnot(None))
+        .group_by(models.User.coach_id)
+        .all()
+    )
+    counts = {coach_id: count for coach_id, count in per_coach}
+
+    return {
+        "active_coaches": active_coaches,
+        "inactive_coaches": inactive_coaches,
+        "trainees": trainees,
+        "pending_requests": pending,
+        "approved_total_egp": int(approved_total or 0),
+        "coach_license_price_egp": app_settings.as_int(db, "PLAN_PRICE_EGP"),
+        "launch_price_egp": app_settings.as_int(db, "LAUNCH_PRICE_EGP"),
+        "launch_slots": app_settings.as_int(db, "LAUNCH_SLOTS"),
+        "trainee_cap": cap,
+        "month_revenue_egp": sum(row.amount_egp for row in month_rows),
+        "month_revenue_count": len(month_rows),
+        "month": month_start.isoformat(),
+        "expiring_licenses": [
+            {
+                "coach_id": coach.id,
+                "coach_email": coach.email,
+                "coach_name": coach.full_name or None,
+                "expires_at": str(coach.subscription_expires_at),
+                "days_left": (coach.subscription_expires_at - today).days,
+            }
+            for coach in expiring
+        ],
+        "coach_capacity": [
+            {
+                "coach_id": coach.id,
+                "coach_email": coach.email,
+                "coach_name": coach.full_name or None,
+                "is_coach_active": bool(coach.is_coach_active),
+                "trainees": counts.get(coach.id, 0),
+                "cap": cap,
+                "left": max(cap - counts.get(coach.id, 0), 0),
+                "over_cap": counts.get(coach.id, 0) > cap,
+            }
+            for coach in db.query(models.User).filter(models.User.role == "coach").all()
+        ],
+    }
+
+
+# --- the payment queue ------------------------------------------------------
+
+
+def _request_row(db: Session, row: models.CoachPaymentRequest) -> dict:
+    coach = db.query(models.User).filter(models.User.id == row.coach_id).first()
+    reviewer = (
+        db.query(models.User).filter(models.User.id == row.reviewed_by).first()
+        if row.reviewed_by
+        else None
+    )
+    return {
+        "id": row.id,
+        "plan_months": row.plan_months,
+        "amount_egp": row.amount_egp,
+        "method": row.method,
+        "reference": row.reference,
+        "proof_url": row.proof_url,
+        "status": row.status,
+        "created_at": clock.to_app_datetime(row.created_at).isoformat() if row.created_at else None,
+        "reviewed_at": clock.to_app_datetime(row.reviewed_at).isoformat() if row.reviewed_at else None,
+        "rejection_reason": row.rejection_reason,
+        "coach_email": coach.email if coach else None,
+        "coach_name": (coach.full_name if coach else None) or None,
+        "reviewed_by_email": reviewer.email if reviewer else None,
+    }
+
+
+@router.get("/activations")
+def list_activations(
+    status: str = Query("pending"),
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    """The queue. Pending first, then the reviewed ones, newest last."""
+    query = db.query(models.CoachPaymentRequest)
+    if status and status != "all":
+        query = query.filter(models.CoachPaymentRequest.status == status)
+    rows = query.order_by(
+        # pending first, then everything else, each oldest first
+        (models.CoachPaymentRequest.status != "pending"),
+        models.CoachPaymentRequest.id.asc(),
+    ).all()
+    return [_request_row(db, row) for row in rows]
+
+
+# --- accounts ---------------------------------------------------------------
+
+
+def _user_row(db: Session, user: models.User, coach_emails: dict) -> dict:
+    return {
+        "id": user.id,
+        "email": user.email,
+        "name": user.full_name or None,
+        "role": user.role,
+        "is_coach_active": bool(user.is_coach_active),
+        "is_suspended": bool(user.is_suspended),
+        "is_admin": bool(user.is_admin),
+        "coach_email": coach_emails.get(user.coach_id) if user.coach_id else None,
+        "created_at": clock.to_app_datetime(user.created_at).isoformat() if getattr(user, "created_at", None) else None,
+        "last_seen_at": clock.to_app_datetime(user.last_seen_at).isoformat() if user.last_seen_at else None,
+    }
+
+
+@router.get("/users")
+def list_users(
+    search: str = Query(""),
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    query = db.query(models.User)
+    needle = (search or "").strip().lower()
+    if needle:
+        query = query.filter(
+            func.lower(models.User.email).contains(needle)
+            | func.lower(func.coalesce(models.User.full_name, "")).contains(needle)
+        )
+    users = query.order_by(models.User.id.desc()).all()
+    coach_emails = _coach_emails(db, [user.coach_id for user in users if user.coach_id])
+    return [_user_row(db, user, coach_emails) for user in users]
+
+
+class AccountStateIn(BaseModel):
+    suspended: bool
+    reason: Optional[str] = None
+
+
+@router.post("/users/{user_id}/state")
+def set_account_state(
+    user_id: int,
+    payload: AccountStateIn,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    """Stops or restores an account. It never touches the password."""
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="الحساب مش موجود.")
+    if user.id == admin.id and payload.suspended:
+        raise HTTPException(status_code=400, detail="مش ممكن توقف حسابك انت.")
+
+    user.is_suspended = bool(payload.suspended)
+    db.commit()
+    db.refresh(user)
+    coach_emails = _coach_emails(db, [user.coach_id] if user.coach_id else [])
+    return _user_row(db, user, coach_emails)
+
+
+@router.get("/users.csv")
+def export_users(db: Session = Depends(get_db), admin: models.User = Depends(require_admin)):
+    """Every account as a CSV the owner can open in Excel."""
+    users = db.query(models.User).order_by(models.User.id.asc()).all()
+    coach_emails = _coach_emails(db, [user.coach_id for user in users if user.coach_id])
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(
+        ["id", "الاسم", "الإيميل", "الدور", "مدرب مفعّل", "متدرب مع", "موقوف", "مشرف", "آخر دخول", "تاريخ التسجيل"]
+    )
+    for user in users:
+        row = _user_row(db, user, coach_emails)
+        writer.writerow(
+            [
+                row["id"],
+                row["name"] or "",
+                row["email"],
+                row["role"],
+                "نعم" if row["is_coach_active"] else "لأ",
+                row["coach_email"] or "",
+                "نعم" if row["is_suspended"] else "لأ",
+                "نعم" if row["is_admin"] else "لأ",
+                row["last_seen_at"] or "",
+                row["created_at"] or "",
+            ]
+        )
+
+    # The BOM keeps Arabic readable when Excel opens the file.
+    body = "\ufeff" + buffer.getvalue()
+    return Response(
+        content=body,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="apex-fit-users.csv"'},
+    )
+
+
+# --- invite codes -----------------------------------------------------------
+
+
+@router.get("/invites")
+def list_all_invites(db: Session = Depends(get_db), admin: models.User = Depends(require_admin)):
+    rows = db.query(models.CoachInvite).order_by(models.CoachInvite.id.desc()).all()
+    coaches = _coach_emails(db, [row.coach_id for row in rows])
+    used_by = _coach_emails(db, [row.used_by_user_id for row in rows if row.used_by_user_id])
+    return [
+        {
+            "id": row.id,
+            "code": row.code,
+            "status": row.status,
+            "coach_email": coaches.get(row.coach_id),
+            "created_at": clock.to_app_datetime(row.created_at).isoformat() if row.created_at else None,
+            "used_by_email": used_by.get(row.used_by_user_id) if row.used_by_user_id else None,
+            "used_at": clock.to_app_datetime(row.used_at).isoformat() if row.used_at else None,
+        }
+        for row in rows
+    ]
+
+
+# --- settings ---------------------------------------------------------------
+
+
+@router.get("/settings")
+def read_settings(db: Session = Depends(get_db), admin: models.User = Depends(require_admin)):
+    return app_settings.sheet(db)
+
+
+class SettingsIn(BaseModel):
+    values: dict
+
+
+@router.put("/settings")
+def write_settings(
+    payload: SettingsIn,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    try:
+        return app_settings.update(db, payload.values, admin.id)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+# --- the license, by hand ---------------------------------------------------
+
+
+class LicenseChangeIn(BaseModel):
+    action: str  # activate / extend / cancel
+    months: Optional[int] = None
+    reason: str
+
+
+@router.post("/coaches/{coach_id}/license")
+def change_license(
+    coach_id: int,
+    payload: LicenseChangeIn,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    """Turns a license on, extends it, or takes it away, with a reason kept."""
+    reason = (payload.reason or "").strip()
+    if len(reason) < 3:
+        raise HTTPException(status_code=400, detail="اكتب سبب التغيير، هيتسجل في السجل.")
+
+    coach = db.query(models.User).filter(models.User.id == coach_id).first()
+    if coach is None or coach.role != "coach":
+        raise HTTPException(status_code=404, detail="المدرب مش موجود.")
+
+    action = (payload.action or "").strip()
+    today = clock.app_today()
+    months = payload.months
+
+    if action == "cancel":
+        coach.is_coach_active = False
+        expires_at = coach.subscription_expires_at
+    elif action in {"activate", "extend"}:
+        if action == "extend":
+            if not months or months < 1:
+                raise HTTPException(status_code=400, detail="اكتب عدد شهور التمديد.")
+        else:
+            months = months or 1
+        start = (
+            coach.subscription_expires_at
+            if coach.subscription_expires_at and coach.subscription_expires_at > today
+            else today
+        )
+        coach.is_coach_active = True
+        coach.subscription_expires_at = start + timedelta(days=30 * months)
+        expires_at = coach.subscription_expires_at
+    else:
+        raise HTTPException(status_code=400, detail="الإجراء لازم يكون activate أو extend أو cancel.")
+
+    log = models.CoachLicenseLog(
+        coach_id=coach.id,
+        action=action,
+        months=months if action in {"activate", "extend"} else None,
+        reason=reason,
+        admin_id=admin.id,
+        expires_at=expires_at,
+    )
+    db.add(log)
+
+    if action == "cancel":
+        body = "تم إيقاف رخصة المدرب. كلم الدعم لو ده حصل بالغلط."
+    else:
+        body = f"تم تفعيل رخصة المدرب لحد {expires_at}."
+    db.add(
+        models.CoachMessage(
+            user_id=coach.id,
+            kind="coach_license_changed",
+            status=notifications.STATUS_SENT,
+            body=body,
+            reason="coach_license_changed",
+            for_date=today,
+            scheduled_for=datetime.utcnow(),
+            sent_at=datetime.utcnow(),
+            dedupe_key=f"coach_license_changed:{coach.id}:{datetime.utcnow().isoformat()}",
+        )
+    )
+    db.commit()
+    db.refresh(coach)
+
+    return {
+        "coach_id": coach.id,
+        "is_coach_active": bool(coach.is_coach_active),
+        "subscription_expires_at": str(coach.subscription_expires_at) if coach.subscription_expires_at else None,
+        "action": action,
+        "reason": reason,
+    }
+
+
+@router.get("/coaches/{coach_id}/license-log")
+def license_log(
+    coach_id: int,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    rows = (
+        db.query(models.CoachLicenseLog)
+        .filter(models.CoachLicenseLog.coach_id == coach_id)
+        .order_by(models.CoachLicenseLog.id.desc())
+        .all()
+    )
+    admins = _coach_emails(db, [row.admin_id for row in rows if row.admin_id])
+    return [
+        {
+            "id": row.id,
+            "action": row.action,
+            "months": row.months,
+            "reason": row.reason,
+            "admin_email": admins.get(row.admin_id),
+            "created_at": clock.to_app_datetime(row.created_at).isoformat() if row.created_at else None,
+            "expires_at": str(row.expires_at) if row.expires_at else None,
+        }
+        for row in rows
+    ]
+
+
+# --- a message from the admin ----------------------------------------------
+
+
+class AdminMessageIn(BaseModel):
+    body: str
+
+
+@router.post("/coaches/{coach_id}/message")
+def message_coach(
+    coach_id: int,
+    payload: AdminMessageIn,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    """A note from the owner that lands in the coach's own bell."""
+    text = (payload.body or "").strip()
+    if len(text) < 2:
+        raise HTTPException(status_code=400, detail="اكتب الرسالة الأول.")
+
+    coach = db.query(models.User).filter(models.User.id == coach_id).first()
+    if coach is None:
+        raise HTTPException(status_code=404, detail="الحساب مش موجود.")
+
+    now = datetime.utcnow()
+    db.add(
+        models.CoachMessage(
+            user_id=coach.id,
+            kind="admin_message",
+            status=notifications.STATUS_SENT,
+            body=text,
+            reason="admin_message",
+            for_date=clock.app_today(),
+            scheduled_for=now,
+            sent_at=now,
+            dedupe_key=f"admin_message:{coach.id}:{now.isoformat()}",
+        )
+    )
+    db.commit()
+    return {"sent": True, "to": coach.email}

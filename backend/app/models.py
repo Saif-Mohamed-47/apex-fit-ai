@@ -65,6 +65,10 @@ class User(Base):
     coach_notifications_opted_out_at = Column(DateTime, nullable=True)
     # Who may review the coach license queue. Set by hand, never by signup.
     is_admin = Column(Boolean, default=False, nullable=False)
+    # Set by an admin: a suspended account is refused at the door, not deleted.
+    is_suspended = Column(Boolean, default=False, nullable=False)
+    # Last time this account was seen authenticated; NULL means never.
+    last_seen_at = Column(DateTime, nullable=True)
 
     meals = relationship("Meal", back_populates="user")
     workout_logs = relationship("WorkoutLog", back_populates="user")
@@ -275,6 +279,38 @@ class CoachPaymentRequest(Base):
     reviewed_at = Column(DateTime, nullable=True)
     reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     rejection_reason = Column(Text, nullable=True)
+
+    coach = relationship("User", foreign_keys=[coach_id])
+
+
+class AppSetting(Base):
+    """One setting the owner can change from the admin page.
+
+    Prices and transfer numbers live here first and fall back to the environment,
+    so changing a number does not need a deploy.
+    """
+    __tablename__ = "app_settings"
+    key = Column(String, primary_key=True)
+    value = Column(String, nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+    updated_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+
+class CoachLicenseLog(Base):
+    """Every license change an admin made by hand, and the reason they gave.
+
+    The payment queue records the transfers; this records the times an admin
+    turned a license on, extended it, or took it away without a transfer.
+    """
+    __tablename__ = "coach_license_log"
+    id = Column(Integer, primary_key=True, index=True)
+    coach_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    action = Column(String, nullable=False)  # activate / extend / cancel
+    months = Column(Integer, nullable=True)
+    reason = Column(Text, nullable=False)
+    admin_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    expires_at = Column(Date, nullable=True)
 
     coach = relationship("User", foreign_keys=[coach_id])
 

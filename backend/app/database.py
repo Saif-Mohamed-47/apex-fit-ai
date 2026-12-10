@@ -101,6 +101,10 @@ def init_db_migrations():
                         conn.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR"))
                     if "is_admin" not in cols:
                         conn.execute(text("ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT 0 NOT NULL"))
+                    if "is_suspended" not in cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN is_suspended BOOLEAN DEFAULT 0 NOT NULL"))
+                    if "last_seen_at" not in cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN last_seen_at DATETIME"))
                 # The coach's messages gained a read marker. A database created
                 # before it would answer 500 on /notifications until this runs.
                 res = conn.execute(text("PRAGMA table_info(coach_messages)"))

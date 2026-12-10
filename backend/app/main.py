@@ -8,7 +8,7 @@ import json
 import logging
 import os
 import secrets
-from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, coach_billing, checkin, clock, ratelimit, user_level, expenditure
+from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, coach_billing, admin_portal, checkin, clock, ratelimit, user_level, expenditure
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .nutrition_routes import router as nutrition_router
@@ -37,6 +37,7 @@ app = FastAPI()
 
 app.include_router(coach.router)
 app.include_router(coach_billing.router)
+app.include_router(admin_portal.router)
 app.include_router(checkin.router)
 app.include_router(supabase_router)
 app.include_router(payment_routes.router)

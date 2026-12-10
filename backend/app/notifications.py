@@ -422,9 +422,69 @@ def deliver(db: Session, now: Optional[datetime] = None) -> Dict[str, Any]:
     return {"sent": sent, "cancelled": cancelled, "quiet_hours": False}
 
 
+# How many days before the license ends the coach hears about it.
+LICENSE_WARNING_DAYS = 7
+
+
+def coach_license_notices(db: Session, now: Optional[datetime] = None) -> List[models.CoachMessage]:
+    """One reminder a day for a coach whose license ends within a week.
+
+    Its own rule rather than part of `evaluate`: a license reminder is about the
+    coach's account, not about the trainee's meals and workouts, and it should
+    not be cancelled by the once-a-day limit on coaching messages.
+    """
+    moment = now or clock.app_now()
+    today = moment.date()
+    soon = today + timedelta(days=LICENSE_WARNING_DAYS)
+    coaches = (
+        db.query(models.User)
+        .filter(
+            models.User.role == "coach",
+            models.User.is_coach_active.is_(True),
+            models.User.subscription_expires_at.isnot(None),
+            models.User.subscription_expires_at <= soon,
+        )
+        .all()
+    )
+
+    created: List[models.CoachMessage] = []
+    for coach in coaches:
+        key = f"license_expiring:{coach.id}:{today.isoformat()}"
+        already = (
+            db.query(models.CoachMessage)
+            .filter(
+                models.CoachMessage.user_id == coach.id,
+                models.CoachMessage.dedupe_key == key,
+            )
+            .first()
+        )
+        if already is not None:
+            continue
+        days = (coach.subscription_expires_at - today).days
+        created.append(
+            models.CoachMessage(
+                user_id=coach.id,
+                kind="license_expiring",
+                status=STATUS_SENT,
+                body=f"رخصتك بتنتهي بعد {days} يوم ({coach.subscription_expires_at}). جددها عشان أكوادك تفضل شغالة.",
+                reason="license_expiring",
+                for_date=today,
+                scheduled_for=moment,
+                sent_at=moment,
+                dedupe_key=key,
+            )
+        )
+    if created:
+        for message in created:
+            db.add(message)
+        db.commit()
+    return created
+
+
 def run(db: Session, now: Optional[datetime] = None) -> Dict[str, Any]:
     """One scheduler tick: decide, then send what is allowed."""
     created = evaluate(db, now)
+    created = created + coach_license_notices(db, now)
     result = deliver(db, now)
     result["created"] = created
     return result

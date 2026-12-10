@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from . import auth, clock, models, notifications
+from . import app_settings, auth, clock, models, notifications
 from .database import get_db
 
 router = APIRouter(tags=["Coach Billing"])
@@ -33,16 +33,16 @@ def _int(name: str, default: int) -> int:
         return default
 
 
-def settings() -> dict:
-    """The whole price sheet, in one place."""
+def settings(db: Session) -> dict:
+    """The whole price sheet: what the admin saved, else the environment."""
     return {
-        "plan_price_egp": _int("PLAN_PRICE_EGP", 449),
-        "plan_annual_price_egp": _int("PLAN_ANNUAL_PRICE_EGP", 4490),
-        "launch_price_egp": _int("LAUNCH_PRICE_EGP", 249),
-        "launch_slots": _int("LAUNCH_SLOTS", 10),
-        "launch_lock_months": _int("LAUNCH_LOCK_MONTHS", 12),
-        "instapay_number": (os.getenv("INSTAPAY_NUMBER") or "").strip(),
-        "vodafone_cash_number": (os.getenv("VODAFONE_CASH_NUMBER") or "").strip(),
+        "plan_price_egp": app_settings.as_int(db, "PLAN_PRICE_EGP"),
+        "plan_annual_price_egp": app_settings.as_int(db, "PLAN_ANNUAL_PRICE_EGP"),
+        "launch_price_egp": app_settings.as_int(db, "LAUNCH_PRICE_EGP"),
+        "launch_slots": app_settings.as_int(db, "LAUNCH_SLOTS"),
+        "launch_lock_months": app_settings.as_int(db, "LAUNCH_LOCK_MONTHS"),
+        "instapay_number": app_settings.raw(db, "INSTAPAY_NUMBER").strip(),
+        "vodafone_cash_number": app_settings.raw(db, "VODAFONE_CASH_NUMBER").strip(),
     }
 
 
@@ -71,7 +71,7 @@ def active_coach_count(db: Session) -> int:
 
 def offer(db: Session) -> dict:
     """What the coach sees on the activation screen right now."""
-    conf = settings()
+    conf = settings(db)
     active = active_coach_count(db)
     launch = active < conf["launch_slots"]
     amount = conf["launch_price_egp"] if launch else conf["plan_price_egp"]
@@ -146,6 +146,15 @@ def activation_screen(
     screen["requests"] = _my_requests(db, coach)
     screen["pending"] = next((r for r in screen["requests"] if r["status"] == "pending"), None)
     screen["is_active"] = bool(coach.is_coach_active)
+    cap = app_settings.as_int(db, "TRAINEE_CAP")
+    used = (
+        db.query(models.User)
+        .filter(models.User.coach_id == coach.id, models.User.role == "client")
+        .count()
+    )
+    screen["trainee_cap"] = cap
+    screen["trainees"] = used
+    screen["trainees_left"] = max(cap - used, 0)
     screen["expires_at"] = str(coach.subscription_expires_at) if coach.subscription_expires_at else None
     return screen
 

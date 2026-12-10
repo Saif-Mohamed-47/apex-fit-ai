@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
-from . import models, schemas, database, auth
+from . import app_settings, models, schemas, database, auth
 from . import clock
 
 logger = logging.getLogger(__name__)
@@ -69,6 +69,18 @@ def create_coach_invite(
         raise HTTPException(
             status_code=403,
             detail="إصدار كود متدرب محتاج رخصة مدرب مفعّلة.",
+        )
+
+    cap = app_settings.as_int(db, "TRAINEE_CAP")
+    used = (
+        db.query(models.User)
+        .filter(models.User.coach_id == coach.id, models.User.role == "client")
+        .count()
+    )
+    if cap and used >= cap:
+        raise HTTPException(
+            status_code=403,
+            detail=f"وصلت لحد الخطة: {cap} متدرب. مش هينفع تصدر كود جديد غير لما يفضل مكان.",
         )
 
     invite = models.CoachInvite(

@@ -40,6 +40,31 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
+def _admit(db: Session, user: Optional[models.User]) -> models.User:
+    """The one door every authenticated request comes through.
+
+    A suspended account is refused here, an admin listed in ADMIN_EMAILS is
+    promoted on their first sign-in, and the time is noted so the owner can see
+    who paid and never opens the app. The write is throttled to once every five
+    minutes so a busy session does not write on every request.
+    """
+    if getattr(user, "is_suspended", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="الحساب موقوف. كلم الدعم لو ده حصل بالغلط.",
+        )
+
+    user = promote_admin_if_listed(db, user)
+
+    now = datetime.utcnow()
+    last = getattr(user, "last_seen_at", None)
+    if last is None or (now - last) > timedelta(minutes=5):
+        user.last_seen_at = now
+        db.commit()
+        db.refresh(user)
+    return user
+
+
 def admin_emails() -> set:
     """Emails the owner listed as admins, lowercased. Empty means nobody."""
     raw = os.getenv("ADMIN_EMAILS", "") or ""
@@ -83,7 +108,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail={"code": "profile_required", "email": identity.get("email")},
                 )
-            return promote_admin_if_listed(db, user)
+            return _admit(db, user)
 
     # 2. Legacy locally-issued JWT (kept until every client is on Supabase Auth)
     try:
@@ -97,7 +122,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     user = db.query(models.User).filter(func.lower(models.User.email) == str(email).strip().lower()).first()
     if user is None:
         raise credentials_exception
-    return promote_admin_if_listed(db, user)
+    return _admit(db, user)
 
 
 def get_supabase_identity(token: str = Depends(oauth2_scheme)) -> dict:
