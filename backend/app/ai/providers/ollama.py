@@ -18,7 +18,9 @@ class OllamaProvider(BaseLLMProvider):
         elif env_timeout is not None:
             self.timeout = float(env_timeout)
         else:
-            self.timeout = 30.0
+            # Slow local models on CPU need room; keep the same generous default
+            # as the Gemini provider so behaviour does not depend on the provider.
+            self.timeout = 150.0
             
         self._client: Optional[httpx.AsyncClient] = None
 

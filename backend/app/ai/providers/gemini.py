@@ -21,7 +21,10 @@ class GeminiProvider(BaseLLMProvider):
         elif env_timeout is not None:
             self.timeout = float(env_timeout)
         else:
-            self.timeout = 30.0
+            # Thinking models (e.g. gemini-4-hydrogen) spend well over a thousand
+            # reasoning tokens per reply, so a short default turns normal answers
+            # into ReadTimeout -> 503. Keep this generous.
+            self.timeout = 150.0
 
         self.max_retries = max_retries if max_retries is not None else int(os.getenv("GEMINI_MAX_RETRIES", "2"))
         self.backoff_factor = backoff_factor if backoff_factor is not None else float(os.getenv("GEMINI_BACKOFF_FACTOR", "0.5"))
@@ -81,10 +84,14 @@ class GeminiProvider(BaseLLMProvider):
             raise GeminiContentBlockedError(finish_reason=finish_reason)
             
         parts = candidate.get("content", {}).get("parts", [])
-        if not parts:
+        # Thinking models may split one answer across several parts and send their
+        # own reasoning as a `thought` part. Taking parts[0] silently dropped the
+        # rest of the reply, so join every non-thought part in order.
+        text_parts = [p.get("text", "") for p in parts if not p.get("thought")]
+        if not text_parts:
             raise GeminiEmptyResponseError("Candidate returned no text parts.")
-            
-        return parts[0].get("text", "")
+
+        return "".join(text_parts)
 
     async def generate_response(self, messages: List[Dict[str, str]]) -> str:
         url = f"{self.base_url}/models/{self.model}:generateContent"

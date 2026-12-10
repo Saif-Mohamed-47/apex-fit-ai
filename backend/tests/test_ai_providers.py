@@ -190,3 +190,48 @@ async def test_provider_client_reuse_and_close():
 
     await provider.close()
     assert client1.is_closed
+
+
+def test_gemini_candidate_text_joins_every_non_thought_part():
+    """Thinking models split one answer across parts; only parts[0] used to survive."""
+    provider = GeminiProvider(api_key="dummy_test_key")
+    candidate = {
+        "finishReason": "STOP",
+        "content": {
+            "parts": [
+                {"text": "reasoning about the athlete's split", "thought": True},
+                {"text": "الأول: 2164 سعرة "},
+                {"text": "والثاني: 172 جم بروتين."},
+            ]
+        },
+    }
+
+    assert provider._extract_text_from_candidate(candidate) == (
+        "الأول: 2164 سعرة والثاني: 172 جم بروتين."
+    )
+
+
+def test_gemini_candidate_with_only_thought_parts_is_an_empty_response():
+    provider = GeminiProvider(api_key="dummy_test_key")
+    candidate = {
+        "finishReason": "STOP",
+        "content": {"parts": [{"text": "still thinking", "thought": True}]},
+    }
+
+    with pytest.raises(GeminiEmptyResponseError):
+        provider._extract_text_from_candidate(candidate)
+
+
+def test_llm_timeout_default_is_generous_for_thinking_models(monkeypatch):
+    """A 30s default turned normal gemini-4-hydrogen answers into ReadTimeout 503s."""
+    monkeypatch.delenv("LLM_TIMEOUT_SECONDS", raising=False)
+
+    assert GeminiProvider(api_key="dummy_test_key").timeout == 150.0
+    assert OllamaProvider().timeout == 150.0
+
+
+def test_llm_timeout_env_still_overrides_the_default(monkeypatch):
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "42")
+
+    assert GeminiProvider(api_key="dummy_test_key").timeout == 42.0
+    assert OllamaProvider().timeout == 42.0
