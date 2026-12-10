@@ -122,8 +122,12 @@ def _numbers_in(tokens: Sequence[str], half_starts_item: bool = False) -> Tuple[
         if re.fullmatch(r"\d+(?:\.\d+)?", token):
             amount = float(token)
             continue
-        if token in FRACTION_WORDS:
-            amount = FRACTION_WORDS[token]
+        if token in FRACTION_WORDS or raw in FRACTION_WORDS:
+            amount = FRACTION_WORDS.get(token, FRACTION_WORDS.get(raw))
+            continue
+        # "واحد" starts with a و that is part of the word, not a joining و.
+        if raw in NUMBER_WORDS:
+            amount = NUMBER_WORDS[raw]
             continue
         if token in NUMBER_WORDS:
             amount = NUMBER_WORDS[token]
@@ -310,12 +314,19 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
         })
 
     def is_filler(token: str) -> bool:
-        key = token[1:] if token.startswith("و") and len(token) > 1 else token
-        if key in STOPWORDS or key in GENERIC_UNITS or key in DUAL_UNITS or key in WEIGHT_UNITS:
-            return True
-        if key in NUMBER_WORDS or key in FRACTION_WORDS or key in APPROX_WORDS:
-            return True
-        return bool(re.fullmatch(r"\d+(?:\.\d+)?", key))
+        # Both the word as written and its form without a joining و: "واحد" is
+        # a number that happens to start with the same letter.
+        keys = [token]
+        if token.startswith("و") and len(token) > 1:
+            keys.append(token[1:])
+        for key in keys:
+            if key in STOPWORDS or key in GENERIC_UNITS or key in DUAL_UNITS or key in WEIGHT_UNITS:
+                return True
+            if key in NUMBER_WORDS or key in FRACTION_WORDS or key in APPROX_WORDS:
+                return True
+            if re.fullmatch(r"\d+(?:\.\d+)?", key):
+                return True
+        return False
 
     unmatched = [
         token for index, token in enumerate(tokens)
@@ -336,7 +347,14 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     elif unmatched:
         question = f"مش متأكد من «{unmatched[0]}». تقصد إيه بالظبط؟ اكتبه بطريقة تانية وأنا أحسبه."
     elif not items:
-        question = "مش لاقي الأكل ده في القايمة. اكتب اسم الأكل لوحده (مثلاً: كشري، فول، فراخ) وأنا أحسبه."
+        vague_seen = next(
+            (token for token in tokens if token in APPROX_WORDS or token[1:] in APPROX_WORDS),
+            None,
+        )
+        if vague_seen:
+            question = f"«{vague_seen}» دي كمية مش واضحة. اكتب الأكل والكمية مع بعض (مثلاً: طبق كشري)."
+        else:
+            question = "مش لاقي الأكل ده في القايمة. اكتب اسم الأكل لوحده (مثلاً: كشري، فول، فراخ) وأنا أحسبه."
 
     needs_clarification = bool(question) or not items
     return {

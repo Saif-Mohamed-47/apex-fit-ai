@@ -136,6 +136,29 @@ def test_parser_reads_egyptian_meals(sentence, expected):
     assert result["needs_clarification"] is False
 
 
+@pytest.mark.parametrize("sentence,quantity", [
+    ("واحد كشري", 1.0),
+    ("اكلت واحدة حواوشي", 1.0),
+    ("اتنين كشري", 2.0),
+    ("تلاتة بيضات", 3.0),
+    ("ربع فرخة", 0.25),
+    ("نص كوباية لبن", 0.5),
+])
+def test_parser_counts_the_way_people_say_it(sentence, quantity):
+    result = parse_text(sentence, foods_for_parser())
+
+    assert result["items"][0]["quantity"] == quantity
+    assert result["needs_clarification"] is False
+
+
+def test_how_many_loaves_asks_which_food_before_any_number():
+    result = parse_text("كام رغيف", foods_for_parser())
+
+    assert result["items"] == []
+    assert result["needs_clarification"] is True
+    assert "كام" in result["question"]
+
+
 def test_a_vague_amount_asks_instead_of_guessing():
     result = parse_text("شوية فول", foods_for_parser())
 
