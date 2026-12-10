@@ -6,6 +6,7 @@ import Link from 'next/link';
 import '@/app/dashboard/dashboard.css';
 import { arabicDate } from '@/lib/ar';
 import type { CheckInRecord } from '@/lib/types';
+import ApexMark from '@/components/ApexMark';
 
 // The backend answers a rejected check-in with `detail`, either as a sentence
 // (business rule) or as a validation list. Show the sentence as-is.
@@ -98,7 +99,7 @@ export default function CheckInPage() {
             رجوع للوحة
           </Link>
           <div className="apx-brand" style={{ padding: 0 }}>
-            <span className="apx-brand-dot" />
+            <ApexMark size={22} />
             أبيكس فيت
           </div>
         </div>

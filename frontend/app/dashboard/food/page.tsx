@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { arabicDate, qtyAr } from '@/lib/ar';
 import '@/app/dashboard/dashboard.css';
+import ApexMark from '@/components/ApexMark';
 
 // What the backend's /nutrition/parse returns for one food.
 type ParsedItem = {
@@ -424,7 +425,7 @@ export default function FoodLogPage() {
             رجوع للوحة
           </Link>
           <div className="apx-brand" style={{ padding: 0 }}>
-            <span className="apx-brand-dot" />
+            <ApexMark size={22} />
             أبيكس فيت
           </div>
         </div>

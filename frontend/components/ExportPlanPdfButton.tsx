@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ExerciseEntry, PdfNutrition, PdfUser, PdfWorkout, PdfWorkoutDay } from '@/lib/types';
+import ApexMark from '@/components/ApexMark';
 import { arabicOnly, dayAr, exerciseAr, firstName, muscleAr, setsRepsAr, splitAr } from '@/lib/ar';
 
 interface ExportPlanPdfButtonProps {
@@ -260,7 +261,10 @@ export default function ExportPlanPdfButton({
 
               {/* Document Footer */}
               <div className="pt-3 border-t border-[#E9E9EB] flex items-center justify-between gap-2 text-[10px] text-[#6B6B74]">
-                <span>أبيكس فيت</span>
+                <span className="flex items-center gap-1.5 text-[#131316] font-bold">
+                  <ApexMark size={14} />
+                  أبيكس فيت
+                </span>
                 <span>خطة صادرة من كوتش أبيكس</span>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ApexMark from '@/components/ApexMark';
 import '@/app/dashboard/dashboard.css';
 import LevelNutritionPanel, { type LevelDetail, type NutritionTarget, type WeightResult } from '@/components/LevelNutritionPanel';
 
@@ -86,7 +87,7 @@ export default function DashboardScreen({
       <div className="dash-shell">
         <div className="dash-deskbar">
           <div className="dash-brand">
-            <i />
+            <ApexMark size={24} />
             أبيكس فيت
           </div>
           <nav className="dash-dnav">

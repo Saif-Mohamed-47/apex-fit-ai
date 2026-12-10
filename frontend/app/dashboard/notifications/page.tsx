@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { arabicDate, shortDateAr } from '@/lib/ar';
 import '@/app/dashboard/dashboard.css';
+import ApexMark from '@/components/ApexMark';
 
 type Message = {
   id: number;
@@ -179,7 +180,7 @@ export default function NotificationsPage() {
             رجوع للوحة
           </Link>
           <div className="apx-brand" style={{ padding: 0 }}>
-            <span className="apx-brand-dot" />
+            <ApexMark size={22} />
             أبيكس فيت
           </div>
         </div>

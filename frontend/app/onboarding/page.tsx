@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import '@/app/dashboard/dashboard.css';
+import ApexMark from '@/components/ApexMark';
 
 type Form = {
   full_name: string;
@@ -130,7 +131,7 @@ export default function OnboardingPage() {
     <div className="apx" dir="rtl" lang="ar">
       <div className="apx-wrap apx-wrap-onb">
         <div className="apx-brand">
-          <span className="apx-brand-dot" />
+          <ApexMark size={22} />
           أبيكس فيت
         </div>
 

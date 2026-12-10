@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { firstName, shortDateAr } from '@/lib/ar';
 import '@/app/dashboard/dashboard.css';
+import ApexMark from '@/components/ApexMark';
 
 type Client = {
   client_id: number;
@@ -129,7 +130,7 @@ export default function ClientAnalytics() {
             رجوع للتحليلات
           </Link>
           <div className="apx-brand" style={{ padding: 0 }}>
-            <span className="apx-brand-dot" />
+            <ApexMark size={22} />
             أبيكس فيت
           </div>
         </div>

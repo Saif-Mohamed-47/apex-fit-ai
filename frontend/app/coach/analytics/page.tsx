@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { firstName, shortDateAr } from '@/lib/ar';
 import '@/app/dashboard/dashboard.css';
+import ApexMark from '@/components/ApexMark';
 
 type Weight = {
   current_kg: number | null;
@@ -85,7 +86,7 @@ export default function CoachAnalyticsPage() {
             رجوع للوحة الكوتش
           </Link>
           <div className="apx-brand" style={{ padding: 0 }}>
-            <span className="apx-brand-dot" />
+            <ApexMark size={22} />
             أبيكس فيت
           </div>
         </div>

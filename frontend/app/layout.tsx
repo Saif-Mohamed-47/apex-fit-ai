@@ -43,7 +43,12 @@ export const metadata: Metadata = {
   title: "Apex Fit AI | نظام التدريب والتغذية الذكي للأبطال والكباتن",
   description: "المنصة الرياضية المتقدمة لكمال الأجسام والفتنس. مساعدك ومساعد كوتشك الرياضي لحساب الماكروز، وجداول التمارين، والزيادة التدريجية في الأوزان بدقة علمية.",
   icons: {
-    icon: '/images/apex_brand_logo.jpg',
+    icon: [
+      { url: '/brand/apex-icon.svg', type: 'image/svg+xml' },
+      { url: '/brand/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/favicon-16.png', sizes: '16x16', type: 'image/png' },
+    ],
+    apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { arabicDate } from '@/lib/ar';
 import '@/app/dashboard/dashboard.css';
+import ApexMark from '@/components/ApexMark';
 
 type Share = { kcal: number; protein_g: number; carbs_g: number; fat_g: number };
 type PlanPart = Share & { share: number };
@@ -190,7 +191,7 @@ export default function RamadanPage() {
             رجوع للوحة
           </Link>
           <div className="apx-brand" style={{ padding: 0 }}>
-            <span className="apx-brand-dot" />
+            <ApexMark size={22} />
             أبيكس فيت
           </div>
         </div>

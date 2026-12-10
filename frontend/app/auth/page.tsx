@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import '@/app/dashboard/dashboard.css';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { errorMessage } from '@/lib/errors';
+import ApexMark from '@/components/ApexMark';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'check_email' | 'reset_sent';
 
@@ -180,7 +181,7 @@ export default function AuthPage() {
     <div className="apx" dir="rtl" lang="ar">
       <div className="apx-wrap apx-wrap-auth">
         <div className="apx-brand">
-          <span className="apx-brand-dot" />
+          <ApexMark size={22} />
           أبيكس فيت
         </div>
 

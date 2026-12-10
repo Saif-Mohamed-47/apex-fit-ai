@@ -417,16 +417,10 @@
   .dash-brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     font-size: 18px;
     font-weight: 700;
-  }
-
-  .dash-brand i {
-    width: 11px;
-    height: 11px;
-    border-radius: 3px;
-    background: var(--d-primary);
+    color: var(--d-ink);
   }
 
   .dash-dnav {
@@ -619,18 +613,11 @@ body:has(.apx) {
 .apx-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 22px 0 14px;
   font-weight: 800;
   font-size: 17px;
   color: var(--d-ink);
-}
-
-.apx-brand-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  background: var(--d-primary);
 }
 
 .apx-h1 {

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import '@/app/dashboard/dashboard.css';
+import ApexMark from '@/components/ApexMark';
 
 export default function ClientNotFound() {
   return (
@@ -10,7 +11,7 @@ export default function ClientNotFound() {
             رجوع للتحليلات
           </Link>
           <div className="apx-brand" style={{ padding: 0 }}>
-            <span className="apx-brand-dot" />
+            <ApexMark size={22} />
             أبيكس فيت
           </div>
         </div>

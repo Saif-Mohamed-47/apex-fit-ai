@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import '@/app/dashboard/dashboard.css';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { errorMessage } from '@/lib/errors';
+import ApexMark from '@/components/ApexMark';
 
 /** Sets a new password from the recovery link Supabase emails the user. */
 export default function ResetPasswordPage() {
@@ -90,7 +91,7 @@ export default function ResetPasswordPage() {
     <div className="apx" dir="rtl" lang="ar">
       <div className="apx-wrap" style={{ paddingTop: 40, paddingBottom: 40 }}>
         <div className="apx-brand">
-          <span className="apx-brand-dot" />
+          <ApexMark size={22} />
           أبيكس فيت
         </div>
 
