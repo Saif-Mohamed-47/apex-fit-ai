@@ -9,7 +9,7 @@ Prices and slots live here, in one place, read from the environment so the owner
 can change them without a code change.
 """
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -261,7 +261,8 @@ def approve_activation(
         raise HTTPException(status_code=404, detail="المدرب مش موجود.")
 
     today = clock.app_today()
-    start = coach.subscription_expires_at if coach.subscription_expires_at and coach.subscription_expires_at > today else today
+    running = bool(coach.subscription_expires_at and coach.subscription_expires_at > today)
+    start = coach.subscription_expires_at if running else today
     coach.is_coach_active = True
     months = max(row.plan_months, 1)
     coach.subscription_expires_at = clock.add_months(start, months)
@@ -276,7 +277,9 @@ def approve_activation(
     db.add(
         models.CoachLicenseLog(
             coach_id=coach.id,
-            action="activate",
+            # The screen that reads this log separates a first activation from an
+            # extension, the same way the manual path does.
+            action="extend" if running else "activate",
             months=months,
             reason=f"موافقة على طلب دفع #{row.id} — {row.method} {row.reference}",
             admin_id=admin.id,

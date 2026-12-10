@@ -1,7 +1,7 @@
 import json
 import logging
 import secrets
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -265,7 +265,9 @@ def get_coach_clients(
                 joined_date=joined_str,
                 subscription_tier=client.subscription_tier or "vip_coach",
                 subscription_expires_at=expiry_str,
-                duration_days=30
+                duration_days=max((client.subscription_expires_at - clock.app_today()).days, 0)
+                if client.subscription_expires_at
+                else None
             )
         )
     return summaries

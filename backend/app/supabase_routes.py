@@ -1,6 +1,6 @@
 """Profile creation for users who signed up through Supabase Auth."""
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
