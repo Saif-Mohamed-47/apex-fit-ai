@@ -11,7 +11,8 @@
         "Then, using your thighs to help raise the dumbbells up, lift the dumbbells one at a time so that you can hold them in front of you at shoulder width.",
         "Once at shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. The dumbbells should be just to the sides of your chest, with your upper arm and forearm creating a 90 degree angle. Be sure to maintain full control of the dumbbells at all times. This will be your starting position.",
         "Then, as you breathe out, use your chest to push the dumbbells up. Lock your arms at the top of the lift and squeeze your chest, hold for a second and then begin coming down slowly. Tip: Ideally, lowering the weight should take about twice as long as raising it."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": {
       "db_id": "Machine_Bench_Press",
@@ -24,7 +25,8 @@
         "Step on the lever provided by the machine since it will help you to bring the handles forward so that you can grab the handles and fully extend the arms.",
         "Grab the handles with a palms-down grip and lift your elbows so that your upper arms are parallel to the floor to the sides of your torso. Tip: Your forearms will be pointing forward since you are grabbing the handles. Once you bring the handles forward and extend the arms you will be at the starting position.",
         "Now bring the handles back towards you as you breathe in."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Incline Dumbbell Press": {
@@ -40,7 +42,8 @@
         "As you breathe in, come down slowly until you feel the bar on your upper chest.",
         "After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your chest muscles. Lock your arms in the contracted position, hold for a second and then start coming down slowly again. Tip: It should take at least twice as long to go down than to come up.",
         "Repeat the movement for the prescribed amount of repetitions."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Cable Chest Flyes": {
@@ -55,7 +58,8 @@
         "Then using your thighs to help raise the dumbbells, lift the dumbbells one at a time so you can hold them in front of you at shoulder width with the palms of your hands facing each other. Raise the dumbbells up like you're pressing them, but stop and hold just before you lock out. This will be your starting position.",
         "With a slight bend on your elbows in order to prevent stress at the biceps tendon, lower your arms out at both sides in a wide arc until you feel a stretch on your chest. Breathe in as you perform this portion of the movement. Tip: Keep in mind that throughout the movement, the arms should remain stationary; the movement should only occur at the shoulder joint.",
         "Return your arms back to the starting position as you squeeze your chest muscles and breathe out. Tip: Make sure to use the same arc of motion used to lower the weights."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": null
   },
@@ -72,7 +76,8 @@
         "Once you have the correct height, sit slightly in behind the barbell so that there is an imaginary straight line from the tip of your nose to the barbell. Your feet should be stationary. Grab the barbell with the palms facing forward, unlock it and lift it up so that your arms are fully extended. This is the starting position.",
         "Slowly begin to lower the barbell until it is level with your chin while inhaling.",
         "Then lift the barbell back to the starting position using your shoulders while exhaling."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Lateral Raises": {
@@ -88,7 +93,8 @@
         "Now sit at the edge of the flat bench behind you with your feet placed in front of your knees.",
         "Bend forward while keeping your back flat and rest your torso on the thighs.",
         "Have someone give you the single handles attached to the pulleys. Grasp the left pulley with the right hand and the right pulley with the left after you select your weight. The pulleys should run under your knees and your arms will be extended with palms facing each other and a slight bend at the elbows. This will be the starting position."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Triceps Pushdowns": {
@@ -103,7 +109,8 @@
         "Clean the dumbbell up to bring it to shoulder height and then extend the arm over your head so that the whole arm is perpendicular to the floor and next to your head. The dumbbell should be on top of you. The other hand can be kept fully extended to the side, by the waist, supporting the upper arm that has the dumbbell or grabbing a fixed surface.",
         "Rotate the wrist so that the palm of your hand is facing forward and the pinkie is facing the ceiling. This will be your starting position.",
         "Slowly lower the dumbbell behind your head as you hold the upper arm stationary. Inhale as you perform this movement and pause when your triceps are fully stretched."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": {
       "db_id": "Machine_Triceps_Extension",
@@ -116,7 +123,8 @@
         "Perform the movement by extending the elbow, pulling your lower arm away from your upper arm.",
         "Pause at the completion of the movement, and then slowly return the weight to the starting position.",
         "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Skull Crushers": {
@@ -131,7 +139,8 @@
         "Once you are laying down, move the dumbbells in front of you at shoulder width. The palms of the hands should be facing each other and the arms should be perpendicular to the floor and fully extended. This will be your starting position.",
         "As you breathe in and you keep the upper arms stationary (and elbows in), bring the dumbbells down slowly by moving your forearms in a semicircular motion towards you until your thumbs are next to your ears. Breathe in as you perform this portion of the movement.",
         "Lift the dumbbells back to the starting position by contracting the triceps and exhaling."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": {
       "db_id": "Machine_Triceps_Extension",
@@ -144,7 +153,8 @@
         "Perform the movement by extending the elbow, pulling your lower arm away from your upper arm.",
         "Pause at the completion of the movement, and then slowly return the weight to the starting position.",
         "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Lat Pulldowns": {
@@ -159,7 +169,8 @@
         "Place the right leg on top of the end of the bench, bend your torso forward from the waist until your upper body is parallel to the floor, and place your right hand on the other end of the bench for support.",
         "Use the left hand to pick up the dumbbell on the floor and hold the weight while keeping your lower back straight. The palm of the hand should be facing your torso. This will be your starting position.",
         "Pull the resistance straight up to the side of your chest, keeping your upper arm close to your side and keeping the torso stationary. Breathe out as you perform this step. Tip: Concentrate on squeezing the back muscles once you reach the full contracted position. Also, make sure that the force is performed with the back muscles and not the arms. Finally, the upper torso should remain stationary and only the arms should move. The forearms should do no other work except for holding the dumbbell; therefore do not try to pull the dumbbell up using the forearms."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": null
   },
@@ -175,7 +186,8 @@
         "While keeping the torso stationary, lift the dumbbells to your side (as you breathe out), keeping the elbows close to the body (do not exert any force with the forearm other than holding the weights). On the top contracted position, squeeze the back muscles and hold for a second.",
         "Slowly lower the weight again to the starting position as you inhale.",
         "Repeat for the recommended amount of repetitions."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": {
       "db_id": "Smith_Machine_Bent_Over_Row",
@@ -188,7 +200,8 @@
         "Bend your knees slightly and bring your torso forward, by bending at the waist, while keeping the back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up.",
         "Now grasp the barbell using an overhand (pronated) grip and unlock it from the smith machine rack. Then let it hang directly in front of you as your arms hang extended perpendicular to the floor and your torso. This is your starting position.",
         "While keeping the torso stationary, lift the barbell as you breathe out, keeping the elbows close to the body and not doing any force with the forearm other than holding the weights. On the top contracted position, squeeze the back muscles and hold for a second."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Seated Cable Rows": {
@@ -203,12 +216,20 @@
         "Place the right leg on top of the end of the bench, bend your torso forward from the waist until your upper body is parallel to the floor, and place your right hand on the other end of the bench for support.",
         "Use the left hand to pick up the dumbbell on the floor and hold the weight while keeping your lower back straight. The palm of the hand should be facing your torso. This will be your starting position.",
         "Pull the resistance straight up to the side of your chest, keeping your upper arm close to your side and keeping the torso stationary. Breathe out as you perform this step. Tip: Concentrate on squeezing the back muscles once you reach the full contracted position. Also, make sure that the force is performed with the back muscles and not the arms. Finally, the upper torso should remain stationary and only the arms should move. The forearms should do no other work except for holding the dumbbell; therefore do not try to pull the dumbbell up using the forearms."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": null
   },
   "Face Pulls": {
-    "dumbbell": null,
+    "dumbbell": {
+      "db_id": "Reverse_Flyes",
+      "name": "Reverse Flyes",
+      "images": [
+        "/exercises/reverse-flyes/0.jpg"
+      ],
+      "kind": "sub"
+    },
     "machine": null
   },
   "Bicep Curls": {
@@ -223,7 +244,8 @@
         "Now, keeping the upper arms stationary, exhale and curl the weights while contracting your biceps. Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level. Hold the contracted position for a brief pause as you squeeze your biceps.",
         "Then, inhale and slowly begin to lower the dumbbells back to the starting position.",
         "Repeat for the recommended amount of repetitions."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": {
       "db_id": "Machine_Bicep_Curl",
@@ -236,7 +258,8 @@
         "Perform the movement by flexing the elbow, pulling your lower arm towards your upper arm.",
         "Pause at the top of the movement, and then slowly return the weight to the starting position.",
         "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Hammer Curls": {
@@ -252,7 +275,8 @@
         "Grasp the rope with a neutral (palms-in) grip and stand straight up keeping the natural arch of the back and your torso stationary.",
         "Put your elbows in by your side and keep them there stationary during the entire movement. Tip: Only the forearms should move; not your upper arms. This will be your starting position.",
         "Using your biceps, pull your arms up as you exhale until your biceps touch your forearms. Tip: Remember to keep the elbows in and your upper arms stationary."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Squats": {
@@ -267,7 +291,8 @@
         "Position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head up at all times as looking down will get you off balance and also maintain a straight back. This will be your starting position. Note: For the purposes of this discussion we will use the medium stance described above which targets overall development; however you can choose any of the three stances discussed in the foot stances section.",
         "Begin to slowly lower your torso by bending the knees as you maintain a straight posture with the head up. Continue down until your thighs are parallel to the floor. Tip: If you performed the exercise correctly, the front of the knees should make an imaginary straight line with the toes that is perpendicular to the front. If your knees are past that imaginary line (if they are past your toes) then you are placing undue stress on the knee and the exercise has been performed incorrectly.",
         "Begin to raise your torso as you exhale by pushing the floor with the heel of your foot mainly as you straighten the legs again and go back to the starting position."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": {
       "db_id": "Smith_Machine_Squat",
@@ -280,12 +305,20 @@
         "Hold on to the bar using both arms at each side (palms facing forward), unlock it and lift it off the rack by first pushing with your legs and at the same time straightening your torso.",
         "Position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head up at all times and also maintain a straight back. This will be your starting position. (Note: For the purposes of this discussion we will use the medium stance which targets overall development; however you can choose any of the three stances discussed in the foot stances section).",
         "Begin to slowly lower the bar by bending the knees as you maintain a straight posture with the head up. Continue down until the angle between the upper leg and the calves becomes slightly less than 90-degrees (which is the point in which the upper legs are below parallel to the floor). Inhale as you perform this portion of the movement. Tip: If you performed the exercise correctly, the front of the knees should make an imaginary straight line with the toes that is perpendicular to the front. If your knees are past that imaginary line (if they are past your toes) then you are placing undue stress on the knee and the exercise has been performed incorrectly."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Bulgarian Split Squats": {
     "dumbbell": null,
-    "machine": null
+    "machine": {
+      "db_id": "Smith_Machine_Leg_Press",
+      "name": "Smith Machine Leg Press",
+      "images": [
+        "/exercises/smith-machine-leg-press/0.jpg"
+      ],
+      "kind": "sub"
+    }
   },
   "Romanian Deadlifts": {
     "dumbbell": {
@@ -299,7 +332,8 @@
         "Stand with your torso straight and your legs spaced using a shoulder width or narrower stance. The knees should be slightly bent. This is your starting position.",
         "Keeping the knees stationary, lower the dumbbells to over the top of your feet by bending at the waist while keeping your back straight. Keep moving forward as if you were going to pick something from the floor until you feel a stretch on the hamstrings. Exhale as you perform this movement",
         "Start bringing your torso up straight again by extending your hips and waist until you are back at the starting position. Inhale as you perform this movement."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": {
       "db_id": "Smith_Machine_Stiff-Legged_Deadlift",
@@ -312,11 +346,19 @@
         "Lift the bar up by fully extending your arms while keeping your back straight. Stand with your torso straight and your legs spaced using a shoulder width or narrower stance. The knees should be slightly bent. This is your starting position.",
         "Keeping the knees stationary, lower the barbell to over the top of your feet by bending at the waist while keeping your back straight. Keep moving forward as if you were going to pick something from the floor until you feel a stretch on the hamstrings. Exhale as you perform this movement",
         "Start bringing your torso up straight again as soon as you feel the hamstrings stretch by extending your hips and waist until you are back at the starting position. Inhale as you perform this movement."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Lying Leg Curls": {
-    "dumbbell": null,
+    "dumbbell": {
+      "db_id": "Stiff-Legged_Dumbbell_Deadlift",
+      "name": "Stiff-Legged Dumbbell Deadlift",
+      "images": [
+        "/exercises/stiff-legged-dumbbell-deadlift/0.jpg"
+      ],
+      "kind": "sub"
+    },
     "machine": null
   },
   "Calf Raises": {
@@ -331,7 +373,8 @@
         "With the toes pointing either straight (to hit all parts equally), inwards (for emphasis on the outer head) or outwards (for emphasis on the inner head), raise the heels off the floor as you exhale by contracting the calves. Hold the top contraction for a second.",
         "As you inhale, go back to the starting position by slowly lowering the heels.",
         "Repeat for the recommended amount of times."
-      ]
+      ],
+      "kind": "same"
     },
     "machine": {
       "db_id": "Smith_Machine_Calf_Raise",
@@ -344,15 +387,44 @@
         "Take the bar with both hands facing forward. Rotate the bar to unrack it. This will be your starting position.",
         "Raise your heels as high as possible by pushing off of the balls of your feet, flexing your calf at the top of the contraction. Your knees should remain extended. Hold the contracted position for a second before you start to go back down.",
         "Return slowly to the starting position as you breathe in while lowering your heels."
-      ]
+      ],
+      "kind": "same"
     }
   },
   "Hanging Leg Raises": {
-    "dumbbell": null,
-    "machine": null
+    "dumbbell": {
+      "db_id": "Flat_Bench_Lying_Leg_Raise",
+      "name": "Flat Bench Lying Leg Raise",
+      "images": [
+        "/exercises/flat-bench-lying-leg-raise/0.jpg"
+      ],
+      "kind": "sub"
+    },
+    "machine": {
+      "db_id": "Ab_Crunch_Machine",
+      "name": "Ab Crunch Machine",
+      "images": [
+        "/exercises/ab-crunch-machine/0.jpg"
+      ],
+      "kind": "sub"
+    }
   },
   "Hip Thrusts": {
-    "dumbbell": null,
-    "machine": null
+    "dumbbell": {
+      "db_id": "Butt_Lift_Bridge",
+      "name": "Butt Lift (Bridge)",
+      "images": [
+        "/exercises/butt-lift-bridge/0.jpg"
+      ],
+      "kind": "sub"
+    },
+    "machine": {
+      "db_id": "Glute_Kickback",
+      "name": "Glute Kickback",
+      "images": [
+        "/exercises/glute-kickback/0.jpg"
+      ],
+      "kind": "sub"
+    }
   }
 }

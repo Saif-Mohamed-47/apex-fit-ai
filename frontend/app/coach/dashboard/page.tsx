@@ -447,29 +447,9 @@ export default function CoachDashboardPage() {
               </div>
 
               <div>
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                  <span className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border flex items-center gap-1.5 ${
-                    isFemaleCoach
-                      ? 'bg-[#FFF0E9] text-[#F0531B] border-[#F0531B]/30'
-                      : 'bg-[#FFF0E9] text-[#F0531B] border-[#F0531B]/30'
-                  }`}>
-                    <span>{isFemaleCoach ? '🌸' : '👨'}</span>
-                    <span>{isFemaleCoach ? 'كابتن مدربة معتمدة' : 'كابتن مدرب معتمد'}</span>
-                  </span>
-
-                  <div className="flex items-center gap-1.5">
-                    <ApexLogo size="sm" showText={false} />
-                    <span className="text-[#7B7B84] font-bold text-xs">أبيكس فيت برو</span>
-                  </div>
-
-                  {/* Division Badge (Fixed by coach gender - no switcher) */}
-                  <span className={`px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5 ${
-                    isFemaleCoach 
-                      ? 'bg-[#FFF0E9] text-[#F0531B] border-[#F0531B]/30' 
-                      : 'bg-[#FFF0E9] text-[#F0531B] border-[#F0531B]/30'
-                  }`}>
-                    <span>{isFemaleCoach ? 'قسم السيدات' : 'قسم الرجال'}</span>
-                  </span>
+                <div className="flex items-center gap-1.5 mb-1">
+                  <ApexLogo size="sm" showText={false} />
+                  <span className="text-[#7B7B84] font-bold text-[11.5px]">أبيكس فيت برو</span>
                 </div>
 
                 <h1 className="text-2xl sm:text-3xl font-black mt-2 text-[#131316]">
@@ -496,7 +476,7 @@ export default function CoachDashboardPage() {
                   </div>
                   <button
                     onClick={handleCopyInviteCode}
-                    className="px-4 py-2 bg-[#F0531B] hover:bg-[#d94815] hover:bg-[#d94815] text-[#131316] font-bold rounded-xl text-xs transition-all shrink-0"
+                    className="px-4 py-2 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold rounded-xl text-xs transition-all shrink-0"
                   >
                     نسخ الكود
                   </button>
@@ -504,14 +484,14 @@ export default function CoachDashboardPage() {
               ) : (
                 <div className="bg-[#FFF0E9] border border-[#F0531B]/30 rounded-2xl p-3.5 flex items-center justify-between gap-3  w-full sm:w-auto">
                   <div>
-                    <p className="text-xs text-[#F0531B] font-bold">🔒 رخصة الكود غير مفعلة</p>
+                    <p className="text-xs text-[#F0531B] font-bold">رخصة الكود غير مفعلة</p>
                     <p className="text-[10px] text-[#7B7B84]">سدد رسوم اشتراك المدرب لإصدار كودك</p>
                   </div>
                   <button
                     onClick={() => setActivationModal(true)}
-                    className="px-3.5 py-2 bg-[#F0531B] hover:bg-[#d94815] hover:bg-[#d94815] text-white font-black rounded-xl text-xs  transition-all shrink-0"
+                    className="px-3.5 py-2 bg-[#F0531B] hover:bg-[#d94815] text-white font-black rounded-xl text-xs transition-all shrink-0"
                   >
-                    تفعيل الرخصة ⚡
+                    تفعيل الرخصة
                   </button>
                 </div>
               )}
@@ -532,7 +512,6 @@ export default function CoachDashboardPage() {
                 : 'text-[#7B7B84] hover:text-[#131316] hover:bg-[#F4F4F5]'
             }`}
           >
-            <span>📋</span>
             <span>قائمة المتدربين والاشتراكات ({clients.length})</span>
           </button>
 
@@ -544,7 +523,6 @@ export default function CoachDashboardPage() {
                 : 'text-[#7B7B84] hover:text-[#131316] hover:bg-[#F4F4F5]'
             }`}
           >
-            <span>👑</span>
             <span>ملفي الشخصي والنبذة والتقييم</span>
           </button>
 
@@ -556,7 +534,6 @@ export default function CoachDashboardPage() {
                 : 'text-[#7B7B84] hover:text-[#131316] hover:bg-[#F4F4F5]'
             }`}
           >
-            <span>⚡</span>
             <span>رخصة الكود والاشتراك الشهري</span>
           </button>
         </div>
@@ -569,7 +546,7 @@ export default function CoachDashboardPage() {
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <input 
                   type="text" 
-                  placeholder="بحث في المتدربين بالإيميل أو الهدف..." 
+                  placeholder="ابحث بالإيميل أو الهدف" 
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full sm:w-80 bg-white backdrop-blur-xl border border-[#E9E9EB] text-[#131316] rounded-xl px-4 py-3 text-xs sm:text-sm focus:ring-2 focus:ring-[#F0531B]/30 outline-none transition-all shadow-lg"
@@ -580,14 +557,13 @@ export default function CoachDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setAddClientModal(true)}
-                  className={`px-5 py-3 rounded-xl font-black text-xs text-[#131316]  transition-all flex items-center gap-2 ${
+                  className={`px-5 py-3 rounded-xl font-black text-xs text-white transition-all flex items-center gap-2 ${
                     isFemaleCoach 
                       ? 'bg-[#F0531B] hover:bg-[#d94815] ' 
                       : 'bg-[#F0531B] hover:bg-[#d94815] '
                   }`}
                 >
-                  <span>➕</span>
-                  <span>إضافة متدرب جديد بالإيميل</span>
+                  <span>إضافة متدرب</span>
                 </button>
               </div>
             </div>
@@ -601,13 +577,13 @@ export default function CoachDashboardPage() {
               <div className="bg-[#F4F4F5] backdrop-blur-2xl border border-[#E9E9EB] rounded-3xl p-12 text-center text-[#7B7B84] space-y-4 shadow-2xl">
                 <p className="text-2xl font-black text-[#131316]">لا يوجد متدربين مرتبطين بك حالياً</p>
                 <p className="text-xs sm:text-sm max-w-md mx-auto text-[#7B7B84] leading-relaxed">
-                  شارك كود دعوتك الفريد <span className="text-[#F0531B] font-mono font-bold bg-[#FFF0E9] px-2 py-0.5 rounded border border-[#F0531B]/30">{inviteCode || 'كود غير مفعل'}</span> مع المتدرب عند تسجيل حسابه، أو اضغط زر <strong className="text-[#131316]">إضافة متدرب بالإيميل</strong> لربطه بحسابك فوراً!
+                  شارك كود دعوتك <span className="text-[#F0531B] font-mono font-bold bg-[#FFF0E9] px-2 py-0.5 rounded border border-[#F0531B]/30">{inviteCode || 'كود غير مفعل'}</span> مع المتدرب عند تسجيل حسابه، أو اضغط زر <strong className="text-[#131316]">إضافة متدرب بالإيميل</strong> لربطه بحسابك فوراً!
                 </p>
                 <button
                   onClick={() => setAddClientModal(true)}
                   className="px-5 py-2.5 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#131316] font-bold text-xs rounded-xl  mt-2 inline-flex items-center gap-1.5"
                 >
-                  <span>➕ إضافة أول متدرب الآن</span>
+                  <span>إضافة أول متدرب</span>
                 </button>
               </div>
             ) : (
@@ -671,83 +647,59 @@ export default function CoachDashboardPage() {
                         </button>
                       </div>
 
-                      {/* Dedicated Contact Bar (Email + Phone + WhatsApp) - Full Width */}
-                      <div className="bg-[#F4F4F5] p-3 rounded-2xl border border-[#E9E9EB] space-y-2 text-xs">
-                        <div className="flex items-center justify-between text-[#7B7B84] gap-2">
-                          <span className="text-[#7B7B84] text-[11px] shrink-0">البريد:</span>
-                          <span className="font-mono text-[#7B7B84] truncate text-[11px] text-left ltr" dir="ltr">{client.email}</span>
+                      <div className="space-y-1 text-[11.5px]">
+                        <div className="flex items-center justify-between gap-2 text-[#7B7B84]">
+                          <span className="shrink-0">البريد</span>
+                          <span className="font-mono truncate" dir="ltr">{client.email}</span>
                         </div>
-                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E9E9EB]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#7B7B84] text-[11px]">الهاتف:</span>
-                            <span className="font-mono text-[#F0531B] font-bold text-[11px] text-left ltr" dir="ltr">
-                              {client.phone_number || 'بدون رقم'}
-                            </span>
-                          </div>
-                          {client.phone_number && (
-                            <a
-                              href={`https://wa.me/${client.phone_number.replace(/[^0-9]/g, '')}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="px-2.5 py-1 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 transition-all shadow-sm"
-                            >
-                              <span>واتساب</span>
-                              <span>💬</span>
-                            </a>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Subscription Tracking Pill */}
-                      <div className="p-3 bg-[#F4F4F5] border border-[#E9E9EB] rounded-2xl space-y-2 text-xs">
-                        <div className="flex items-center justify-between text-[#7B7B84]">
-                          <span className="text-[#7B7B84]">تاريخ الاشتراك:</span>
-                          <strong className="text-[#131316] font-mono">{client.joined_date || 'اليوم'}</strong>
-                        </div>
-                        <div className="flex items-center justify-between text-[#7B7B84]">
-                          <span className="text-[#7B7B84]">ينتهي في:</span>
-                          <strong className="text-[#131316] font-mono">{client.subscription_expires_at || 'بعد 30 يوم'}</strong>
-                        </div>
-                        <div className="pt-1.5 border-t border-[#E9E9EB] flex items-center justify-between">
-                          <span className="text-[#7B7B84]">حالة الاشتراك:</span>
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
-                            isExpired 
-                              ? 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30' 
-                              : 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30'
-                          }`}>
-                            {isExpired ? '🔴 انتهى الاشتراك' : `🟢 متبقي ${remainingDays} يوم`}
+                        <div className="flex items-center justify-between gap-2 text-[#7B7B84]">
+                          <span className="shrink-0">الهاتف</span>
+                          <span className="flex items-center gap-2">
+                            <span className="font-mono font-bold text-[#131316]" dir="ltr">{client.phone_number || 'بدون رقم'}</span>
+                            {client.phone_number && (
+                              <a
+                                href={`https://wa.me/${client.phone_number.replace(/[^0-9]/g, '')}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-[#F0531B] font-bold underline"
+                              >
+                                واتساب
+                              </a>
+                            )}
                           </span>
                         </div>
                       </div>
 
-                      {/* Body Metrics Summary */}
-                      <div className="grid grid-cols-2 gap-3 text-xs text-[#7B7B84]">
-                        <div className="bg-[#F4F4F5] p-2.5 rounded-xl border border-[#E9E9EB]">
-                          <p className="text-[10px]">الوزن الحالي</p>
-                          <p className="font-black text-[#131316] text-sm mt-0.5">{client.weight_kg} كجم</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded-xl bg-[#F4F4F5] px-3 py-2">
+                          <p className="text-[10.5px] text-[#7B7B84]">الوزن الحالي</p>
+                          <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.weight_kg} كجم</p>
                         </div>
-                        <div className="bg-[#F4F4F5] p-2.5 rounded-xl border border-[#E9E9EB]">
-                          <p className="text-[10px]">آخر تمرين مسجل</p>
-                          <p className="font-black text-[#131316] text-sm mt-0.5">{client.last_log_date || 'لا يوجد تسجيل'}</p>
+                        <div className="rounded-xl bg-[#F4F4F5] px-3 py-2">
+                          <p className="text-[10.5px] text-[#7B7B84]">آخر تمرين</p>
+                          <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.last_log_date || 'مفيش'}</p>
                         </div>
                       </div>
 
-                      {/* Card Action Buttons */}
-                      <div className="pt-1 flex items-center gap-2">
+                      <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                        <span className="text-[#7B7B84]">الاشتراك</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold ${
+                          isExpired ? 'bg-[#F4F4F5] text-[#7B7B84]' : 'bg-[#FFF0E9] text-[#F0531B]'
+                        }`}>
+                          {isExpired ? 'انتهى' : `متبقي ${remainingDays} يوم`}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-1">
                         <button
                           onClick={() => handleOpenMacroEditor(client)}
-                          className={`flex-1 py-2.5 px-3 rounded-xl font-black text-xs transition-all ${
-                            client.has_custom_macros 
-                              ? 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30 hover:bg-[#FFF0E9]'
-                              : 'bg-[#F4F4F5] hover:bg-[#F4F4F5] text-[#131316] border border-[#E9E9EB]'
-                          }`}
+                          className="flex-1 py-2.5 rounded-xl font-extrabold text-[12px] bg-[#F0531B] hover:bg-[#d94815] text-white transition-all"
                         >
-                          {client.has_custom_macros ? '✏️ تعديل الماكروز' : '➕ تعيين ماكروز الكوتش'}
+                          {client.has_custom_macros ? 'تعديل الماكروز' : 'تعيين الماكروز'}
                         </button>
-
                         <button
                           onClick={() => handleOpenClientDetails(client)}
-                          className="py-2.5 px-3.5 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30 rounded-xl font-bold text-xs transition-all"
+                          className="py-2.5 px-3.5 rounded-xl font-bold text-[12px] bg-[#F4F4F5] text-[#131316] transition-all"
                         >
                           التفاصيل
                         </button>
@@ -868,7 +820,7 @@ export default function CoachDashboardPage() {
                   type="button"
                   onClick={handleSaveBio}
                   disabled={savingBio}
-                  className={`px-8 py-3 rounded-xl font-black text-xs text-[#131316]  transition-all flex items-center gap-2 ${
+                  className={`px-8 py-3 rounded-xl font-black text-xs text-white transition-all flex items-center gap-2 ${
                     isFemaleCoach
                       ? 'bg-[#F0531B] hover:bg-[#d94815] '
                       : 'bg-[#F0531B] hover:bg-[#d94815] '
@@ -993,8 +945,7 @@ export default function CoachDashboardPage() {
           <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center pb-3 border-b border-[#E9E9EB]">
               <h3 className="text-lg font-black text-[#131316] flex items-center gap-2">
-                <span>👑</span>
-                <span>رخصة المدرب</span>
+                    <span>رخصة المدرب</span>
               </h3>
               <button onClick={() => setActivationModal(false)} className="text-[#7B7B84] hover:text-[#131316] font-bold text-lg">✕</button>
             </div>
@@ -1224,8 +1175,7 @@ export default function CoachDashboardPage() {
             {/* Section 2: Presets Grid */}
             <div className="space-y-3">
               <label className="text-xs font-black text-[#7B7B84] uppercase tracking-wider flex items-center gap-2">
-                <span>⚡</span>
-                <span>أو اختر من الأفاتارات الرياضية الجاهزة للمدربين:</span>
+                    <span>أو اختر من الأفاتارات الرياضية الجاهزة للمدربين:</span>
               </label>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

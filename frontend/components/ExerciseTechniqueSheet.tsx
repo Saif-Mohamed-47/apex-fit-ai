@@ -10,7 +10,7 @@ import implement from '@/lib/exercise-implement.json';
 
 type Media = Record<string, { db_id: string; name: string; images: string[] }>;
 type Copy = Record<string, { steps: string[]; mistake: string }>;
-type Slot = { db_id: string; name: string; images: string[] } | null;
+type Slot = { db_id: string; name: string; images: string[]; kind?: 'same' | 'sub' } | null;
 type AltRow = { dumbbell: Slot; machine: Slot };
 type AltCopy = Record<string, { name: string; steps: string[] }>;
 
@@ -88,6 +88,9 @@ export default function ExerciseTechniqueSheet({
               <h2 className="text-[19px] font-extrabold text-[#131316] leading-snug">{title}</h2>
             </div>
             {subtitle ? <p className="text-[12px] text-[#7B7B84] mt-0.5">{subtitle}</p> : null}
+            {variant && chosen?.kind === 'sub' ? (
+              <p className="text-[11.5px] text-[#F0531B] mt-1">بديل بيشتغل نفس العضلة، مش نفس الحركة بالظبط.</p>
+            ) : null}
           </div>
         </div>
 
@@ -159,7 +162,16 @@ export default function ExerciseTechniqueSheet({
                       >
                         <span className="min-w-0">
                           <span className="block text-[11.5px] font-bold text-[#9A9AA2]">{label}</span>
-                          <span className="block text-[13.5px] font-bold text-[#131316] mt-0.5">{altName}</span>
+                          <span className="flex items-center gap-1.5 mt-0.5">
+                            <span className="text-[13.5px] font-bold text-[#131316]">{altName}</span>
+                            <span
+                              className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                alt.kind === 'sub' ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#7B7B84]'
+                              }`}
+                            >
+                              {alt.kind === 'sub' ? 'بديل بنفس العضلة' : 'نفس الحركة'}
+                            </span>
+                          </span>
                         </span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="#9A9AA2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0">
                           <path d="m14 6-6 6 6 6" />
