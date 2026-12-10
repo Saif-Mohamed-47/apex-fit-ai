@@ -76,9 +76,9 @@ def init_db_migrations():
                     if "coach_avatar_url" not in cols:
                         conn.execute(text("ALTER TABLE users ADD COLUMN coach_avatar_url VARCHAR"))
                     if "coach_rating" not in cols:
-                        conn.execute(text("ALTER TABLE users ADD COLUMN coach_rating FLOAT DEFAULT 4.9"))
+                        conn.execute(text("ALTER TABLE users ADD COLUMN coach_rating FLOAT"))
                     if "coach_rating_count" not in cols:
-                        conn.execute(text("ALTER TABLE users ADD COLUMN coach_rating_count INTEGER DEFAULT 18"))
+                        conn.execute(text("ALTER TABLE users ADD COLUMN coach_rating_count INTEGER"))
                     if "coach_joined_date" not in cols:
                         conn.execute(text("ALTER TABLE users ADD COLUMN coach_joined_date DATE"))
                     if "subscription_expires_at" not in cols:

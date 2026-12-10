@@ -98,7 +98,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           }
         ],
         mistakes: [
-          'رفع الأكتاف للأعلى باتجاه الأذنين أثناء الدفع.',
+          'ترفع كتافك لفوق ناحية ودنك وإنت بتدفع.',
           'ترك الأوزان تصطدم بعنف بين كل تكرار والآخر.'
         ],
         safety_note: 'مسار الجهاز ثابت، فركز 100% على عصر الصدر والإحساس العضلي (Mind-Muscle Connection).'
@@ -350,10 +350,10 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           },
           {
             phase: '3. الهبوط الهادئ',
-            description: 'انزل بالأوزان بتحكم دون أن تصطدم ببعضها.'
+            description: 'انزل بالأوزان على هدوء من غير ما يخبطوا في بعض.'
           }
         ],
-        mistakes: ['إمالة الرأس للأمام بشكل مبالغ فيه.'],
+        mistakes: ['تميّل راسك لقدام أكتر من اللازم.'],
         safety_note: 'ثبات الجذع على المسند يلغي أي ضغط زائد على الفقرات القطنية.'
       }
     ],
@@ -364,7 +364,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
       },
       {
         phase: '2. الدوران والدفع للأعلى',
-        description: 'ادفع الدمبلز للأعلى وفي نفس الوقت قم بتدوير معصميك للخارج 180 درجة بحيث تصبح راحتا يديك للأمام عند وصول الدمبلز لأعلى نقطة.'
+        description: 'ادفع الدمبلز للأعلى وفي نفس الوقت لُف معصميك للخارج 180 درجة بحيث تصبح راحتا يديك للأمام عند وصول الدمبلز لأعلى نقطة.'
       },
       {
         phase: '3. النزول والدوران العكسي',
@@ -397,7 +397,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
         category_label: 'بديل بالكابل (Cable)',
         image: '/images/exercises/alternatives/alt_cable_lateral_raise.jpg',
         target_muscle: 'الكتف الجانبي مع توتر عضلي مستمر من بداية الحركة',
-        why_choose: 'أفضل تمرين للكتف الجانبي على الإطلاق لأن الكابل يعطي مقاومة حتى عندما تكون يدك أسفل فخذك.',
+        why_choose: 'أفضل تمرين للكتف الجانبي على الإطلاق لأن الكابل يعطي مقاومة حتى وإيدك تحت فخدك.',
         steps: [
           {
             phase: '1. التجهيز والوقفة',
@@ -438,7 +438,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
             description: 'اهبط ببطء لتحقيق المدى الكامل.'
           }
         ],
-        mistakes: ['رفع الكتفين للأعلى باتجاه الأذنين.'],
+        mistakes: ['ترفع كتافك لفوق ناحية ودنك.'],
         safety_note: 'ثبت جذعك واعتمد كلياً على عضلات الدلتويد الجانبية.'
       }
     ],
@@ -496,7 +496,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
             description: 'ادفع الدمبل للأعلى حتى فرد الذراع بالكامل واعتصر الترايسبس.'
           }
         ],
-        mistakes: ['فتح الكوعين للخارج بشكل مفرط مما يجهد المفصل.'],
+        mistakes: ['تفتح كوعيك لبرّه أكتر من اللازم، وده بيجهد المفصل.'],
         safety_note: 'تأكد من إحكام قبضة يديك حول الدمبل لتجنب انزلاقه خلف الرأس.'
       },
       {
@@ -523,7 +523,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           }
         ],
         mistakes: ['تحريك الكوعين للأمام وللخلف أثناء التكرارات.'],
-        safety_note: 'عزل تام للترايسبس؛ لا تحرك سوى مفصل الكوع فقط.'
+        safety_note: 'عزل تام للترايسبس؛ متتحركش غير مفصل الكوع.'
       }
     ],
     steps: [
@@ -544,7 +544,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
       'تحريك الكوعين للأمام وللخلف أثناء التكرارات مما يشرك الأكتاف واللاتس.',
       'استخدام وزن زائد والانحناء بالوزن فوق الحبل.'
     ],
-    safety_note: 'عزل تام للترايسبس؛ لا تحرك سوى مفصل الكوع فقط.',
+    safety_note: 'عزل تام للترايسبس؛ متتحركش غير مفصل الكوع.',
     breathing: 'زفير عند فرد الذراع وعصر الترايسبس، شهيق عند الصعود.'
   },
 
@@ -658,7 +658,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           },
           {
             phase: '2. السحب بالصدر',
-            description: 'اسحب صدرك باتجاه البار مع توجيه الكوعين للأسفل حتى يتجاوز ذقنك البار.'
+            description: 'اسحب صدرك ناحية البار مع توجيه الكوعين للأسفل حتى يتجاوز ذقنك البار.'
           },
           {
             phase: '3. الهبوط الكامل',
@@ -702,7 +702,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
       },
       {
         phase: '2. حركة السحب الصحيحة',
-        description: 'اسحب البار نحو أعلى عظمة الصدر عن طريق توجيه كوعيك للأسفل وللداخل باتجاه جيوب بنطالك مع اعتصار عضلات الظهر.'
+        description: 'اسحب البار نحو أعلى عظمة الصدر عن طريق توجيه كوعيك للأسفل وللداخل ناحية جيوب البنطلون مع اعتصار عضلات الظهر.'
       },
       {
         phase: '3. الإطالة العلوية الكاملة',
@@ -772,7 +772,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           },
           {
             phase: '3. الهبوط المحكوم',
-            description: 'انزل بالوزن بهدوء دون أن تدع كتفيك يستديران للأمام.'
+            description: 'انزل بالوزن على هدوء من غير ما تسيب كتافك تلف لقدام.'
           }
         ],
         mistakes: ['الوقوف مستقيماً والارتداد بالوزن.'],
@@ -859,7 +859,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
             description: 'ارجع ببطء لتحقيق إطالة ممتازة.'
           }
         ],
-        mistakes: ['رفع الأكتاف للأعلى باتجاه الأذنين.'],
+        mistakes: ['ترفع كتافك لفوق ناحية ودنك.'],
         safety_note: 'قُد الحركة دائماً بالكوعين للخلف.'
       }
     ],
@@ -879,7 +879,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
     ],
     mistakes: [
       'التأرجح بالظهر للأمام وللخلف مثل التجديف بالقارب.',
-      'رفع الأكتاف للأعلى باتجاه الأذنين.'
+      'ترفع كتافك لفوق ناحية ودنك.'
     ],
     safety_note: 'حافظ على ثبات الجذع مستقيماً بنسبة 90% ودع لوحي الكتف يقومان بالعمل.',
     breathing: 'زفير مع السحب للبطن، شهيق مع الرجوع للأمام.'
@@ -914,7 +914,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           },
           {
             phase: '3. الهبوط الهادئ',
-            description: 'اهبط ببطء شديد دون أن تترك الدمبلين يرتطمان ببعضهما.'
+            description: 'اهبط ببطء شديد من غير ما تسيب الدمبلين يخبطوا في بعض.'
           }
         ],
         mistakes: ['أرجحة الجذع للأعلى لرفع وزن ثقيل.'],
@@ -1049,7 +1049,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
       'أرجحة الظهر واستخدام عزم الاندفاع لرفع الوزن.',
       'تحريك الكوعين للأمام مما يشرك الكتف الأمامي ويسلب الحمل من البايسبس.'
     ],
-    safety_note: 'ثبت كوعيك كالمفصلة المثبتة بالحائط، كل الحركة يجب أن تكون من الساعد فقط.',
+    safety_note: 'ثبت كوعيك كالمفصلة المثبتة بالحائط، الحركة كلها من الساعد بس.',
     breathing: 'زفير مع رفع الدمبلز، شهيق مع النزول.'
   },
 
@@ -1086,7 +1086,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           }
         ],
         mistakes: ['تحريك الأكواع للأمام.'],
-        safety_note: 'عزل تام؛ لا تحرك سوى الساعد فقط.'
+        safety_note: 'عزل تام؛ متتحركش غير الساعد.'
       },
       {
         id: 'hammer_incline',
@@ -1159,7 +1159,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
         steps: [
           {
             phase: '1. مسكة الدمبل والوقفة',
-            description: 'امسك دمبل بشكل رأسي ملتصقاً بمنتصف صدرك بكلتا اليدين مع قف بعرض الكتفين وفتح أطراف القدمين للخارج.'
+            description: 'امسك دمبل بالطول ملتصقاً بمنتصف صدرك بكلتا اليدين مع قف بعرض الكتفين وفتح أطراف القدمين للخارج.'
           },
           {
             phase: '2. النزول العميق',
@@ -1189,7 +1189,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           },
           {
             phase: '2. النزول المحكوم',
-            description: 'فك الأمان وانزل بالمنصة ببطء حتى تشكل ركبتاك زاوية 90 درجة دون أن ترتفع مقعدتك عن المقعد.'
+            description: 'فك الأمان وانزل بالمنصة ببطء حتى تشكل ركبتاك زاوية 90 درجة من غير ما ترفع ضهرك عن المقعد.'
           },
           {
             phase: '3. الدفع بالكعبين',
@@ -1282,7 +1282,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           }
         ],
         mistakes: ['تحميل الوزن على القدم الخلفية بدلاً من الأمامية.'],
-        safety_note: '80% من وزنك يجب أن يكون مرتكزاً على كعب القدم الأمامية.'
+        safety_note: '80% من وزنك لازم يكون على كعب رجلك اللي قدام.'
       }
     ],
     steps: [
@@ -1380,7 +1380,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
       },
       {
         phase: '3. المدى وإعادة الصعود',
-        description: 'توقف عندما تشعر بإطالة قوية في العضلات الخلفية (عادة عند منتصف الساق)، ثم ادفع الحوض للأمام واعتصر الأرداف للعودة للوقوف.'
+        description: 'قف لما تحس بشد قوي في العضلات الخلفية (عادة عند منتصف الساق)، ثم ادفع الحوض للأمام واعتصر الأرداف للعودة للوقوف.'
       }
     ],
     mistakes: [
@@ -1465,7 +1465,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
       },
       {
         phase: '3. النزول السلبي',
-        description: 'انزل بالوزن ببطء وتحكم حتى تفرد ساقيك بالكامل دون أن تترك الأوزان تصطدم ببعضها.'
+        description: 'انزل بالوزن ببطء وتحكم حتى تفرد ساقيك بالكامل من غير ما تسيب الأوزان تخبط في بعض.'
       }
     ],
     mistakes: [
@@ -1674,7 +1674,7 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
           },
           {
             phase: '3. الهبوط',
-            description: 'اهبطي بحوضك بهدوء دون أن تلمس مؤخرتك الأرض تماماً بين التكرارات.'
+            description: 'اهبطي بحوضك بهدوء من غير ما تلمس الأرض بمؤخرتك تماماً بين التكرارات.'
           }
         ],
         mistakes: ['تقويس أسفل الظهر زيادة عن اللازم.'],
@@ -1769,7 +1769,7 @@ export function getExerciseGuide(exerciseName: string): ExerciseGuide {
           },
           {
             phase: '2. الحركة',
-            description: 'قم بأداء الحركة بمدى حركي كامل وهادئ.'
+            description: 'اعمل الحركة بمدى كامل وعلى هدوء.'
           },
           {
             phase: '3. الانقباض',
@@ -1795,7 +1795,7 @@ export function getExerciseGuide(exerciseName: string): ExerciseGuide {
           },
           {
             phase: '2. الدفع أو السحب',
-            description: 'قم بالحركة بسلاسة واعتصر في نهاية المدى.'
+            description: 'اعمل الحركة بسلاسة واعصر في آخر المدى.'
           },
           {
             phase: '3. الرجوع',
@@ -1813,7 +1813,7 @@ export function getExerciseGuide(exerciseName: string): ExerciseGuide {
       },
       {
         phase: '2. مسار الحركة والمدى الكامل',
-        description: 'قم بأداء الحركة بمدى حركي كامل دون سرعة مفرطة، مع التركيز على العضلة المستهدفة.'
+        description: 'اعمل الحركة بمدى كامل من غير سرعة زيادة، وركّز على العضلة المستهدفة.'
       },
       {
         phase: '3. التنفس والتكرار',

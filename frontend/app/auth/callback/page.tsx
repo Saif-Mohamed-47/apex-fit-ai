@@ -14,7 +14,7 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 export default function AuthCallbackPage() {
   const router = useRouter();
   const [message, setMessage] = useState(() =>
-    isSupabaseConfigured() ? 'جاري تأكيد حسابك...' : 'إعدادات الدخول ناقصة على السيرفر.'
+    isSupabaseConfigured() ? 'بنتأكد من حسابك...' : 'إعدادات الدخول ناقصة على السيرفر.'
   );
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function AuthCallbackPage() {
       const hashParams = new URLSearchParams(hash);
       const hashError = hashParams.get('error_description') || hashParams.get('error');
       if (hashError) {
-        if (!cancelled) setMessage('الرابط غير صالح أو انتهت صلاحيته. اطلب رابط تأكيد جديد من صفحة الدخول.');
+        if (!cancelled) setMessage('الرابط مش صح أو انتهت صلاحيته. اطلب رابط تأكيد جديد من صفحة الدخول.');
         return;
       }
 
@@ -55,7 +55,7 @@ export default function AuthCallbackPage() {
       });
 
       if (!res.ok) {
-        if (!cancelled) setMessage('تعذر بدء الجلسة. جرّب تسجل الدخول.');
+        if (!cancelled) setMessage('معرفناش نبدأ الجلسة. جرّب تسجل الدخول.');
         return;
       }
 

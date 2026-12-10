@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (!res.ok) {
     const detail = data?.detail;
     const message =
-      typeof detail === 'string' ? detail : 'تعذر إنشاء الملف الشخصي. جرب تاني.';
+      typeof detail === 'string' ? detail : 'معرفناش نعمل الملف الشخصي. جرّب تاني.';
     return NextResponse.json({ error: message }, { status: res.status });
   }
 

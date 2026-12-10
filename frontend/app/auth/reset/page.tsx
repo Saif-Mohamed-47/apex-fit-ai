@@ -61,7 +61,7 @@ export default function ResetPasswordPage() {
       const supabase = getSupabase();
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        toast.error(error.message || 'تعذر تغيير كلمة المرور.');
+        toast.error(error.message || 'معرفناش نغيّر كلمة المرور.');
         return;
       }
 
@@ -77,7 +77,7 @@ export default function ResetPasswordPage() {
         });
       }
 
-      toast.success('تم تغيير كلمة المرور. جاري الدخول...');
+      toast.success('اتغيّرت كلمة المرور. بندخّلك...');
       router.replace('/dashboard');
     } catch (err) {
       toast.error(errorMessage(err, 'خطأ في الاتصال. جرب تاني.'));

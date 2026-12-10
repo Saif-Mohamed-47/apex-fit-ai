@@ -93,8 +93,6 @@ export default function CoachDashboardPage() {
   const [coachGender, setCoachGender] = useState<'male' | 'female'>('male');
   const [coachBio, setCoachBio] = useState<string>('');
   const [coachAvatarUrl, setCoachAvatarUrl] = useState<string>('');
-  const [coachRating, setCoachRating] = useState<number>(4.9);
-  const [coachRatingCount, setCoachRatingCount] = useState<number>(18);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
@@ -219,8 +217,6 @@ export default function CoachDashboardPage() {
           setIsCoachActive(!!meData.is_coach_active);
           setCoachBio(meData.coach_bio || '');
           setCoachAvatarUrl(meData.coach_avatar_url || '');
-          if (meData.coach_rating) setCoachRating(meData.coach_rating);
-          if (meData.coach_rating_count) setCoachRatingCount(meData.coach_rating_count);
         }
       } catch (e) {
         console.warn('Could not load coach profile:', e);
@@ -275,7 +271,7 @@ export default function CoachDashboardPage() {
 
   const handleCopyInviteCode = () => {
     if (!inviteCode) {
-      toast.error('يجب تفعيل اشتراك المدرب أولاً لإصدار كود المتدربين');
+      toast.error('فعّل اشتراك المدرب الأول عشان تقدر تصدر كود المتدربين.');
       return;
     }
     navigator.clipboard.writeText(inviteCode);
@@ -297,7 +293,7 @@ export default function CoachDashboardPage() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'تفعيل رخصة المدرب مش متاح حالياً.');
+        throw new Error(data.error || 'تفعيل رخصة المدرب مش متاح دلوقتي.');
       }
 
       const data = await res.json();
@@ -307,7 +303,7 @@ export default function CoachDashboardPage() {
       toast.success('تم تفعيل رخصة المدرب وإصدار كود المتدربين');
       fetchCoachData();
     } catch (err) {
-      toast.error(errorMessage(err, 'حدث خطأ في عملية التفعيل'));
+      toast.error(errorMessage(err, 'حصلت مشكلة وإحنا بنفعّل الرخصة'));
     } finally {
       setActivatingLicense(false);
     }
@@ -599,7 +595,7 @@ export default function CoachDashboardPage() {
             {loading ? (
               <div className="py-20 text-center text-[#6B6B74]">
                 <div className="w-10 h-10 border-4 border-[#F0531B]/30 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                جاري تحميل قائمة المتدربين...
+                بنحمّل قايمة المتدربين...
               </div>
             ) : filteredClients.length === 0 ? (
               <div className="bg-[#F4F4F5] backdrop-blur-2xl border border-[#E9E9EB] rounded-3xl p-12 text-center text-[#6B6B74] space-y-4 shadow-2xl">
@@ -778,16 +774,8 @@ export default function CoachDashboardPage() {
                   <h2 className="text-2xl font-black text-[#131316]">
                     {isFemaleCoach ? 'ملف الكابتن المدربة' : 'ملف الكابتن المدرب'}
                   </h2>
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                    <span className="px-3 py-1 bg-[#FFF0E9] text-[#F0531B] rounded-full text-xs font-black">
-                      <span>{coachRating.toFixed(1)} من 5</span> ({coachRatingCount} تقييم)
-                    </span>
-                    <span className="px-3 py-1 bg-[#F4F4F5] text-[#6B6B74] rounded-full text-xs font-bold">
-                      معتمد رسمياً
-                    </span>
-                  </div>
                   <p className="text-xs text-[#6B6B74]">
-                    هذا الملف يظهر لمتدربيك ويحدد هويتك التدريبية والخبرات الرياضية المسجلة.
+                    الملف ده بيظهر لمتدربينك، وبيقول لهم خبرتك الرياضية.
                   </p>
                 </div>
               </div>
@@ -800,7 +788,7 @@ export default function CoachDashboardPage() {
                       الصورة الشخصية للمدرب
                     </label>
                     <p className="text-[11px] text-[#6B6B74] mt-0.5">
-                      ارفع صورتك من جهازك أو هاتفك المحمول، أو اختر أفتار رياضي جاهز بضغطة زر.
+                      ارفع صورتك من جهازك، أو اختار أفتار رياضي جاهز بضغطة.
                     </p>
                   </div>
                   
@@ -822,7 +810,7 @@ export default function CoachDashboardPage() {
                         onClick={() => handleSaveAvatar('')}
                         className="px-3 py-2.5 bg-[#F4F4F5] hover:bg-[#F4F4F5] text-xs rounded-xl text-[#6B6B74] font-bold transition-all"
                       >
-                        استعادة الافتراضية
+                        رجّع الافتراضي
                       </button>
                     )}
                   </div>
@@ -832,13 +820,13 @@ export default function CoachDashboardPage() {
               {/* Bio & Credentials Input */}
               <div className="space-y-3">
                 <label className="block text-xs font-black text-[#6B6B74] uppercase tracking-wider">
-                  نبذة تعريفية عنك والشهادات الرياضية
+                  عرّف نفسك واكتب شهاداتك الرياضية
                 </label>
                 <textarea
                   rows={4}
                   value={coachBio}
                   onChange={(e) => setCoachBio(e.target.value)}
-                  placeholder="اكتب نبذة عنك، شهادات التدريب الحاصل عليها (مثل ISSA, ACE)، سنوات خبرتك في بطولات كمال الأجسام والفتنس، وفلسفتك التدريبية لتظهر لجميع لاعبيك..."
+                  placeholder="اكتب نبذة عنك، وشهاداتك الرياضية (زي ISSA أو ACE)، وسنين خبرتك في بطولات كمال الأجسام والفتنس، وفلسفتك في التدريب. الكلام ده بيظهر لكل لاعبينك..."
                   className="w-full bg-[#F4F4F5] border border-[#E9E9EB] text-[#131316] rounded-2xl p-4 text-xs sm:text-sm focus:ring-2 focus:ring-[#F0531B]/30 outline-none leading-relaxed"
                 />
               </div>
@@ -854,7 +842,7 @@ export default function CoachDashboardPage() {
                       : 'bg-[#F0531B] hover:bg-[#d94815] '
                   }`}
                 >
-                  <span>{savingBio ? 'جاري الحفظ...' : 'حفظ النبذة والملف الشخصي'}</span>
+                  <span>{savingBio ? 'بنحفظ...' : 'حفظ النبذة والملف الشخصي'}</span>
                 </button>
               </div>
 
@@ -879,7 +867,7 @@ export default function CoachDashboardPage() {
                   <p className="text-xs text-[#6B6B74] mt-1">
                     {isCoachActive 
                       ? 'كود المتدربين الخاص بك مفعل عالمياً ويسمح بربط عدد غير محدود من اللاعبين.' 
-                      : 'الكود مغلق حالياً. رخصة المدرب (399 ج.م/شهر) هتفتح لما الدفع يتاح، وحسابك مش هيتغير دلوقتي.'}
+                      : 'الكود مقفول دلوقتي. رخصة المدرب (399 ج.م/شهر) هتفتح لما الدفع يتاح، وحسابك مش هيتغير دلوقتي.'}
                   </p>
                 </div>
               </div>
@@ -888,7 +876,7 @@ export default function CoachDashboardPage() {
                 <div className="p-5 bg-[#F4F4F5] border border-[#E9E9EB] rounded-2xl space-y-4">
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div>
-                      <p className="text-xs text-[#6B6B74]">كود الدعوة الفريد الخاص بك:</p>
+                      <p className="text-xs text-[#6B6B74]">كود الدعوة بتاعك:</p>
                       <p className="text-3xl font-black font-mono text-[#F0531B] mt-1">{inviteCode}</p>
                     </div>
                     <div className="flex gap-2">
@@ -901,7 +889,7 @@ export default function CoachDashboardPage() {
                     </div>
                   </div>
                   <p className="text-[11px] text-[#6B6B74] border-t border-[#E9E9EB] pt-3 leading-relaxed">
-                    يضع المتدرب هذا الكود عند إنشاء حسابه الجديد في خانة (كود دعوة الكابتن)، وسيظهر فوراً في لوحة تحكمك مع إمكانية تعديل خطة أكله وتمرينه.
+                    المتدرب بيكتب الكود ده وهو بيعمل حسابه في خانة (كود دعوة الكابتن)، وأول ما يعمله هيظهر في لوحتك على طول وتقدر تعدّل أكله وتمرينه.
                   </p>
                 </div>
               ) : (
@@ -912,7 +900,7 @@ export default function CoachDashboardPage() {
                       <strong className="text-[#F0531B] text-lg font-black font-mono">399 ج.م / شهر</strong>
                     </div>
                     <p className="text-xs text-[#6B6B74] leading-relaxed">
-                      تتضمن الرخصة: إصدار كود دعوة فريد، ربط ومتابعة متدربين بلا حدود، تعديل الماكروز يدويًا، ولوحة تحليلات للأوزان والفحوصات الأسبوعية.
+                      الرخصة بتديك: كود دعوة خاص بيك، ومتابعة متدربين من غير حد، وتعديل الماكروز بإيدك، ولوحة تحليلات للأوزان والفحوصات الأسبوعية.
                     </p>
                   </div>
 
@@ -920,7 +908,7 @@ export default function CoachDashboardPage() {
                     onClick={() => setActivationModal(true)}
                     className="w-full py-4 bg-[#F0531B] hover:bg-[#d94815] hover:bg-[#d94815] text-white font-black text-sm rounded-2xl   transition-all flex items-center justify-center gap-2"
                   >
-                    <span>سداد الاشتراك وتفعيل كود المتدربين</span>
+                    <span>ادفع الاشتراك وفعّل كود المتدربين</span>
                   </button>
                 </div>
               )}
@@ -1086,7 +1074,7 @@ export default function CoachDashboardPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="text-xs text-[#6B6B74] font-bold block mb-1">السعرات الحرارية اليومية</label>
+                <label className="text-xs text-[#6B6B74] font-bold block mb-1">سعرات النهاردة</label>
                 <input 
                   type="number" 
                   value={customCalories} 
@@ -1097,7 +1085,7 @@ export default function CoachDashboardPage() {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs text-[#6B6B74] font-bold block mb-1">بروتين (غرام)</label>
+                  <label className="text-xs text-[#6B6B74] font-bold block mb-1">بروتين (جم)</label>
                   <input 
                     type="number" 
                     value={customProtein} 
@@ -1106,7 +1094,7 @@ export default function CoachDashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#6B6B74] font-bold block mb-1">كاربوهيدرات</label>
+                  <label className="text-xs text-[#6B6B74] font-bold block mb-1">كارب</label>
                   <input 
                     type="number" 
                     value={customCarbs} 
@@ -1132,7 +1120,7 @@ export default function CoachDashboardPage() {
                   disabled={submittingMacros}
                   className="flex-1 py-3 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold text-xs rounded-xl transition-colors"
                 >
-                  {submittingMacros ? 'جاري الحفظ...' : 'تطبيق الخطة فورياً'}
+                  {submittingMacros ? 'بنحفظ...' : 'تطبيق الخطة فورياً'}
                 </button>
 
                 {editMacroModal.has_custom_macros && (
@@ -1220,7 +1208,7 @@ export default function CoachDashboardPage() {
             <div className="space-y-4">
               <h4 className="text-sm font-bold text-[#F0531B]">آخر التمارين المسجلة</h4>
               {selectedClient.recent_workouts.length === 0 ? (
-                <p className="text-xs text-[#6B6B74]">لم يسجل المتدرب أي تمارين بعد.</p>
+                <p className="text-xs text-[#6B6B74]">المتدرب لسه مسجلش أي تمرين.</p>
               ) : (
                 <div className="space-y-2">
                   {selectedClient.recent_workouts.map((w: WorkoutLogEntry, idx: number) => (
@@ -1243,7 +1231,7 @@ export default function CoachDashboardPage() {
           <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6  max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div className="flex justify-between items-center pb-3 border-b border-[#E9E9EB]">
               <h3 className="text-lg sm:text-xl font-black text-[#131316] flex items-center gap-2">
-                <span>تغيير صورة الكابتن (رفع من الجهاز أو اختيار أفتار)</span>
+                <span>غيّر صورة الكابتن (ارفع من جهازك أو اختار أفتار)</span>
               </h3>
               <button 
                 onClick={() => setAvatarModal(false)} 
@@ -1268,7 +1256,7 @@ export default function CoachDashboardPage() {
               <div className="space-y-1 text-center sm:text-right flex-1">
                 <p className="text-sm font-black text-[#131316]">معاينة صورتك المختارة</p>
                 <p className="text-xs text-[#6B6B74]">
-                  يمكنك رفع صورة شخصية لك من جهازك (موبايل أو كمبيوتر) أو اختيار أفتار رياضي من المعرض أدناه.
+                  ارفع صورة من موبايلك أو الكمبيوتر، أو اختار أفتار رياضي من اللي تحت.
                 </p>
                 <button
                   type="button"
@@ -1276,7 +1264,7 @@ export default function CoachDashboardPage() {
                   disabled={savingAvatar}
                   className="mt-2 px-5 py-2 rounded-xl text-xs font-black text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors"
                 >
-                  {savingAvatar ? 'جاري الحفظ...' : 'تأكيد وحفظ هذه الصورة'}
+                  {savingAvatar ? 'بنحفظ...' : 'احفظ الصورة دي'}
                 </button>
               </div>
             </div>
@@ -1311,7 +1299,7 @@ export default function CoachDashboardPage() {
             {/* Section 2: Presets Grid */}
             <div className="space-y-3">
               <label className="text-xs font-black text-[#6B6B74] uppercase tracking-wider flex items-center gap-2">
-                    <span>أو اختر من الأفاتارات الرياضية الجاهزة للمدربين:</span>
+                    <span>أو اختار أفتار رياضي جاهز:</span>
               </label>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -1356,7 +1344,7 @@ export default function CoachDashboardPage() {
                 disabled={savingAvatar}
                 className="flex-1 py-3 rounded-xl font-black text-xs text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors"
               >
-                {savingAvatar ? 'جاري الحفظ...' : 'تأكيد وحفظ الصورة'}
+                {savingAvatar ? 'بنحفظ...' : 'تأكيد وحفظ الصورة'}
               </button>
               <button
                 type="button"

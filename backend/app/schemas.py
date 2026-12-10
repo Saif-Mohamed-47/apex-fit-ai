@@ -100,8 +100,6 @@ class User(UserBase):
     is_coach_active: Optional[bool] = False
     coach_bio: Optional[str] = None
     coach_avatar_url: Optional[str] = None
-    coach_rating: Optional[float] = 4.9
-    coach_rating_count: Optional[int] = 18
     coach_joined_date: Optional[date] = None
     subscription_expires_at: Optional[date] = None
 

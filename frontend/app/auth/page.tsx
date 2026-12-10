@@ -48,7 +48,7 @@ export default function AuthPage() {
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.error || 'تعذر بدء الجلسة. جرب تاني.');
+      throw new Error(data.error || 'معرفناش نبدأ الجلسة. جرّب تاني.');
     }
     return data as { profile_complete: boolean; role: string };
   };
@@ -65,7 +65,7 @@ export default function AuthPage() {
           ? 'البريد أو كلمة المرور غير صحيحة.'
           : error?.message?.includes('Email not confirmed')
             ? 'لازم تأكد بريدك الأول. شوف الإيميل اللي وصلك.'
-            : error?.message || 'تعذر تسجيل الدخول.';
+            : error?.message || 'معرفناش نسجّل دخولك.';
         toast.error(message);
         if (error?.message?.includes('Email not confirmed')) {
           setPendingEmail(email);
@@ -113,7 +113,7 @@ export default function AuthPage() {
       if (error) {
         const message = error.message?.includes('already registered')
           ? 'البريد ده مسجل بالفعل. جرب تسجل الدخول.'
-          : error.message || 'تعذر إنشاء الحساب.';
+          : error.message || 'معرفناش نعمل الحساب.';
         toast.error(message);
         return;
       }
@@ -143,7 +143,7 @@ export default function AuthPage() {
         redirectTo: `${window.location.origin}/auth/reset`,
       });
       if (error) {
-        toast.error(error.message || 'تعذر إرسال رابط الاسترجاع.');
+        toast.error(error.message || 'معرفناش نبعت رابط الاسترجاع.');
         return;
       }
       setPendingEmail(email);
@@ -165,7 +165,7 @@ export default function AuthPage() {
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
       if (error) {
-        toast.error(error.message || 'تعذر إعادة إرسال الإيميل.');
+        toast.error(error.message || 'معرفناش نبعت الإيميل تاني.');
         return;
       }
       toast.success('بعتنا الإيميل تاني.');
@@ -370,7 +370,7 @@ export default function AuthPage() {
                   </p>
                 </div>
                 <button type="button" onClick={handleResendConfirmation} disabled={isSubmitting} className="apx-btn apx-btn-ghost">
-                  {isSubmitting ? 'جاري الإرسال...' : 'مفيش إيميل؟ ابعت تاني'}
+                  {isSubmitting ? 'بنبعت...' : 'مفيش إيميل؟ ابعت تاني'}
                 </button>
                 <button type="button" onClick={() => setMode('login')} className="apx-link" style={{ alignSelf: 'center' }}>
                   رجوع لتسجيل الدخول
@@ -391,7 +391,7 @@ export default function AuthPage() {
                 <div>
                   <h2 className="apx-h2">شوف بريدك</h2>
                   <p className="apx-sub">
-                    لو <b style={{ color: '#131316' }}>{pendingEmail}</b> مسجل عندنا، هيوصلك رابط تغيير كلمة المرور خلال دقائق.
+                    لو <b style={{ color: '#131316' }}>{pendingEmail}</b> مسجل عندنا، هيوصلك رابط تغيير كلمة المرور في خلال دقايق.
                   </p>
                 </div>
                 <button type="button" onClick={() => setMode('login')} className="apx-link" style={{ alignSelf: 'center' }}>

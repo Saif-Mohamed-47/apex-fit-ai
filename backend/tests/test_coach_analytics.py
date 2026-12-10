@@ -388,3 +388,16 @@ def test_a_user_cannot_read_someone_elses_messages():
     assert response["marked"] == 0
     feed = client.get("/notifications/", headers=headers(mine)).json()
     assert feed["unread_count"] == 0
+
+
+def test_a_coach_profile_does_not_invent_a_rating():
+    """There is no rating system, so the API must not answer with a made-up score."""
+    coach_id, token = make_user("coach.rating@apex.fit", role="coach")
+
+    profile = client.get("/coach/me", headers=headers(token)).json()
+    assert "coach_rating" not in profile
+    assert "coach_rating_count" not in profile
+
+    me = client.get("/users/me", headers=headers(token)).json()
+    assert "coach_rating" not in me
+    assert "coach_rating_count" not in me

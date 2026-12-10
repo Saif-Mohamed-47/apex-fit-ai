@@ -61,7 +61,7 @@ export default function PricingModal({ defaultOpen = false }: { defaultOpen?: bo
                 <ul className="space-y-2 text-xs text-[#6B6B74] pt-2 border-t border-[#E9E9EB]">
                   <li className="flex items-center gap-2">
                     <span className="text-[#F0531B] font-bold">✓</span>
-                    <span>كوتش ذكاء اصطناعي غير محدود 24/7</span>
+                    <span>كوتش ذكي طول اليوم</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="text-[#F0531B] font-bold">✓</span>

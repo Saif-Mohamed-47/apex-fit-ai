@@ -10,7 +10,7 @@ export async function POST(req: Request) {
 
   // Payments are not open yet: pass the backend's own message through instead of a
   // generic failure, so the user is told the truth.
-  let detail = 'الدفع مش متاح حالياً.';
+  let detail = 'الدفع مش متاح دلوقتي.';
   try {
     const data = await res.json();
     if (data?.detail) detail = data.detail;

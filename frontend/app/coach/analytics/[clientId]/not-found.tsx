@@ -17,7 +17,7 @@ export default function ClientNotFound() {
 
         <h1 className="apx-h1">المتدرب مش موجود</h1>
         <p className="apx-sub">
-          مفيش متدرب بالرقم ده في قائمتك. يمكن اتمسح، أو إن اللينك قديم.
+          مفيش متدرب بالرقم ده في قائمتك. يا إما اتمسح، يا إما اللينك قديم.
         </p>
 
         <div className="apx-card mt-5">

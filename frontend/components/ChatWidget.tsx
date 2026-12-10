@@ -236,7 +236,7 @@ export default function ChatWidget({
                     copy[assistantIndex] = {
                       ...copy[assistantIndex],
                       content:
-                        payload.message || 'تعذر الوصول إلى المدرب الذكي الآن. جرّب مرة أخرى بعد لحظات.',
+                        payload.message || 'مش قادرين نوصل للكوتش الذكي دلوقتي. جرّب تاني بعد شوية.',
                     };
                   }
                   return copy;

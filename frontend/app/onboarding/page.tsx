@@ -105,11 +105,11 @@ export default function OnboardingPage() {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toast.error(data.error || 'تعذر حفظ البيانات. جرب تاني.');
+        toast.error(data.error || 'معرفناش نحفظ البيانات. جرّب تاني.');
         return;
       }
 
-      toast.success('تم حفظ بياناتك. جاري فتح لوحتك...');
+      toast.success('حفظنا بياناتك. بنفتح لوحتك...');
       window.location.href = (data.role || form.role) === 'coach' ? '/coach/dashboard' : '/dashboard';
     } catch {
       toast.error('خطأ في الاتصال. جرب تاني.');
@@ -121,7 +121,7 @@ export default function OnboardingPage() {
   if (checking) {
     return (
       <div className="apx" dir="rtl" lang="ar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p className="apx-sub">جاري التحميل...</p>
+        <p className="apx-sub">بنحمّل...</p>
       </div>
     );
   }
@@ -219,7 +219,7 @@ export default function OnboardingPage() {
           </div>
 
           <button type="submit" id="onboarding-submit" disabled={isSubmitting} className="apx-btn">
-            {isSubmitting ? 'جاري الحفظ...' : 'احفظ وابدأ'}
+            {isSubmitting ? 'بنحفظ...' : 'احفظ وابدأ'}
           </button>
         </form>
       </div>

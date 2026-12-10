@@ -45,8 +45,10 @@ class User(Base):
     is_coach_active = Column(Boolean, default=False)
     coach_bio = Column(String, nullable=True)
     coach_avatar_url = Column(String, nullable=True)
-    coach_rating = Column(Float, default=4.9)
-    coach_rating_count = Column(Integer, default=18)
+    # No rating system exists yet. The columns stay for old databases, but a
+    # row must not invent a score: an empty value is the honest one.
+    coach_rating = Column(Float, nullable=True)
+    coach_rating_count = Column(Integer, nullable=True)
     coach_joined_date = Column(Date, nullable=True)
     subscription_expires_at = Column(Date, nullable=True)
 

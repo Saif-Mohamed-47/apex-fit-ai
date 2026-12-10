@@ -78,7 +78,7 @@ export default function ExportPlanPdfButton({
             {/* Top Toolbar (Hidden on print) */}
             <div className="no-print flex flex-col gap-3 pb-4 border-b border-[#E9E9EB] sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <h3 className="font-black text-base sm:text-lg text-[#131316]">معاينة ملف الخطة</h3>
+                <h3 className="font-black text-base sm:text-lg text-[#131316]">شوف الخطة</h3>
                 <p className="text-[11.5px] text-[#6B6B74] mt-0.5">احفظ نسختك المطبوعة أو حمّلها على موبايلك بضغطة واحدة</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -183,13 +183,13 @@ export default function ExportPlanPdfButton({
                   <div className="flex gap-2 items-start">
                     <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-[#F0531B] shrink-0" />
                     <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
-                      <strong className="text-[#131316]">توزيع الوجبات:</strong> 3 وجبات رئيسية ووجبة سناك بعد التمرين، مع 30 إلى 40 جم بروتين في كل وجبة.
+                      <strong className="text-[#131316]">توزيع الوجبات:</strong> 3 وجبات أساسية وسناك بعد التمرين، ومع كل وجبة من 30 لـ40 جم بروتين.
                     </p>
                   </div>
                   <div className="flex gap-2 items-start">
                     <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-[#F0531B] shrink-0" />
                     <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
-                      <strong className="text-[#131316]">شرب الماء:</strong> من 3.5 إلى 4 لتر في اليوم لضمان كفاءة الحرق ونقل المغذيات.
+                      <strong className="text-[#131316]">شرب الماء:</strong> من 3.5 لـ4 لتر في اليوم عشان الحرق ونقل المغذيات.
                     </p>
                   </div>
                 </div>
@@ -252,9 +252,9 @@ export default function ExportPlanPdfButton({
               <div className="bg-white border border-[#E9E9EB] rounded-xl px-3.5 py-3 space-y-2">
                 <p className="font-black text-[12.5px] text-[#131316]">وصايا الكوتش للاستشفاء</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] text-[#6B6B74] leading-relaxed">
-                  <p><strong className="text-[#131316]">النوم:</strong> من 7 إلى 8 ساعات ونصف كل ليلة.</p>
-                  <p><strong className="text-[#131316]">الزيادة:</strong> زود وزناً أو تكراراً واحداً كل أسبوع فقط.</p>
-                  <p><strong className="text-[#131316]">الراحة:</strong> من 90 إلى 120 ثانية بين المجموعات.</p>
+                  <p><strong className="text-[#131316]">النوم:</strong> من 7 لـ8 ساعات ونص كل ليلة.</p>
+                  <p><strong className="text-[#131316]">الزيادة:</strong> زوّد الوزن أو تكرار واحد كل أسبوع بس.</p>
+                  <p><strong className="text-[#131316]">الراحة:</strong> من 90 لـ120 ثانية بين المجموعات.</p>
                 </div>
               </div>
 

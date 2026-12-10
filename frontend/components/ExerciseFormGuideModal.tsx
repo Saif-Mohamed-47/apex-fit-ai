@@ -299,10 +299,10 @@ export default function ExerciseFormGuideModal({
             <Icon name="wind" />
           </span>
           <div className="text-[12px] leading-relaxed">
-            <strong className="text-[#131316]">التنفس وضبط الضغط البطني: </strong>
+            <strong className="text-[#131316]">التنفس وشد البطن: </strong>
             <span className="text-[#6B6B74]">
               {isAlt
-                ? 'شهيق عميق عند النزول أو الإطالة، وزفير محكوم عند الدفع أو السحب في أصعب نقطة.'
+                ? 'خد نفس عميق وإنت بتنزل أو بتشد، وطلّعه على هدوء وإنت بتدفع أو بتسحب في أصعب نقطة.'
                 : ar(guide.breathing)}
             </span>
           </div>
@@ -314,7 +314,7 @@ export default function ExerciseFormGuideModal({
             <span className="text-[#F0531B]">
               <Icon name="alert" />
             </span>
-            أخطاء شائعة احذر منها
+            أخطاء شائعة خد بالك منها
           </h4>
           <ul className="space-y-1.5">
             {currentMistakes.map((mistake, idx) => (
@@ -332,7 +332,7 @@ export default function ExerciseFormGuideModal({
             <Icon name="shield" />
           </span>
           <div className="text-[12px] leading-relaxed">
-            <strong className="text-[#131316]">نصيحة لتفادي الإصابة: </strong>
+            <strong className="text-[#131316]">نصيحة عشان تتجنب الإصابة: </strong>
             <span className="text-[#6B6B74]">{ar(currentSafetyNote)}</span>
           </div>
         </div>
@@ -368,7 +368,7 @@ export default function ExerciseFormGuideModal({
                       </span>
                       {isCurrent && (
                         <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-[#F0531B] text-white">
-                          معروض حالياً
+                          معروض دلوقتي
                         </span>
                       )}
                     </div>
