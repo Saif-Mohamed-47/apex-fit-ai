@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from . import models, schemas, auth
 from .database import get_db
-from . import clock
+from . import clock, notifications
 
 router = APIRouter(prefix="/auth", tags=["Supabase Auth"])
 
@@ -59,14 +59,21 @@ def create_supabase_profile(
         new_user.subscription_expires_at = clock.app_today() + timedelta(days=30)
 
     db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
+    # Flushed, not committed: the code and the coach's notice are written in the
+    # same transaction as the link, so a signup that fails halfway leaves
+    # neither a spent code nor a notice claiming someone joined.
+    db.flush()
 
     if invite is not None:
         # Spent on this person, in the same flow that linked them.
         invite.status = "used"
         invite.used_by_user_id = new_user.id
         invite.used_at = datetime.utcnow()
-        db.commit()
+        coach = db.query(models.User).filter(models.User.id == invite.coach_id).first()
+        if coach is not None:
+            db.add(notifications.trainee_joined_message(coach, new_user, invite.id))
+
+    db.commit()
+    db.refresh(new_user)
 
     return new_user

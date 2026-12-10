@@ -39,6 +39,7 @@ const REASON_LABEL: Record<string, string> = {
   meal_missing: 'مفيش أكل مسجل',
   workout_missing: 'مفيش تمرين مسجل',
   comeback: 'رجع بعد غياب',
+  trainee_joined: 'متدرب جديد انضم',
 };
 
 function reasonAr(message: Message): string {
@@ -54,6 +55,7 @@ const KIND_LABEL: Record<string, string> = {
   workout_missing: 'تنبيه تمرين',
   comeback: 'رجوع بعد غياب',
   coach_plan: 'خطة من الكوتش',
+  trainee_joined: 'متدرب جديد',
 };
 
 function clock(iso: string | null): string {

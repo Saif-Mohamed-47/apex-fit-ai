@@ -402,3 +402,112 @@ def test_a_coach_cannot_write_a_note_for_someone_elses_trainee():
     )
 
     assert res.status_code == 404
+
+
+def test_joining_with_a_code_leaves_the_coach_one_unread_notice():
+    """A coach should not have to refresh the roster to learn someone joined."""
+    coach, coach_token = create_test_coach("coach_notice@apex.fit")
+    make_invite(coach.id, code="COACH-NOTICE-01")
+    user, token = create_test_client("noticed@apex.fit")
+
+    res = client.post("/coach/join", json={"code": "COACH-NOTICE-01"},
+                      headers={"Authorization": f"Bearer {token}"})
+    assert res.status_code == 200
+
+    db = TestingSessionLocal()
+    notices = (
+        db.query(models.CoachMessage)
+        .filter(models.CoachMessage.user_id == coach.id)
+        .all()
+    )
+    db.close()
+
+    assert len(notices) == 1
+    notice = notices[0]
+    assert notice.kind == "trainee_joined"
+    assert notice.status == "sent"
+    # Unread is what the bell counts, so a sent-but-read notice would not show.
+    assert notice.read_at is None
+    assert "متدرب جديد انضم" in notice.body
+    assert "noticed@apex.fit" in notice.body
+
+    # And it is the coach's own feed that carries it.
+    feed = client.get("/notifications/", headers={"Authorization": f"Bearer {coach_token}"})
+    assert feed.status_code == 200
+    assert feed.json()["unread_count"] == 1
+    assert feed.json()["messages"][0]["body"] == notice.body
+
+
+def test_a_join_that_fails_leaves_no_notice():
+    coach, _ = create_test_coach("coach_no_notice@apex.fit")
+    user, token = create_test_client("nono@apex.fit")
+
+    res = client.post("/coach/join", json={"code": "COACH-NOPE-0001"},
+                      headers={"Authorization": f"Bearer {token}"})
+    assert res.status_code == 400
+
+    db = TestingSessionLocal()
+    count = (
+        db.query(models.CoachMessage)
+        .filter(models.CoachMessage.user_id == coach.id)
+        .count()
+    )
+    db.close()
+    assert count == 0
+
+
+def test_a_second_trainee_gets_their_own_notice():
+    """Two joins, two notices: one per code, never collapsed into one."""
+    coach, _ = create_test_coach("coach_two_notices@apex.fit")
+    make_invite(coach.id, code="COACH-NOTICE-02")
+    make_invite(coach.id, code="COACH-NOTICE-03")
+    first, first_token = create_test_client("notice_a@apex.fit")
+    second, second_token = create_test_client("notice_b@apex.fit")
+
+    assert client.post("/coach/join", json={"code": "COACH-NOTICE-02"},
+                       headers={"Authorization": f"Bearer {first_token}"}).status_code == 200
+    assert client.post("/coach/join", json={"code": "COACH-NOTICE-03"},
+                       headers={"Authorization": f"Bearer {second_token}"}).status_code == 200
+
+    db = TestingSessionLocal()
+    bodies = [
+        row.body
+        for row in db.query(models.CoachMessage)
+        .filter(models.CoachMessage.user_id == coach.id)
+        .all()
+    ]
+    db.close()
+    assert len(bodies) == 2
+    assert any("notice_a@apex.fit" in body for body in bodies)
+    assert any("notice_b@apex.fit" in body for body in bodies)
+
+
+def test_signing_up_with_a_code_notifies_the_coach():
+    coach, _ = create_test_coach("coach_signup_notice@apex.fit")
+    make_invite(coach.id, code="COACH-SIGNUP-01")
+
+    signup = client.post("/users/", json={
+        "email": "signup_notice@apex.fit",
+        "password": "TraineePass123!",
+        "age": 25,
+        "weight_kg": 75.0,
+        "height_cm": 175.0,
+        "gender": "male",
+        "goal": "lose_fat",
+        "activity_level": "moderate",
+        "training_experience_months": 12,
+        "days_per_week": 4,
+        "coach_invite_code": "COACH-SIGNUP-01",
+    })
+    assert signup.status_code == 200
+    assert signup.json()["coach_id"] == coach.id
+
+    db = TestingSessionLocal()
+    notice = (
+        db.query(models.CoachMessage)
+        .filter(models.CoachMessage.user_id == coach.id)
+        .one()
+    )
+    db.close()
+    assert notice.kind == "trainee_joined"
+    assert "signup_notice@apex.fit" in notice.body

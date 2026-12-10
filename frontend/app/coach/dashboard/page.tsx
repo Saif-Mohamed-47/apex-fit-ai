@@ -62,6 +62,15 @@ interface ClientDetail {
   } | null;
 }
 
+interface InviteRow {
+  id: number;
+  code: string;
+  status: string; // unused / used / revoked
+  created_at?: string | null;
+  used_at?: string | null;
+  used_by_email?: string | null;
+}
+
 const shortDate = (iso: string) => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
@@ -101,7 +110,14 @@ export default function CoachDashboardPage() {
   // A roster that failed to load leaves the screen empty and unexplained; this
   // keeps the failure visible and puts sign-out next to it.
   const [rosterError, setRosterError] = useState(false);
-  const [inviteCode, setInviteCode] = useState<string>('');
+  // One code per trainee: the coach's own codes, newest first.
+  const [invites, setInvites] = useState<InviteRow[]>([]);
+  const [invitesLoading, setInvitesLoading] = useState(false);
+  const [newInvite, setNewInvite] = useState<InviteRow | null>(null);
+  const [mintingInvite, setMintingInvite] = useState(false);
+  const [revokingId, setRevokingId] = useState<number | null>(null);
+  // What the bell counts. A trainee joining lands here as unread.
+  const [unreadCount, setUnreadCount] = useState(0);
   const [isCoachActive, setIsCoachActive] = useState<boolean>(false);
   const [coachGender, setCoachGender] = useState<'male' | 'female'>('male');
   const [coachBio, setCoachBio] = useState<string>('');
@@ -246,18 +262,15 @@ export default function CoachDashboardPage() {
         console.warn('Could not load coach profile:', e);
       }
 
-      // 2. Fetch Invite Code & License Status
+      // 2. The bell: what the coach has not read yet.
       try {
-        const codeRes = await fetch('/api/coach/invite-code');
-        if (codeRes.ok) {
-          const data = await codeRes.json();
-          setInviteCode(data.invite_code || '');
-          if (data.is_active !== undefined) {
-            setIsCoachActive(!!data.is_active);
-          }
+        const bellRes = await fetch('/api/notifications');
+        if (bellRes.ok) {
+          const data = await bellRes.json();
+          setUnreadCount(Number(data.unread_count) || 0);
         }
       } catch (e) {
-        console.warn('Error fetching invite code:', e);
+        console.warn('Could not load notifications:', e);
       }
 
       // 3. Fetch Clients Roster
@@ -298,14 +311,76 @@ export default function CoachDashboardPage() {
     }
   }, []);
 
-  const handleCopyInviteCode = () => {
-    if (!inviteCode) {
-      toast.error('فعّل اشتراك المدرب الأول عشان تقدر تصدر كود المتدربين.');
-      return;
+  const copyText = async (text: string, done: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(done);
+    } catch {
+      toast.error('مش قادر أنسخ، اكتبه بإيدك.');
     }
-    navigator.clipboard.writeText(inviteCode);
-    toast.success(`تم نسخ كود الدعوة: ${inviteCode}`);
   };
+
+  const loadInvites = async () => {
+    setInvitesLoading(true);
+    try {
+      const res = await fetch('/api/coach/invites');
+      if (res.ok) {
+        setInvites(await res.json());
+      }
+    } catch {
+      toast.error('مش قادر أجيب أكواد الدعوة دلوقتي.');
+    } finally {
+      setInvitesLoading(false);
+    }
+  };
+
+  const openInviteModal = () => {
+    setAddClientModal(true);
+    queueMicrotask(() => loadInvites());
+  };
+
+  const mintInvite = async () => {
+    setMintingInvite(true);
+    try {
+      const res = await fetch('/api/coach/invites', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || 'مش قادر أصدر كود دلوقتي.');
+      }
+      setNewInvite(data);
+      setInvites((prev) => [data, ...prev]);
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أصدر كود دلوقتي.'));
+    } finally {
+      setMintingInvite(false);
+    }
+  };
+
+  const revokeInvite = async (id: number) => {
+    setRevokingId(id);
+    try {
+      const res = await fetch(`/api/coach/invites/${id}/revoke`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || 'مش قادر ألغي الكود.');
+      }
+      setInvites((prev) =>
+        prev.map((row) => (row.id === id ? { ...row, status: data.status || 'revoked' } : row))
+      );
+      setNewInvite((prev) => (prev && prev.id === id ? null : prev));
+      toast.success('الكود اتلغى ومش هيربط حد.');
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر ألغي الكود.'));
+    } finally {
+      setRevokingId(null);
+    }
+  };
+
+  const inviteMessage = (code: string) =>
+    `أهلاً! كود الدعوة بتاعك في أبيكس فيت: ${code}. اكتبه في خانة «كود دعوة الكابتن» وأنت بتعمل الحساب، وهتلاقيني مدربك على طول.`;
+
+  const inviteStatusAr = (status: string) =>
+    status === 'used' ? 'اتستخدم' : status === 'revoked' ? 'ملغي' : 'متاح';
 
   const handleActivateCoachLicense = async () => {
     setActivatingLicense(true);
@@ -325,11 +400,9 @@ export default function CoachDashboardPage() {
         throw new Error(data.error || 'تفعيل رخصة المدرب مش متاح دلوقتي.');
       }
 
-      const data = await res.json();
       setIsCoachActive(true);
-      setInviteCode(data.invite_code);
       setActivationModal(false);
-      toast.success('تم تفعيل رخصة المدرب وإصدار كود المتدربين');
+      toast.success('تم تفعيل رخصة المدرب');
       fetchCoachData();
     } catch (err) {
       toast.error(errorMessage(err, 'حصلت مشكلة وإحنا بنفعّل الرخصة'));
@@ -565,19 +638,18 @@ export default function CoachDashboardPage() {
 
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
             {isCoachActive ? (
-              <div className="flex items-center gap-2 rounded-xl bg-[#F4F4F5] border border-[#E9E9EB] px-3 py-2">
-                <span className="hidden sm:inline text-[10.5px] font-bold text-[#6B6B74] whitespace-nowrap shrink-0">كود المتدربين</span>
-                <span className="font-mono text-[13px] font-black text-[#131316] tracking-wider select-all whitespace-nowrap shrink-0">{inviteCode || '—'}</span>
-                <button
-                  type="button"
-                  onClick={handleCopyInviteCode}
-                  aria-label="نسخ الكود"
-                  title="نسخ الكود"
-                  className="w-7 h-7 rounded-lg bg-white border border-[#E9E9EB] text-[#F0531B] flex items-center justify-center hover:border-[#F0531B]/40 transition-colors shrink-0"
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>
-                </button>
-              </div>
+              <Link
+                href="/dashboard/notifications"
+                className="dash-bell"
+                aria-label="الإشعارات"
+                title="الإشعارات"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
+                  <path d="M13.7 20a2 2 0 0 1-3.4 0" />
+                </svg>
+                {unreadCount > 0 && <b>{unreadCount}</b>}
+              </Link>
             ) : (
               <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#FFF0E9] border border-[#F0531B]/20 px-3 py-2">
                 <div>
@@ -628,6 +700,11 @@ export default function CoachDashboardPage() {
               }`}
             >
               {tab.label}
+              {tab.id === 'clients' && unreadCount > 0 && (
+                <span className="ms-1.5 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full bg-[#F0531B] text-white text-[10px] font-black align-middle">
+                  {unreadCount}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -646,7 +723,7 @@ export default function CoachDashboardPage() {
               />
               <button
                 type="button"
-                onClick={() => setAddClientModal(true)}
+                onClick={openInviteModal}
                 className="shrink-0 h-11 px-4 rounded-xl font-bold text-[12px] text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors whitespace-nowrap"
               >
                 <span className="hidden sm:inline">إضافة متدرب</span>
@@ -669,10 +746,10 @@ export default function CoachDashboardPage() {
               <div className="bg-[#F4F4F5] backdrop-blur-2xl border border-[#E9E9EB] rounded-3xl p-12 text-center text-[#6B6B74] space-y-4 shadow-2xl">
                 <p className="text-2xl font-black text-[#131316]">مفيش متدربين مرتبطين بيك لسه</p>
                 <p className="text-xs sm:text-sm max-w-md mx-auto text-[#6B6B74] leading-relaxed">
-                  ابعت كود الدعوة <span className="text-[#F0531B] font-mono font-bold bg-[#FFF0E9] px-2 py-0.5 rounded border border-[#F0531B]/30">{inviteCode || 'كود غير مفعل'}</span> للمتدرب وهو بيسجل، أو اضغط <strong className="text-[#131316]">إضافة متدرب بالإيميل</strong> ونربطه بيك على طول.
+                  اصدر كود لمتدرب واحد من زر <strong className="text-[#131316]">إضافة متدرب</strong>: هتلاقي كود ورسالة جاهزة تبعتها له. المتدرب يكتبه وقت إنشاء الحساب أو من صفحته بعد كده، وأول ما يكتبه هيتضاف هنا على طول.
                 </p>
                 <button
-                  onClick={() => setAddClientModal(true)}
+                  onClick={openInviteModal}
                   className="px-5 py-2.5 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#131316] font-bold text-xs rounded-xl  mt-2 inline-flex items-center gap-1.5"
                 >
                   <span>إضافة أول متدرب</span>
@@ -934,7 +1011,7 @@ export default function CoachDashboardPage() {
                   </h3>
                   <p className="text-xs text-[#6B6B74] mt-1">
                     {isCoachActive 
-                      ? 'كود المتدربين الخاص بك مفعل عالمياً ويسمح بربط عدد غير محدود من اللاعبين.' 
+                      ? 'رخصتك شغالة. كل كود بتصدره بيربط متدرب واحد بس، وتقدر تلغيه طول ما محدش استخدمه.' 
                       : 'الكود مقفول دلوقتي. رخصة المدرب (399 ج.م/شهر) هتفتح لما الدفع يتاح، وحسابك مش هيتغير دلوقتي.'}
                   </p>
                 </div>
@@ -942,22 +1019,22 @@ export default function CoachDashboardPage() {
 
               {isCoachActive ? (
                 <div className="p-5 bg-[#F4F4F5] border border-[#E9E9EB] rounded-2xl space-y-4">
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <p className="text-xs text-[#6B6B74]">كود الدعوة بتاعك:</p>
-                      <p className="text-3xl font-black font-mono text-[#F0531B] mt-1">{inviteCode}</p>
+                      <p className="text-xs text-[#6B6B74]">أكواد الدعوة</p>
+                      <p className="text-2xl font-black text-[#F0531B] mt-1">
+                        {invites.filter((row) => row.status === 'unused').length} كود متاح
+                      </p>
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={handleCopyInviteCode}
-                        className="px-5 py-2.5 bg-white border border-[#E9E9EB] hover:border-[#F0531B]/40 text-[#131316] font-bold rounded-xl text-xs transition-colors"
-                      >
-                        نسخ الكود
-                      </button>
-                    </div>
+                    <button
+                      onClick={openInviteModal}
+                      className="px-5 py-2.5 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold rounded-xl text-xs transition-colors"
+                    >
+                      إضافة متدرب
+                    </button>
                   </div>
                   <p className="text-[11px] text-[#6B6B74] border-t border-[#E9E9EB] pt-3 leading-relaxed">
-                    المتدرب بيكتب الكود ده وهو بيعمل حسابه في خانة (كود دعوة الكابتن)، وأول ما يعمله هيظهر في لوحتك على طول وتقدر تعدّل أكله وتمرينه.
+                    كل كود لمتدرب واحد. المتدرب بيكتبه وهو بيعمل حسابه في خانة (كود دعوة الكابتن) أو من صفحته بعد كده، وأول ما يكتبه هيظهر في لوحتك على طول وتقدر تعدّل أكله وتمرينه.
                   </p>
                 </div>
               ) : (
@@ -1066,29 +1143,90 @@ export default function CoachDashboardPage() {
 
       {addClientModal && (
         <div className="fixed inset-0 bg-black/45 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl">
+          <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-[#E9E9EB]">
-              <h3 className="text-lg font-black text-[#131316] flex items-center gap-2">
-                <span>إضافة متدرب لقائمتك</span>
-              </h3>
-              <button onClick={() => setAddClientModal(false)} className="text-[#6B6B74] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+              <h3 className="text-lg font-black text-[#131316]">إضافة متدرب</h3>
+              <button onClick={() => setAddClientModal(false)} aria-label="إغلاق" className="text-[#6B6B74] hover:text-[#131316] font-bold text-lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
 
-            <div className="space-y-3">
-              <p className="text-xs text-[#6B6B74] leading-relaxed">
-                المتدرب هو اللي يضيف نفسه بكودك، مش انت اللي تضيفه. ابعتله الكود ده وهو يكتبه وقت إنشاء الحساب
-                (خانة كود دعوة الكوتش) أو من بياناته بعد التسجيل.
-              </p>
-              <div className="p-3 bg-[#FFF0E9] rounded-xl text-center font-mono text-lg font-black text-[#131316] border border-[#F0531B]/20 tracking-widest select-all">
-                {inviteCode || 'لسه مفيش كود — فعّل رخصة المدرب الأول'}
+            <p className="text-xs text-[#6B6B74] leading-relaxed">
+              كل كود بيربط متدرب واحد بس. اصدر كود، ابعتله الرسالة الجاهزة، وهو يكتبه في خانة «كود دعوة الكابتن» وقت التسجيل أو من صفحته بعد كده.
+            </p>
+
+            {!isCoachActive ? (
+              <div className="rounded-2xl bg-[#FFF0E9] border border-[#F0531B]/20 px-3.5 py-3 space-y-1.5">
+                <p className="text-[12px] font-bold text-[#131316]">إصدار الأكواد محتاج رخصة مدرب مفعّلة</p>
+                <p className="text-[11px] text-[#6B6B74] leading-relaxed">الدفع لسه مش متاح، ولما يفتح هتقدر تصدر أكواد لمتدربينك.</p>
               </div>
+            ) : newInvite ? (
+              <div className="rounded-2xl bg-[#FFF0E9] border border-[#F0531B]/25 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold text-[#6B6B74]">الكود الجديد — لمتدرب واحد</p>
+                  <span className="text-[10px] font-bold text-[#F0531B]">{inviteStatusAr(newInvite.status)}</span>
+                </div>
+                <p className="font-mono text-xl font-black text-[#131316] tracking-widest text-center select-all">{newInvite.code}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" onClick={() => copyText(newInvite.code, 'اتنسخ الكود')} className="py-2.5 rounded-xl bg-white border border-[#E9E9EB] text-[#131316] font-bold text-[11.5px]">نسخ الكود</button>
+                  <button type="button" onClick={() => copyText(inviteMessage(newInvite.code), 'اتنسخت الرسالة الجاهزة')} className="py-2.5 rounded-xl bg-[#F0531B] hover:bg-[#d94815] text-white font-bold text-[11.5px]">نسخ الرسالة الجاهزة</button>
+                </div>
+                <p className="rounded-xl bg-white border border-[#E9E9EB] px-3 py-2.5 text-[11.5px] leading-[1.9] text-[#131316]">{inviteMessage(newInvite.code)}</p>
+                <button type="button" onClick={mintInvite} disabled={mintingInvite} className="w-full py-2 rounded-xl text-[11px] font-bold text-[#6B6B74] hover:text-[#131316] disabled:opacity-60">
+                  {mintingInvite ? 'بصدر...' : 'اصدر كود تاني'}
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={handleCopyInviteCode}
-                className="w-full py-3 bg-[#F4F4F5] hover:bg-[#E9E9EB] text-[#131316] font-black text-xs rounded-xl transition-colors"
+                onClick={mintInvite}
+                disabled={mintingInvite}
+                className="w-full py-3.5 rounded-xl bg-[#F0531B] hover:bg-[#d94815] text-white font-black text-[12.5px] disabled:opacity-60"
               >
-                نسخ الكود
+                {mintingInvite ? 'بصدر الكود...' : 'اصدر كود لمتدرب جديد'}
               </button>
+            )}
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-[12px] font-black text-[#131316]">أكوادك</p>
+                {invitesLoading && <span className="text-[10.5px] text-[#6B6B74]">بنجيب...</span>}
+              </div>
+              {invites.length === 0 ? (
+                <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
+                  {invitesLoading ? 'لحظة...' : 'لسه مفيش أكواد. أول كود هتعمله هيظهر هنا مع مين استخدمه وإمتى.'}
+                </p>
+              ) : (
+                <ul className="space-y-2 max-h-64 overflow-y-auto">
+                  {invites.map((row) => (
+                    <li key={row.id} className="rounded-xl border border-[#E9E9EB] px-3 py-2.5 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[12px] font-black text-[#131316] tracking-wider select-all">{row.code}</span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${row.status === 'unused' ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-[#F4F4F5] text-[#6B6B74]'}`}>
+                          {inviteStatusAr(row.status)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[10.5px] text-[#6B6B74]">
+                        <span className="truncate">
+                          {row.status === 'used' && row.used_by_email
+                            ? `${row.used_by_email}${row.used_at ? ' · ' + shortDate(row.used_at) : ''}`
+                            : row.created_at
+                              ? `اتعمل ${shortDate(row.created_at)}`
+                              : ''}
+                        </span>
+                        {row.status === 'unused' ? (
+                          <button
+                            type="button"
+                            onClick={() => revokeInvite(row.id)}
+                            disabled={revokingId === row.id}
+                            className="shrink-0 text-[#F0531B] font-bold hover:underline disabled:opacity-60"
+                          >
+                            {revokingId === row.id ? '...' : 'إلغاء'}
+                          </button>
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </div>

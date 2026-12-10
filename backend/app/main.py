@@ -99,14 +99,20 @@ def create_user(request: Request, user: schemas.UserCreate, db: Session = Depend
 
     new_user = models.User(email=user.email, password_hash=hashed_password, **user_data)
     db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
+    # Flushed, not committed: the code and the coach's notice belong to the same
+    # transaction as the link, so a failed signup leaves neither behind.
+    db.flush()
 
     if invite is not None:
         invite.status = "used"
         invite.used_by_user_id = new_user.id
         invite.used_at = datetime.utcnow()
-        db.commit()
+        coach = db.query(models.User).filter(models.User.id == invite.coach_id).first()
+        if coach is not None:
+            db.add(notifications.trainee_joined_message(coach, new_user, invite.id))
+
+    db.commit()
+    db.refresh(new_user)
 
     return new_user
 

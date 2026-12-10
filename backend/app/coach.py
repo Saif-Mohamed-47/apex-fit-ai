@@ -208,6 +208,9 @@ def join_coach(
     current_user.coach_id = coach.id
     current_user.coach_joined_date = clock.app_today()
     current_user.subscription_expires_at = clock.app_today() + timedelta(days=30)
+    # The coach hears about it in the same transaction that links the trainee,
+    # so a link that fails leaves no notice saying someone joined.
+    db.add(notifications.trainee_joined_message(coach, current_user, invite.id))
     db.commit()
     db.refresh(current_user)
 

@@ -80,6 +80,34 @@ STATUS_PENDING = "pending"
 STATUS_SENT = "sent"
 STATUS_CANCELLED = "cancelled"
 
+
+def trainee_joined_message(
+    coach: models.User, trainee: models.User, invite_id: int
+) -> models.CoachMessage:
+    """The coach's notice that one of their codes just brought someone in.
+
+    Built here so the row is shaped like everything else the bell shows: sent,
+    dated today, unread. The caller adds it to the same transaction that links
+    the trainee, so a join that rolls back leaves no notice claiming it
+    happened. The code's id keys it, so two trainees never collapse into one.
+    """
+    name = (trainee.full_name or "").strip() or trainee.email
+    now = datetime.utcnow()
+    return models.CoachMessage(
+        user_id=coach.id,
+        kind="trainee_joined",
+        status=STATUS_SENT,
+        body=f"متدرب جديد انضم: {name}",
+        reason="trainee_joined",
+        data=json.dumps(
+            {"trainee_id": trainee.id, "invite_id": invite_id}, ensure_ascii=False
+        ),
+        for_date=clock.app_today(),
+        scheduled_for=now,
+        sent_at=now,
+        dedupe_key=f"trainee_joined:{invite_id}",
+    )
+
 CANCEL_EXPIRED = "expired"
 CANCEL_DAILY_LIMIT = "daily_limit"
 CANCEL_OPTED_OUT = "opted_out"
