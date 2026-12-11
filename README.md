@@ -2,6 +2,13 @@
 
 Apex Fit AI is an AI-powered fitness coaching web application designed to help users reach their fitness goals efficiently. It offers personalized workout split recommendations (Full Body, PPL, Arnold Split) tailored to user experience, nutrition/macro calculations, adaptive progressive overload tracking, and an intelligent SSE streaming AI chat coach.
 
+## 👀 See it working
+
+- [`examples/screenshots/`](examples/screenshots): the app running locally, captured as it renders: the dashboard, the workout plan, and the AI coach answering a real question.
+- [`examples/eval/`](examples/eval): one run of the coach evaluation harness as a table, with the raw JSON beside it.
+
+*The screens come from a local run with a demo account on SQLite. Sign-up needs a Supabase project and the coach chat needs Ollama or a Gemini key; [`examples/README.md`](examples/README.md) records exactly how the run was set up and what is not shown.*
+
 ---
 
 ## Tech Stack
