@@ -104,6 +104,9 @@ export async function authenticatedFetch(path: string, options: RequestInit = {}
 export async function backendError(res: Response, fallback: string) {
   const data = await res.json().catch(() => null);
   const detail = data?.detail ?? data?.error;
-  const message = typeof detail === 'string' && detail.trim() ? detail : fallback;
+  // The backend's own message is used when it is Arabic; a framework default
+  // ("Not authenticated") is English and means nothing to the person reading it.
+  const isArabic = typeof detail === 'string' && /[\u0600-\u06FF]/.test(detail);
+  const message = isArabic ? (detail as string) : fallback;
   return Response.json({ error: message }, { status: res.status });
 }
