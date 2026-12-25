@@ -811,7 +811,7 @@ export default function CoachDashboardPage() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className={`grid grid-cols-1 gap-6 ${filteredClients.length > 1 ? 'md:grid-cols-2' : 'mx-auto w-full max-w-2xl'}`}>
                 {filteredClients.map((client) => {
                   const remainingDays = getRemainingDays(client.subscription_expires_at);
                   const isExpired = remainingDays <= 0;

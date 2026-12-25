@@ -114,7 +114,7 @@ export default function CoachAnalyticsPage() {
         )}
 
         {!loading && data && data.clients.length > 0 && (
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className={`mt-4 grid gap-3 ${data.clients.length > 1 ? 'md:grid-cols-2' : 'mx-auto w-full max-w-xl'}`}>
             {data.clients.map((client) => {
               const change = client.weight.change_kg;
               const trained = client.workouts.days_trained;
