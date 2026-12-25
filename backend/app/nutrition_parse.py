@@ -139,6 +139,22 @@ def _numbers_in(tokens: Sequence[str], half_starts_item: bool = False) -> Tuple[
     return amount, vague
 
 
+def _has_amount_word(tokens: Sequence[str]) -> bool:
+    """True when the words themselves carry the amount ("نص فرخة", "2 بيضة")."""
+    for raw in tokens:
+        token = raw[1:] if raw.startswith("و") and len(raw) > 1 else raw
+        if token in NUMBER_WORDS or token in FRACTION_WORDS or raw in NUMBER_WORDS or raw in FRACTION_WORDS:
+            return True
+        if re.fullmatch(r"\d+(?:\.\d+)?", token):
+            return True
+    return False
+
+
+def _is_joiner(token: str) -> bool:
+    """True for the "and" that starts a new food: "ونص", "و100", or a bare "و"."""
+    return token == "و" or (token.startswith("و") and len(token) > 1)
+
+
 def _unit_index(food: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
     """Normalized names and aliases of a food's own units, plus the generic ones."""
     index: Dict[str, Dict[str, Any]] = {}
@@ -239,7 +255,9 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     matches.sort(key=lambda item: item[0])
 
     # A gap between two foods is split at the first "و": what follows the و is a
-    # new item ("كشري ونص فرخة" is one plate of koshari plus half a chicken).
+    # new item ("كشري ونص فرخة" is one plate of koshari plus half a chicken). The
+    # و arrives glued to the next word ("ونص") or on its own ("و 100 جرام"), and
+    # both spellings are the same sentence.
     own_tokens: List[List[str]] = [[] for _ in matches]
     new_item_tokens: List[List[str]] = [[] for _ in matches]
     for position, (start_index, end_index, _food, _exact) in enumerate(matches):
@@ -249,7 +267,7 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
             own_tokens[position].extend(gap_before)
         else:
             split_at = next(
-                (index for index, token in enumerate(gap_before) if token.startswith("و") and len(token) > 1),
+                (index for index, token in enumerate(gap_before) if _is_joiner(token)),
                 len(gap_before),
             )
             own_tokens[position - 1].extend(gap_before[:split_at])
@@ -261,7 +279,7 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
             own_tokens[position].extend(gap_after)
         else:
             split_at = next(
-                (index for index, token in enumerate(gap_after) if token.startswith("و") and len(token) > 1),
+                (index for index, token in enumerate(gap_after) if _is_joiner(token)),
                 len(gap_after),
             )
             own_tokens[position].extend(gap_after[:split_at])
@@ -271,7 +289,7 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     for position, (start_index, end_index, food, exact) in enumerate(matches):
         tokens_for_food = new_item_tokens[position] + own_tokens[position]
 
-        unit, _unit_phrase = _match_unit(tokens_for_food, food)
+        unit, unit_phrase = _match_unit(tokens_for_food, food)
         dual = any(
             token in DUAL_UNITS and DUAL_UNITS[token] == normalize((unit or {}).get("name_ar", "")).split()[:1][0]
             for token in tokens_for_food
@@ -283,6 +301,10 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
         if quantity is None and dual:
             quantity = 2.0
         if quantity is None:
+            quantity = 1.0
+        # "نص فرخة" is a portion whose own name already says half: counting the
+        # half again would log 112 grams of a 225-gram portion.
+        if unit is not None and unit_phrase and _has_amount_word(unit_phrase.split()):
             quantity = 1.0
         vague = vague_new or vague_own
 

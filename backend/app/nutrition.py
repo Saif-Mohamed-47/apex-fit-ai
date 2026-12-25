@@ -300,8 +300,8 @@ def calculate_macros(
     elif fat_g > fat_ceiling_g:
         fat_g = fat_ceiling_g
         notes.append(
-            f"الدهون عند أقصى حد ({round(fat_ceiling_g)} جم) عشان سعراتك محدودة. "
-            "لو عايز دسم أكتر، قلّل من حاجة تانية."
+            f"الدهون وصلت لأقصى حد ({round(fat_ceiling_g)} جم) لأن السقف بيتحسب على وزنك. "
+            "لو عايز دسم أكتر، قلّل من الكاربوهيدرات."
         )
 
     # --- carbs, and the floors that defend them ---------------------------

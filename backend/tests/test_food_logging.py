@@ -486,3 +486,36 @@ def test_a_kilo_is_a_thousand_grams():
     item = result["items"][0]
     assert item["unit"] == "كيلو"
     assert item["grams"] == 500.0
+
+
+def _seed_foods_for_parse():
+    foods = load_seed()
+    for index, food in enumerate(foods):
+        food["id"] = index + 1
+    return foods
+
+
+def test_a_space_after_the_and_does_not_steal_the_next_amount():
+    """"200 جرام فراخ و 100 جرام رز" is two weighed foods, not 100 grams and a plate."""
+    result = parse_text("200 جرام فراخ و 100 جرام رز", _seed_foods_for_parse())
+
+    grams = {item["food"]: item["grams"] for item in result["items"]}
+    assert grams["صدر فرخة"] == 200.0
+    assert grams["رز ابيض"] == 100.0
+
+
+def test_a_portion_that_names_its_own_half_is_not_halved_again():
+    """"نص فرخة" is a 225-gram portion; it must not come out as 112 grams."""
+    result = parse_text("طبق كشري و نص فرخة", _seed_foods_for_parse())
+
+    chicken = next(item for item in result["items"] if "فرخة" in item["food"])
+    assert chicken["grams"] == 225.0
+
+
+def test_three_weighed_items_stay_three_weighed_items():
+    result = parse_text("200 جرام فراخ و 100 جرام رز و 2 بيضة", _seed_foods_for_parse())
+
+    grams = {item["food"]: item["grams"] for item in result["items"]}
+    assert grams["صدر فرخة"] == 200.0
+    assert grams["رز ابيض"] == 100.0
+    assert grams["بيضة مسلوقة"] == 100.0

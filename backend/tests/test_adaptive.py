@@ -103,7 +103,8 @@ def test_adaptive_bodyweight_exercise(db_session):
     rec = adaptive.get_adaptive_recommendation(user_id=1, exercise_name="Pull-Ups", db=db_session)
     assert rec["has_history"] is True
     assert rec["recommended_weight_kg"] == 0
-    assert "reps" in rec["reasoning"].lower()
+    # The coaching sentence is shown in the dashboard, so it is Arabic.
+    assert "تكرارات" in rec["reasoning"]
 
 def test_adaptive_out_of_order_timestamps(db_session):
     # Insert Set 3 first, then Set 1, then Set 2 (out of chronological/set order)

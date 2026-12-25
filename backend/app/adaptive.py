@@ -116,8 +116,8 @@ def get_adaptive_recommendation(user_id: int, exercise_name: str, db: Session) -
             return {
                 "recommended_weight_kg": latest_weight,
                 "reasoning": (
-                    f"You didn't hit {target_reps} reps on every set last session "
-                    f"(missed: {', '.join(missed)}). Stay at {latest_weight}kg and add reps first."
+                    f"مكملتش {target_reps} تكرار في كل مجموعة آخر مرة "
+                    f"(اللي فات: {', '.join(missed)}). فضل على {latest_weight} كجم وزوّد تكرارات الأول."
                 ),
                 "has_history": True,
                 "target_reps": target_reps,
@@ -127,14 +127,14 @@ def get_adaptive_recommendation(user_id: int, exercise_name: str, db: Session) -
         new_weight = latest_weight + increment
         return {
             "recommended_weight_kg": round(new_weight, 2),
-            "reasoning": f"You crushed the last session! Increasing weight by {increment}kg.",
+            "reasoning": f"أداءك كان قوي آخر مرة! بنزوّد الوزن {increment} كجم.",
             "has_history": True,
             "target_reps": target_reps,
         }
     else:
         return {
             "recommended_weight_kg": 0,
-            "reasoning": "Bodyweight exercise. Focus on adding more reps this session.",
+            "reasoning": "تمرين بوزن الجسم. ركّز على زيادة التكرارات النهاردة.",
             "has_history": True,
             "target_reps": target_reps,
         }

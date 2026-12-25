@@ -1,4 +1,8 @@
 from fastapi import FastAPI, Depends, HTTPException, status, Query, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+import re
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
@@ -34,6 +38,70 @@ models.Base.metadata.create_all(bind=engine)
 ensure_seeded()
 
 app = FastAPI()
+
+# The screens are Arabic. Pydantic's own messages are English sentences about
+# field names, and they were reaching the user as-is, so every refused request
+# answers with one Arabic sentence naming the field and what it needs.
+FIELD_LABELS_AR = {
+    "age": "السن",
+    "weight_kg": "الوزن",
+    "height_cm": "الطول",
+    "gender": "النوع",
+    "goal": "الهدف",
+    "activity_level": "مستوى النشاط",
+    "lifestyle_activity": "النشاط اليومي",
+    "session_minutes": "مدة الجلسة",
+    "training_experience_months": "شهور الخبرة في التمرين",
+    "days_per_week": "أيام التمرين في الأسبوع",
+    "email": "الإيميل",
+    "password": "كلمة المرور",
+    "full_name": "الاسم",
+    "phone_number": "رقم الموبايل",
+    "sleep_hours": "ساعات النوم",
+    "energy_rating": "تقييم الطاقة",
+    "soreness_rating": "تقييم شد العضلات",
+    "actual_weight_kg": "الوزن المستخدم",
+    "target_weight_kg": "الوزن المستهدف",
+    "actual_reps": "عدد التكرارات",
+    "target_reps": "التكرارات المستهدفة",
+    "set_number": "رقم المجموعة",
+    "exercise_name": "اسم التمرين",
+    "difficulty_rating": "تقييم صعوبة المجموعة",
+    "code": "الكود",
+    "message": "الرسالة",
+    "items": "الأكل",
+    "text": "النص",
+}
+
+
+def _arabic_validation_message(error: dict) -> str:
+    location = [str(part) for part in error.get("loc", ()) if part != "body"]
+    field = location[-1] if location else ""
+    label = FIELD_LABELS_AR.get(field, field or "البيانات")
+    message = str(error.get("msg", ""))
+    kind = str(error.get("type", ""))
+
+    between = re.search(r"between (-?[\d.]+) and (-?[\d.]+)", message)
+    if between:
+        return f"{label} لازم يكون بين {between.group(1)} و {between.group(2)}."
+    if kind == "missing":
+        return f"{label} مطلوب."
+    if "valid number" in message or "valid integer" in message or kind.startswith(("int", "float")):
+        return f"{label} لازم يكون رقم."
+    if kind.startswith("enum") or "one of" in message:
+        return f"{label} مش من القيم المسموح بيها."
+    return f"{label}: القيمة دي مش مقبولة."
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_in_arabic(request: Request, exc: RequestValidationError):
+    errors = exc.errors()
+    first = errors[0] if errors else {}
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        # errors carries the raised ValueError objects in ctx, which are not JSON.
+        content={"detail": _arabic_validation_message(first), "errors": jsonable_encoder(errors)},
+    )
 
 app.include_router(coach.router)
 app.include_router(coach_billing.router)
