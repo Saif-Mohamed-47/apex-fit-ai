@@ -235,9 +235,9 @@ export default function ExportPlanPdfButton({
                               <p className="text-[10.5px] text-[#6B6B74] mt-0.5">
                                 {setsRepsAr(ex.sets_reps)} · {muscleAr(ex.target_muscle)}
                               </p>
-                              {ex.alternative && arabicOnly(ex.alternative) && (
+                              {ex.alternative && (arabicOnly(ex.alternative) || ex.alternative) && (
                                 <p className="text-[10.5px] text-[#6B6B74] mt-0.5">
-                                  <span className="font-bold text-[#131316]">بديل:</span> {arabicOnly(ex.alternative)}
+                                  <span className="font-bold text-[#131316]">بديل:</span> {arabicOnly(ex.alternative) || ex.alternative}
                                 </p>
                               )}
                             </div>

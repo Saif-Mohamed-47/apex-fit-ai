@@ -153,3 +153,23 @@ def test_checkout_grants_nothing_and_keeps_the_quota():
     assert updated.subscription_tier == "free"
     assert updated.ai_messages_today == 5
     db.close()
+
+
+def test_a_coach_without_an_active_licence_keeps_the_free_quota():
+    """The role alone is not what unlocks unlimited chat: the licence is."""
+    from app import main as main_module
+
+    _user, _token = create_user(email="coach-no-licence@apex.fit")
+    db = TestingSessionLocal()
+    coach = db.query(models.User).filter(models.User.email == "coach-no-licence@apex.fit").first()
+    coach.role = "coach"
+    coach.is_coach_active = False
+    db.commit()
+    db.refresh(coach)
+    assert main_module._has_unlimited_ai(coach) is False
+
+    coach.is_coach_active = True
+    db.commit()
+    db.refresh(coach)
+    assert main_module._has_unlimited_ai(coach) is True
+    db.close()

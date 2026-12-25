@@ -442,3 +442,47 @@ def test_an_edited_quantity_keeps_the_screen_and_the_meal_in_step():
 
     assert body["logged"][0]["kcal"] == pytest.approx(shown_row, abs=0.1)
     assert body["day_totals"]["kcal"] == int(round(shown_row))
+
+
+def test_a_weight_unit_is_accepted_for_a_food_that_has_portions():
+    """The parser reads "200 جرام فراخ", so logging it cannot refuse the meal."""
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    parsed = client.post("/nutrition/parse", json={"text": "200 جرام فراخ"}, headers=headers).json()
+    item = parsed["items"][0]
+    assert item["unit"] == "جرام"
+    assert item["grams"] == 200.0
+
+    logged = client.post("/nutrition/log", json={"items": [
+        {"food_id": item["food_id"], "quantity": item["quantity"], "unit": item["unit"]},
+    ], "text": "200 جرام فراخ"}, headers=headers)
+
+    assert logged.status_code == 200
+    assert logged.json()["logged"][0]["grams"] == 200.0
+
+
+def test_a_bare_large_number_is_grams_not_portions():
+    """"200 رز" is 200 grams of rice, never two hundred plates of it."""
+    foods = load_seed()
+    for index, food in enumerate(foods):
+        food["id"] = index + 1
+
+    result = parse_text("150 فراخ و200 رز و2 بيضه", foods)
+
+    rice = next(item for item in result["items"] if "رز" in item["food"])
+    assert rice["grams"] == 200.0
+    # Nothing on the plate is measured in tens of kilos.
+    assert max(item["grams"] for item in result["items"]) <= 400
+
+
+def test_a_kilo_is_a_thousand_grams():
+    foods = load_seed()
+    for index, food in enumerate(foods):
+        food["id"] = index + 1
+
+    result = parse_text("نص كيلو فراخ", foods)
+    item = result["items"][0]
+    assert item["unit"] == "كيلو"
+    assert item["grams"] == 500.0

@@ -1113,9 +1113,9 @@ export default function CoachDashboardPage() {
 
                       {!billing.available ? (
                         <div className="rounded-2xl bg-[#FFF0E9] border border-[#F0531B]/20 px-4 py-3 space-y-1">
-                          <p className="text-sm font-black text-[#131316]">الدفع مش متاح دلوقتي</p>
+                          <p className="text-sm font-black text-[#131316]">التفعيل بيتم من إدارة أبيكس فيت</p>
                           <p className="text-[11.5px] text-[#6B6B74] leading-relaxed">
-                            بنجهّز أرقام التحويل. لحد ما تفتح، الرخصة مش هتتفعل ومفيش أي مبلغ هيتخصم منك.
+                            أرقام التحويل لسه مش متظبطة، فمفيش دفع أونلاين دلوقتي. ابعتلنا على الدعم وقولنا إنك عايز تفعّل رخصة المدرب، وهنظبطها معاك يدويًا — ومفيش أي مبلغ هيتخصم منك من غير موافقتك.
                           </p>
                         </div>
                       ) : billing.pending ? (

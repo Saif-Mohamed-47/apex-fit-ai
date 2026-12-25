@@ -20,7 +20,72 @@ class Token(BaseModel):
     access_token: str
     token_type: str
 
-class UserBase(BaseModel):
+# Bounds for the body numbers the app calculates from. The screen carries the
+# same limits, but a request that never touched the screen is checked here too,
+# so a negative weight or a thirty-hour night cannot be stored by calling the API.
+AGE_MIN, AGE_MAX = 13, 100
+WEIGHT_MIN_KG, WEIGHT_MAX_KG = 30.0, 400.0
+HEIGHT_MIN_CM, HEIGHT_MAX_CM = 100.0, 250.0
+EXPERIENCE_MIN_MONTHS, EXPERIENCE_MAX_MONTHS = 0, 900
+DAYS_PER_WEEK_MIN, DAYS_PER_WEEK_MAX = 1, 7
+SESSION_MINUTES_MIN, SESSION_MINUTES_MAX = 10, 300
+SLEEP_HOURS_MIN, SLEEP_HOURS_MAX = 0.0, 24.0
+RATING_MIN, RATING_MAX = 1, 5
+LOAD_MAX_KG = 500.0
+REPS_MIN, REPS_MAX = 1, 100
+SETS_MIN, SETS_MAX = 1, 20
+
+MIN_PASSWORD_LENGTH = 8
+
+
+def _check_range(name: str, value, low, high):
+    if value is None or not (low <= value <= high):
+        raise ValueError(f"{name} must be between {low} and {high}")
+    return value
+
+
+class BodyFacts(BaseModel):
+    """The measured numbers a profile is built from, checked at every door.
+
+    Both signup paths and the onboarding profile inherit these, so a value the
+    screen would never send is refused here instead of reaching the maths.
+    """
+
+    @field_validator("age", check_fields=False)
+    @classmethod
+    def check_age(cls, value: int) -> int:
+        return _check_range("age", value, AGE_MIN, AGE_MAX)
+
+    @field_validator("weight_kg", check_fields=False)
+    @classmethod
+    def check_weight_kg(cls, value: float) -> float:
+        return _check_range("weight_kg", value, WEIGHT_MIN_KG, WEIGHT_MAX_KG)
+
+    @field_validator("height_cm", check_fields=False)
+    @classmethod
+    def check_height_cm(cls, value: float) -> float:
+        return _check_range("height_cm", value, HEIGHT_MIN_CM, HEIGHT_MAX_CM)
+
+    @field_validator("training_experience_months", check_fields=False)
+    @classmethod
+    def check_experience_months(cls, value: int) -> int:
+        return _check_range(
+            "training_experience_months", value, EXPERIENCE_MIN_MONTHS, EXPERIENCE_MAX_MONTHS
+        )
+
+    @field_validator("days_per_week", check_fields=False)
+    @classmethod
+    def check_days_per_week(cls, value: int) -> int:
+        return _check_range("days_per_week", value, DAYS_PER_WEEK_MIN, DAYS_PER_WEEK_MAX)
+
+    @field_validator("session_minutes", check_fields=False)
+    @classmethod
+    def check_session_minutes(cls, value):
+        if value is None:
+            return None
+        return _check_range("session_minutes", value, SESSION_MINUTES_MIN, SESSION_MINUTES_MAX)
+
+class UserBase(BodyFacts):
     email: str
     full_name: Optional[str] = None
     phone_number: Optional[str] = None
@@ -42,8 +107,6 @@ class UserBase(BaseModel):
     preferred_days: Optional[str] = None
     preferred_times: Optional[str] = None
     avatar_url: Optional[str] = None
-
-MIN_PASSWORD_LENGTH = 8
 
 def validate_activity_level(value: str) -> str:
     """A new profile must name a real activity level, not an unknown label."""
@@ -158,6 +221,26 @@ class CheckInCreate(BaseModel):
     soreness_rating: Optional[int] = None
     client_notes: Optional[str] = None
 
+    @field_validator("weight_kg")
+    @classmethod
+    def check_weight(cls, value: float) -> float:
+        return _check_range("weight_kg", value, WEIGHT_MIN_KG, WEIGHT_MAX_KG)
+
+    @field_validator("sleep_hours")
+    @classmethod
+    def check_sleep(cls, value):
+        """A night is a night: thirty hours of sleep is a typo, not a record."""
+        if value is None:
+            return None
+        return _check_range("sleep_hours", value, SLEEP_HOURS_MIN, SLEEP_HOURS_MAX)
+
+    @field_validator("energy_rating", "soreness_rating")
+    @classmethod
+    def check_rating(cls, value):
+        if value is None:
+            return None
+        return _check_range("rating", value, RATING_MIN, RATING_MAX)
+
 class CheckIn(CheckInCreate):
     id: int
     user_id: int
@@ -251,6 +334,36 @@ class WorkoutLogBase(BaseModel):
     set_number: int
     difficulty_rating: DifficultyRating
 
+    @field_validator("actual_weight_kg")
+    @classmethod
+    def check_actual_weight(cls, value: float) -> float:
+        """Bodyweight is 0; a negative load is not a set anyone performed."""
+        return _check_range("actual_weight_kg", value, 0.0, LOAD_MAX_KG)
+
+    @field_validator("target_weight_kg")
+    @classmethod
+    def check_target_weight(cls, value):
+        if value is None:
+            return None
+        return _check_range("target_weight_kg", value, 0.0, LOAD_MAX_KG)
+
+    @field_validator("actual_reps")
+    @classmethod
+    def check_actual_reps(cls, value: int) -> int:
+        return _check_range("actual_reps", value, REPS_MIN, REPS_MAX)
+
+    @field_validator("target_reps")
+    @classmethod
+    def check_target_reps(cls, value):
+        if value is None:
+            return None
+        return _check_range("target_reps", value, 0, REPS_MAX)
+
+    @field_validator("set_number")
+    @classmethod
+    def check_set_number(cls, value: int) -> int:
+        return _check_range("set_number", value, SETS_MIN, SETS_MAX)
+
 class WorkoutLogCreate(WorkoutLogBase):
     pass
 
@@ -294,7 +407,7 @@ class ChatRequest(BaseModel):
     message: str
     history: list[ChatMessage] = []
 
-class ProfileCreate(BaseModel):
+class ProfileCreate(BodyFacts):
     """The profile a Supabase-authenticated user fills in after signing up."""
     full_name: Optional[str] = None
     phone_number: Optional[str] = None

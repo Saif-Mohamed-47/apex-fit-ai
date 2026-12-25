@@ -51,7 +51,7 @@ def test_the_workout_programme_reads_the_same_tier():
 
 
 def test_the_splits_themselves_did_not_change():
-    assert get_workout_recommendation(3, 4, "male")["split"] == "Full Body"
+    assert get_workout_recommendation(3, 4, "male")["split"] == "Full Body (4-Day)"
     assert get_workout_recommendation(12, 3, "male")["split"] == "Full Body"
     assert get_workout_recommendation(12, 4, "male")["split"] == "Push/Pull/Legs (Intermediate)"
     assert get_workout_recommendation(24, 4, "male")["split"] == "Push/Pull/Legs (Advanced)"

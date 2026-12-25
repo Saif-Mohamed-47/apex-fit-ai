@@ -293,3 +293,33 @@ def test_every_admin_route_refuses_a_non_admin():
     user, token = make_user("nobody@apex.fit")
     for path in ("/admin/overview", "/admin/users", "/admin/invites", "/admin/settings", "/admin/users.csv"):
         assert client.get(path, headers=hdr(token)).status_code == 403, path
+
+
+def test_an_admin_can_turn_a_trainee_into_a_coach(admin):
+    """Signup only makes trainees, so this is how a coach account exists."""
+    _admin_user, admin_token = admin
+    trainee, _ = make_user("future-coach@apex.fit")
+
+    res = client.post(
+        f"/admin/users/{trainee.id}/coach-role",
+        json={"enabled": True, "reason": "اتفقنا على رخصة مدرب"},
+        headers=hdr(admin_token),
+    )
+
+    assert res.status_code == 200
+    assert res.json()["role"] == "coach"
+    # The role is not the licence: the coach still has to be activated.
+    assert res.json()["is_coach_active"] is False
+
+
+def test_promoting_a_coach_needs_a_reason(admin):
+    _admin_user, admin_token = admin
+    trainee, _ = make_user("no-reason@apex.fit")
+
+    res = client.post(
+        f"/admin/users/{trainee.id}/coach-role",
+        json={"enabled": True, "reason": ""},
+        headers=hdr(admin_token),
+    )
+
+    assert res.status_code == 400

@@ -478,3 +478,68 @@ def message_coach(
     )
     db.commit()
     return {"sent": True, "to": coach.email}
+
+
+class CoachRoleIn(BaseModel):
+    enabled: bool
+    reason: str
+
+
+@router.post("/users/{user_id}/coach-role")
+def set_coach_role(
+    user_id: int,
+    payload: CoachRoleIn,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    """Grants the coach role to a trainee, or takes it back.
+
+    Signing up only creates trainees, so this is how a coach account comes to
+    exist. The reason is kept in the license log beside the change, and the
+    license itself is still switched on separately.
+    """
+    reason = (payload.reason or "").strip()
+    if len(reason) < 3:
+        raise HTTPException(status_code=400, detail="اكتب سبب التغيير، هيتسجل في السجل.")
+
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="الحساب مش موجود.")
+    if getattr(user, "is_admin", False):
+        raise HTTPException(status_code=400, detail="حساب الإدارة مش بيتحول لكوتش.")
+
+    if payload.enabled:
+        user.role = "coach"
+        user.coach_joined_date = user.coach_joined_date or clock.app_today()
+        action = "grant"
+    else:
+        linked = db.query(models.User).filter(models.User.coach_id == user.id).count()
+        if linked:
+            raise HTTPException(
+                status_code=400,
+                detail="عند الكوتش ده متدربين مرتبطين بيه. انقلهم لكوتش تاني الأول.",
+            )
+        user.role = "client"
+        user.is_coach_active = False
+        action = "revoke"
+
+    db.add(
+        models.CoachLicenseLog(
+            coach_id=user.id,
+            action=action,
+            months=None,
+            reason=reason,
+            admin_id=admin.id,
+            expires_at=user.subscription_expires_at,
+        )
+    )
+    db.commit()
+    db.refresh(user)
+    return {
+        "user_id": user.id,
+        "email": user.email,
+        "role": user.role,
+        "is_coach_active": bool(user.is_coach_active),
+        "action": action,
+        "reason": reason,
+    }

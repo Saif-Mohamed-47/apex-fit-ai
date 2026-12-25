@@ -239,6 +239,32 @@ export default function AdminPage() {
     }
   };
 
+  // A coach account is granted here, not chosen at signup: the role carries an
+  // unlimited AI quota and the coach dashboard, so an admin makes the call.
+  const setCoachRole = async (userId: number, enabled: boolean) => {
+    const reason = window.prompt(
+      enabled ? 'سبب تحويل الحساب لكوتش؟ (هيتسجل في السجل)' : 'سبب شيل صفة الكوتش؟ (هيتسجل في السجل)',
+      ''
+    );
+    if (!reason || reason.trim().length < 3) return;
+    setBusy(`coach-role-${userId}`);
+    try {
+      const res = await fetch(`/api/admin/users/${userId}/coach-role`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled, reason: reason.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || data.error || 'مش قادر أغيّر نوع الحساب.');
+      toast.success(enabled ? 'الحساب بقى كوتش — فعّل الرخصة من الزرار اللي جمبه' : 'الحساب رجع متدرب');
+      await loadTab('users', search);
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أغيّر نوع الحساب.'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const changeLicense = async (coachId: number) => {
     if (reason.trim().length < 3) {
       toast.error('اكتب سبب التغيير، هيتسجل في السجل.');
@@ -690,6 +716,26 @@ export default function AdminPage() {
                         >
                           {row.is_suspended ? 'شغّل الحساب' : 'وقف الحساب'}
                         </button>
+                        {row.role !== 'coach' && !row.is_admin ? (
+                          <button
+                            type="button"
+                            onClick={() => setCoachRole(row.id, true)}
+                            disabled={busy === `coach-role-${row.id}`}
+                            className="px-3 py-1.5 rounded-lg bg-[#F4F4F5] text-[#131316] font-bold text-[11px] disabled:opacity-60"
+                          >
+                            {busy === `coach-role-${row.id}` ? '...' : 'خليه كوتش'}
+                          </button>
+                        ) : null}
+                        {row.role === 'coach' ? (
+                          <button
+                            type="button"
+                            onClick={() => setCoachRole(row.id, false)}
+                            disabled={busy === `coach-role-${row.id}`}
+                            className="px-3 py-1.5 rounded-lg bg-[#F4F4F5] text-[#6B6B74] font-bold text-[11px] disabled:opacity-60"
+                          >
+                            شيل صفة الكوتش
+                          </button>
+                        ) : null}
                         {row.role === 'coach' ? (
                           <button
                             type="button"

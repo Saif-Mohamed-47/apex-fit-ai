@@ -1,3 +1,5 @@
+import re
+
 EXERCISES = {
     # PUSH: 3 Chest + 1 Front Delt (Arnold Press) + 1 Side Delt + 2 Triceps (With Alternatives)
     "push": [
@@ -189,14 +191,14 @@ EXERCISES = {
 
     # Female specific plans
     "female_full_body": [
-        {"exercise_name": "Hip Thrusts", "target_muscle": "glutes", "sets_reps": "3 sets x 12-15 reps", "tip": "Squeeze glutes at the top for 2 seconds.", "starting_weight_note": "Start with bodyweight or light dumbbell across hips.", "alternative": "Glute Bridges"},
+        {"exercise_name": "Hip Thrusts", "target_muscle": "glutes", "sets_reps": "3 sets x 12-15 reps", "tip": "اعصر عضلة الأرداف في القمة لثانيتين كاملتين.", "starting_weight_note": "ابدأ بوزن الجسم أو دمبل خفيف على الحوض.", "alternative": "جسور الأرداف (Glute Bridges) على الأرض"},
         {"exercise_name": "Romanian Deadlifts", "target_muscle": "hamstrings & glutes", "sets_reps": "3 sets x 10-12 reps", "tip": "Push hips back and feel hamstring stretch.", "starting_weight_note": "Use light dumbbells to master hip hinge.", "alternative": "Dumbbell RDL"},
         {"exercise_name": "Lat Pulldowns", "target_muscle": "back & posture", "sets_reps": "3 sets x 10-12 reps", "tip": "Pull elbows down towards waist.", "starting_weight_note": "Choose moderate resistance to maintain upright posture.", "alternative": "Seated Cable Rows"},
         {"exercise_name": "Lateral Raises", "target_muscle": "shoulders sculpt", "sets_reps": "3 sets x 12-15 reps", "tip": "Lead with elbows with strict form.", "starting_weight_note": "Use 2-4kg dumbbells for shoulder sculpting.", "alternative": "Arnold Press"},
         {"exercise_name": "Hanging Leg Raises", "target_muscle": "core & waist", "sets_reps": "3 sets x 12-15 reps", "tip": "Controlled reps without swinging.", "starting_weight_note": "Focus on abdominal breathing and stability.", "alternative": "Core Planks"}
     ],
     "female_glutes_lower": [
-        {"exercise_name": "Hip Thrusts", "target_muscle": "glutes", "sets_reps": "4 sets x 10-12 reps", "tip": "Drive through heels with chin tucked.", "starting_weight_note": "Use barbell pad for comfort and progressive overload.", "alternative": "Glute Bridges"},
+        {"exercise_name": "Hip Thrusts", "target_muscle": "glutes", "sets_reps": "4 sets x 10-12 reps", "tip": "Drive through heels with chin tucked.", "starting_weight_note": "Use barbell pad for comfort and progressive overload.", "alternative": "جسور الأرداف (Glute Bridges) على الأرض"},
         {"exercise_name": "Bulgarian Split Squats", "target_muscle": "glutes & quads", "sets_reps": "3 sets x 10-12 reps", "tip": "Lean torso slightly forward to bias glutes.", "starting_weight_note": "Master bodyweight balance before adding dumbbells.", "alternative": "Walking Lunges"},
         {"exercise_name": "Romanian Deadlifts", "target_muscle": "hamstrings & glutes", "sets_reps": "3 sets x 10-12 reps", "tip": "Keep knees soft, push hips back.", "starting_weight_note": "Focus on stretch and slow eccentric tempo.", "alternative": "Dumbbell RDL"},
         {"exercise_name": "Lying Leg Curls", "target_muscle": "hamstrings", "sets_reps": "3 sets x 12-15 reps", "tip": "Slow and controlled.", "starting_weight_note": "Focus on peak contraction.", "alternative": "Seated Leg Curls"},
@@ -213,6 +215,108 @@ EXERCISES = {
         {"exercise_name": "Squats", "target_muscle": "quads & glutes", "sets_reps": "3 sets x 10-12 reps", "tip": "Keep chest tall, sink deep.", "starting_weight_note": "Hold dumbbell or barbell.", "alternative": "Leg Press"},
         {"exercise_name": "Bulgarian Split Squats", "target_muscle": "quads & glutes", "sets_reps": "3 sets x 12 reps per leg", "tip": "Maintain upright posture.", "starting_weight_note": "Bodyweight or light dumbbells.", "alternative": "Walking Lunges"},
         {"exercise_name": "Lying Leg Curls", "target_muscle": "hamstrings", "sets_reps": "3 sets x 12-15 reps", "tip": "Pause 1 sec at peak.", "starting_weight_note": "Controlled isolation.", "alternative": "Romanian Deadlifts"},
-        {"exercise_name": "Hip Thrusts", "target_muscle": "glutes", "sets_reps": "3 sets x 20 reps", "tip": "High metabolic burnout.", "starting_weight_note": "Continuous tension.", "alternative": "Glute Bridges"}
+        {"exercise_name": "Hip Thrusts", "target_muscle": "glutes", "sets_reps": "3 sets x 20 reps", "tip": "High metabolic burnout.", "starting_weight_note": "Continuous tension.", "alternative": "جسور الأرداف (Glute Bridges) على الأرض"}
     ]
 }
+
+
+# ---------------------------------------------------------------------------
+# Arabic for the fields the dashboard shows.
+#
+# The library was written in English and only part of it was translated, so the
+# workout cards showed "تكنيك:" and "الوزن المناسب:" with nothing after them.
+# Every English-only string is translated here once, at import, instead of the
+# screen silently dropping it. A string that is already Arabic is left alone.
+# ---------------------------------------------------------------------------
+
+ARABIC_TEXT = {
+    # tips
+    "Drive through heels.": "ادفع بكعبي قدميك.",
+    "Drive through heels with chin tucked.": "ادفع بكعبي قدميك مع ضم الذقن.",
+    "Control the descent.": "تحكم في النزول ببطء.",
+    "Controlled isolation.": "عزل تام للعضلة بحركة مضبوطة.",
+    "Controlled tempo.": "إيقاع بطيء ومضبوط.",
+    "Controlled reps without swinging.": "تكرارات مضبوطة من غير تأرجح.",
+    "Continuous tension.": "توتر مستمر على العضلة من غير راحة.",
+    "Curl pelvis upwards.": "لُف الحوض لأعلى.",
+    "Focus on abdominal breathing and stability.": "ركز على تنفس البطن وثبات الجذع.",
+    "Focus on peak contraction.": "ركز على الانقباض في القمة.",
+    "Focus on stretch and slow eccentric tempo.": "ركز على الإطالة والنزول البطيء.",
+    "Full stretch at bottom and squeeze at top.": "إطالة كاملة تحت واعتصر فوق.",
+    "High metabolic burnout.": "حرق أيضي عالي في آخر التمرين.",
+    "Hold dumbbell or barbell.": "امسك دمبل أو بار.",
+    "Isolate triceps without moving elbows.": "اعزل الترايسبس من غير تحريك الكوعين.",
+    "Keep chest tall, sink deep.": "حافظ على صدر مرفوع وانزل بعمق.",
+    "Keep knees soft, push hips back.": "خلي الركبة مرنة وادفع الحوض للخلف.",
+    "Lead with elbows with strict form.": "قُد الحركة بالكوعين بتكنيك صارم.",
+    "Lean torso slightly forward to bias glutes.": "ميل الجذع قليلاً للأمام لتركيز الحمل على الأرداف.",
+    "Maintain upright posture.": "حافظ على وضعية جسم مستقيمة.",
+    "Master bodyweight balance before adding dumbbells.": "اتقن التوازن بوزن الجسم قبل إضافة الدمبلز.",
+    "Master bodyweight squats before adding weight.": "اتقن السكوات بوزن الجسم قبل زيادة الوزن.",
+    "Moderate cable weight with smooth control.": "وزن كابل متوسط بتحكم سلس.",
+    "Moderate resistance.": "مقاومة متوسطة.",
+    "Pause 1 sec at peak.": "وقفة ثانية في القمة.",
+    "Pull elbows down towards waist.": "اسحب الكوعين لأسفل ناحية الوسط.",
+    "Push hips back and feel hamstring stretch.": "ادفع الحوض للخلف واستشعر إطالة خلفية الفخذ.",
+    "Rotate dumbbells overhead smoothly.": "لُف الدمبلز فوق الرأس بسلاسة.",
+    "Slight forward lean.": "ميل بسيط للأمام.",
+    "Slow and controlled.": "بطيء ومضبوط.",
+    "Spread the rope at bottom.": "افتح الحبل في نهاية الحركة.",
+    "Squeeze lats to support posture.": "اعصر اللاتس لدعم الوضعية.",
+    "Squeeze shoulder blades.": "اعصر لوحي الكتف.",
+    "Start with light dumbbells to master form.": "ابدأ بدمبلز خفيفة لإتقان الحركة.",
+    # starting weight notes
+    "Bodyweight or light dumbbell.": "بوزن الجسم أو دمبل خفيف.",
+    "Bodyweight or light dumbbells.": "بوزن الجسم أو دمبلز خفيفة.",
+    "Choose moderate resistance to maintain upright posture.": "اختار مقاومة متوسطة تحافظ على وضعية الجسم.",
+    "Light dumbbells.": "دمبلز خفيفة.",
+    "Light to moderate weights.": "أوزان من خفيفة لمتوسطة.",
+    "Use 2-4kg dumbbells for shoulder sculpting.": "دمبلز 2-4 كجم لنحت الكتف.",
+    "Use barbell pad for comfort and progressive overload.": "استخدم وسادة البار للراحة والزيادة التدريجية.",
+    "Use light dumbbells to master hip hinge.": "دمبلز خفيفة لإتقان حركة مفصل الحوض.",
+    # alternative exercises
+    "Arnold Press": "أرنولد برس (Arnold Press)",
+    "Barbell Rows": "تجديف بالبار (Barbell Rows)",
+    "Cable Chest Flyes": "تفتيح صدر كابل (Cable Chest Flyes)",
+    "Cable Lateral Raises": "رفرفة جانبي كابل (Cable Lateral Raises)",
+    "Chest-Supported Machine Row": "تجديف جهاز مسنود بالصدر (Chest-Supported Row)",
+    "Core Planks": "بلانك للكور (Plank)",
+    "Dumbbell Flat Bench Press": "بنش مستوي بالدمبلز (Dumbbell Bench Press)",
+    "Dumbbell RDL": "ديدليفت روماني بالدمبلز (Dumbbell RDL)",
+    "Hammer Curls": "هامر كيرل (Hammer Curls)",
+    "Incline Barbell Press": "بنش عالي بالبار (Incline Barbell Press)",
+    "Incline Dumbbell Press": "بنش عالي بالدمبلز (Incline Dumbbell Press)",
+    "Lateral Raises": "رفرفة جانبي (Lateral Raises)",
+    "Leg Press": "مكبس الأرجل (Leg Press)",
+    "Overhead Barbell Press": "دفع كتف بالبار (Overhead Press)",
+    "Pec Deck Machine Fly": "جهاز الفراشة (Pec Deck)",
+    "Plank Holds": "ثبات بلانك (Plank)",
+    "Pull-Ups": "عقلة (Pull-Ups)",
+    "Romanian Deadlifts": "رومانيان ديدليفت (RDL)",
+    "Seated Cable Rows": "تجديف كابل جلوس (Seated Cable Rows)",
+    "Seated Calf Raises": "سمانة جالس (Seated Calf Raises)",
+    "Seated Leg Curls": "ثني أرجل جالس (Seated Leg Curls)",
+    "Skull Crushers": "سكل كراشر (Skull Crushers)",
+    "Squats": "سكوات (Squats)",
+    "T-Bar Rows": "تجديف تي بار (T-Bar Rows)",
+    "Walking Lunges": "طعنات مشي (Walking Lunges)",
+}
+
+_ARABIC_RANGE = re.compile(r"[\u0600-\u06FF]")
+
+
+def arabic_text(value):
+    """The Arabic version of one library string, or the string itself."""
+    text = str(value or "").strip()
+    if not text:
+        return value
+    if _ARABIC_RANGE.search(text):
+        return value
+    return ARABIC_TEXT.get(text, value)
+
+
+for _group in EXERCISES.values():
+    for _exercise in _group:
+        for _field in ("tip", "starting_weight_note", "alternative"):
+            if _field in _exercise:
+                _exercise[_field] = arabic_text(_exercise[_field])

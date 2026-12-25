@@ -374,7 +374,7 @@ export default function ChatWidget({
                       remainingQuota === 0 ? 'bg-[#131316] text-white' : 'bg-[#F4F4F5] text-[#6B6B74]'
                     }`}
                   >
-                    كوتة النهاردة {remainingQuota}/{effectiveLimit === Infinity ? 5 : effectiveLimit}
+                    فاضل {remainingQuota} من {effectiveLimit === Infinity ? 5 : effectiveLimit} رسالة النهاردة
                   </span>
                 )}
               </div>

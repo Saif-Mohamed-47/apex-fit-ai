@@ -204,19 +204,17 @@ export default function OnboardingPage() {
           <div className="apx-card">
             <label className={labelClass}>نوع الحساب</label>
             <div className="apx-seg">
-              <button type="button" data-on={form.role === 'client' ? '1' : '0'} onClick={() => update('role', 'client')}>
+              <button type="button" data-on="1" onClick={() => update('role', 'client')}>
                 متدرب
               </button>
-              <button type="button" data-on={form.role === 'coach' ? '1' : '0'} onClick={() => update('role', 'coach')}>
-                كوتش
-              </button>
             </div>
-            {form.role === 'client' && (
-              <div style={{ marginTop: 12 }}>
-                <label className={labelClass}>كود دعوة الكوتش (اختياري)</label>
-                <input className={inputClass} id="coach_invite_code" value={form.coach_invite_code} onChange={(e) => update('coach_invite_code', e.target.value)} placeholder="COACH-XXXXXXXX" />
-              </div>
-            )}
+            <p className="text-[11.5px] text-[#6B6B74] mt-2 leading-relaxed">
+              حسابات الكوتش بتتفعّل من إدارة أبيكس فيت بعد الترخيص، مش من هنا. لو انت كوتش، سجّل كمتدرب وكلّمنا وهنحوّل حسابك.
+            </p>
+            <div style={{ marginTop: 12 }}>
+              <label className={labelClass}>كود دعوة الكوتش (اختياري)</label>
+              <input className={inputClass} id="coach_invite_code" value={form.coach_invite_code} onChange={(e) => update('coach_invite_code', e.target.value)} placeholder="COACH-XXXXXXXX" />
+            </div>
           </div>
 
           <button type="submit" id="onboarding-submit" disabled={isSubmitting} className="apx-btn">

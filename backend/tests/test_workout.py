@@ -16,9 +16,28 @@ def db_session():
     session.close()
 
 def test_recommendation_beginner():
+    # Three sessions a week is three different full-body days, not one day
+    # repeated: the schedule has to match the number of days asked for.
     rec = workout.get_workout_recommendation(experience_months=3, days_per_week=3)
-    assert rec["split"] == "Full Body"
-    assert len(rec["schedule"]) == 1
+    assert rec["split"] == "Full Body (3-Day)"
+    assert len(rec["schedule"]) == 3
+    assert len({day["day"] for day in rec["schedule"]}) == 3
+
+
+def test_recommendation_beginner_four_days_is_four_workouts():
+    rec = workout.get_workout_recommendation(experience_months=6, days_per_week=4)
+    assert rec["split"] == "Full Body (4-Day)"
+    assert len(rec["schedule"]) == 4
+    assert len({day["day"] for day in rec["schedule"]}) == 4
+    # Every day is a real session with its own exercises.
+    assert all(len(day["exercises"]) >= 4 for day in rec["schedule"])
+
+
+def test_recommendation_beginner_one_or_two_days_stays_one_day():
+    for days in (1, 2):
+        rec = workout.get_workout_recommendation(experience_months=1, days_per_week=days)
+        assert rec["split"] == "Full Body"
+        assert len(rec["schedule"]) == 1
 
 def test_recommendation_intermediate():
     rec_low_days = workout.get_workout_recommendation(experience_months=12, days_per_week=3)

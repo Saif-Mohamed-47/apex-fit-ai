@@ -103,7 +103,7 @@ const todayISO = () => new Date().toLocaleDateString('en-CA');
 const dayLabel = (iso: string) => {
   const d = new Date(`${iso}T12:00:00`);
   if (Number.isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
 };
 
 const sessionsLabel = (v: number | null) => {

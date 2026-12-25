@@ -160,3 +160,30 @@ def test_test_cleanup_endpoint_is_gone():
         headers={"Authorization": f"Bearer {token}"},
     )
     assert res.status_code in (404, 405)
+
+
+def test_signing_up_never_makes_a_coach():
+    """The coach role carries an unlimited AI quota, so signup cannot grant it."""
+    payload = signup_payload(email="sneaky-coach@apex.fit")
+    payload["role"] = "coach"
+
+    res = client.post("/users/", json=payload)
+
+    assert res.status_code == 200
+    assert res.json()["role"] == "client"
+
+
+def test_impossible_body_numbers_are_refused():
+    cases = (
+        ("age", -5),
+        ("age", 400),
+        ("weight_kg", -80.0),
+        ("height_cm", 12.0),
+        ("days_per_week", 12),
+        ("training_experience_months", -3),
+    )
+    for index, (field, value) in enumerate(cases):
+        payload = signup_payload(email=f"bad-{index}@apex.fit")
+        payload[field] = value
+        res = client.post("/users/", json=payload)
+        assert res.status_code == 422, f"{field}={value} was accepted"

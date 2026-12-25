@@ -50,7 +50,7 @@ def get_current_coach(current_user: models.User = Depends(auth.get_current_user)
     if current_user.role != "coach":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access restricted to Coach accounts only.",
+            detail="الصفحة دي لحسابات الكوتش بس.",
         )
     return current_user
 

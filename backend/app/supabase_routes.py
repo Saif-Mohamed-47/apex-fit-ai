@@ -43,7 +43,9 @@ def create_supabase_profile(
             )
         coach_id = invite.coach_id
 
-    role = payload.role if payload.role in ("client", "coach") else "client"
+    # Signing up makes a trainee. A coach account is granted by an admin, because
+    # the coach role carries an unlimited AI quota and the coach dashboard.
+    role = "client"
     user_data = payload.dict(exclude={"coach_invite_code", "role"})
 
     new_user = models.User(

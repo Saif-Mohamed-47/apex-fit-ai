@@ -157,6 +157,10 @@ def _unit_index(food: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
 
 WEIGHT_UNITS = {"جرام": 1.0, "جم": 1.0, "كيلو": 1000.0, "كجم": 1000.0, "كيلوجرام": 1000.0}
 
+# Above this many portions, a number with no portion word is a weight, not a
+# count: "200 رز" is 200 grams of rice, never two hundred plates of it.
+MAX_BARE_PORTIONS = 20
+
 
 def _match_unit(tokens: Sequence[str], food: Mapping[str, Any]) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     """Finds a portion word in the tokens and maps it to one of the food's units.
@@ -282,6 +286,8 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
             quantity = 1.0
         vague = vague_new or vague_own
 
+        if unit is None and quantity > MAX_BARE_PORTIONS:
+            unit = {"name_ar": "جرام", "name_en": "gram", "grams": 1.0, "aliases": []}
         grams = _grams_for(unit, quantity, food)
         unit_name = (unit or {}).get("name_ar") or ((food.get("units") or [{}])[0].get("name_ar", "جرام"))
 

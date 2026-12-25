@@ -82,9 +82,35 @@ def load_foods(db: Session) -> List[Dict[str, Any]]:
     return [food_as_dict(food) for food in db.query(models.Food).all()]
 
 
+# Weight words every food can be logged in, whatever its own portions are:
+# "150 جرام فراخ" is a real amount even when the chicken is portioned by piece.
+WEIGHT_UNITS = {
+    "جرام": ("جرام", 1.0),
+    "جرامات": ("جرام", 1.0),
+    "جم": ("جرام", 1.0),
+    "كيلو": ("كيلو", 1000.0),
+    "كجم": ("كيلو", 1000.0),
+    "كيلوجرام": ("كيلو", 1000.0),
+    "كيلو جرام": ("كيلو", 1000.0),
+    "gram": ("جرام", 1.0),
+    "grams": ("جرام", 1.0),
+    "kg": ("كيلو", 1000.0),
+    "kilogram": ("كيلو", 1000.0),
+}
+
+
 def resolve_unit(food: Dict[str, Any], unit_name: Optional[str]) -> Dict[str, Any]:
-    """Finds the portion the user confirmed, or the food's default one."""
+    """Finds the portion the user confirmed, or the food's default one.
+
+    A weight is always a valid answer: the parser reads "200 جرام فراخ" and the
+    screen sends that unit back, so a food whose own portions are pieces still
+    has to accept grams instead of refusing the meal.
+    """
     units = food.get("units") or []
+    if unit_name:
+        weight = WEIGHT_UNITS.get(normalize(unit_name))
+        if weight is not None:
+            return {"name_ar": weight[0], "name_en": "gram", "grams": weight[1]}
     if not units:
         return {"name_ar": "جرام", "grams": 1.0}
     if unit_name:

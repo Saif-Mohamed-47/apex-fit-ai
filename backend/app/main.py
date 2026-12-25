@@ -94,6 +94,8 @@ def create_user(request: Request, user: schemas.UserCreate, db: Session = Depend
 
     hashed_password = auth.get_password_hash(user.password)
     user_data = user.dict(exclude={"password", "email", "coach_invite_code"})
+    # Signing up makes a trainee; the coach role is granted by an admin.
+    user_data["role"] = "client"
     if coach_id:
         user_data["coach_id"] = coach_id
         user_data["coach_joined_date"] = clock.app_today()
@@ -161,9 +163,7 @@ def get_me(
             detail={"code": "profile_required", "email": current_user.email, "missing": missing},
         )
 
-    tier = current_user.subscription_tier or "free"
-    is_unlimited = tier in ("pro", "vip_coach") or current_user.role == "coach"
-    current_user.ai_daily_limit = 99999 if is_unlimited else 5
+    current_user.ai_daily_limit = 99999 if _has_unlimited_ai(current_user) else FREE_DAILY_AI_LIMIT
 
     # The displayed level needs the logged training as well as the months, so it
     # is resolved here rather than derived from the row.
@@ -469,8 +469,11 @@ FREE_DAILY_AI_LIMIT = 5
 
 
 def _has_unlimited_ai(current_user: models.User) -> bool:
-    tier = current_user.subscription_tier or "free"
-    return tier in ("pro", "vip_coach") or current_user.role == "coach"
+    """Paid tiers, and coaches whose license an admin has actually activated."""
+    tier = (current_user.subscription_tier or "free").lower()
+    if tier in ("pro", "vip_coach"):
+        return True
+    return current_user.role == "coach" and bool(current_user.is_coach_active)
 
 
 def check_ai_quota(current_user: models.User, db: Session):

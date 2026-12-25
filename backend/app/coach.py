@@ -18,7 +18,7 @@ def get_current_coach(current_user: models.User = Depends(auth.get_current_user)
     if current_user.role != "coach":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access restricted to Coach accounts only."
+            detail="الصفحة دي لحسابات الكوتش بس."
         )
     return current_user
 
@@ -343,7 +343,7 @@ def get_client_details(
 ):
     client = db.query(models.User).filter(models.User.id == client_id, models.User.coach_id == coach.id).first()
     if not client:
-        raise HTTPException(status_code=404, detail="Client not found or not assigned to you.")
+        raise HTTPException(status_code=404, detail="المتدرب مش موجود أو مش تابع لك.")
 
     recent_workouts = (
         db.query(models.WorkoutLog)
@@ -411,7 +411,7 @@ def override_client_macros(
 ):
     client = db.query(models.User).filter(models.User.id == client_id, models.User.coach_id == coach.id).first()
     if not client:
-        raise HTTPException(status_code=404, detail="Client not found or not assigned to you.")
+        raise HTTPException(status_code=404, detail="المتدرب مش موجود أو مش تابع لك.")
 
     client.custom_calories = request.custom_calories
     client.custom_protein_g = request.custom_protein_g
@@ -429,7 +429,7 @@ def reset_client_macros(
 ):
     client = db.query(models.User).filter(models.User.id == client_id, models.User.coach_id == coach.id).first()
     if not client:
-        raise HTTPException(status_code=404, detail="Client not found or not assigned to you.")
+        raise HTTPException(status_code=404, detail="المتدرب مش موجود أو مش تابع لك.")
 
     client.custom_calories = None
     client.custom_protein_g = None

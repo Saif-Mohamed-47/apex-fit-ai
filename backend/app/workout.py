@@ -7,6 +7,33 @@ from . import clock
 from . import exercise_format
 from .training_level import LEVEL_ADVANCED, LEVEL_BEGINNER, LEVEL_EXPERIENCED, LEVEL_INTERMEDIATE, training_level
 
+# A beginner trains the whole body every session, so a week of training is
+# several different full-body sessions rather than the same one repeated. Each
+# day leads with a different lift, so four days a week is four workouts and not
+# one workout shown four times.
+BEGINNER_FULL_BODY_DAYS = (
+    ("Full Body A", (("legs", 0), ("push", 0), ("pull", 1), ("legs", 5))),
+    ("Full Body B", (("legs", 2), ("push", 1), ("pull", 0), ("legs", 4))),
+    ("Full Body C", (("legs", 1), ("push", 3), ("pull", 2), ("pull", 3))),
+    ("Full Body D", (("legs", 0), ("push", 2), ("pull", 5), ("legs", 3), ("push", 5))),
+)
+BEGINNER_MAX_DAYS = 4
+
+
+def beginner_schedule(days_per_week: int):
+    """The beginner week: one session below three, three at three, four above."""
+    if days_per_week < 3:
+        return [{"day": "Full Body", "exercises": copy.deepcopy(EXERCISES["full_body"])}]
+    count = 3 if days_per_week == 3 else BEGINNER_MAX_DAYS
+    return [
+        {
+            "day": name,
+            "exercises": [copy.deepcopy(EXERCISES[group][index]) for group, index in picks],
+        }
+        for name, picks in BEGINNER_FULL_BODY_DAYS[:count]
+    ]
+
+
 def get_workout_recommendation(experience_months: int, days_per_week: int, gender: str = "male"):
     clean_gender = str(gender).lower().strip() if gender else "male"
     level = training_level(experience_months)
@@ -60,10 +87,11 @@ def get_workout_recommendation(experience_months: int, days_per_week: int, gende
     # Full Body or PPL; Advanced -> PPL with extra volume; Experienced -> Arnold split
     # at 6+ days.
     if level == LEVEL_BEGINNER:
+        schedule = beginner_schedule(days_per_week)
         return {
-            "split": "Full Body",
+            "split": "Full Body" if len(schedule) == 1 else f"Full Body ({len(schedule)}-Day)",
             "level": level,
-            "schedule": [{"day": "Full Body", "exercises": copy.deepcopy(EXERCISES["full_body"])}]
+            "schedule": schedule,
         }
 
     elif level == LEVEL_INTERMEDIATE:

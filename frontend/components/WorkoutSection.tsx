@@ -158,7 +158,7 @@ export default function WorkoutSection({
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M12 3.5 19 6v6c0 4-3 6.9-7 8.5-4-1.6-7-4.5-7-8.5V6l7-2.5Z"/><path d="m9.2 12.2 2 2 3.6-3.6"/></svg>
                       <span>
                         <strong>تكنيك: </strong>
-                        {arabicOnly(ex.tip)}
+                        {arabicOnly(ex.tip) || ex.tip}
                       </span>
                     </div>
                   )}
@@ -167,7 +167,7 @@ export default function WorkoutSection({
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M12 4.5v15M7.5 19.5h9"/><path d="M12 7 5 9l2.6 4.4L12 7Zm0 0 7 2-2.6 4.4L12 7Z"/></svg>
                       <span>
                         <strong>الوزن المناسب: </strong>
-                        {arabicOnly(ex.starting_weight_note)}
+                        {arabicOnly(ex.starting_weight_note) || ex.starting_weight_note}
                       </span>
                     </div>
                   )}
@@ -177,7 +177,7 @@ export default function WorkoutSection({
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
                         <span>
                           <strong>بدائل: </strong>
-                          {arabicOnly(ex.alternative)}
+                          {arabicOnly(ex.alternative) || ex.alternative}
                         </span>
                       </div>
                       <button
