@@ -30,6 +30,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The router used to answer a trailing slash with a 308 before the route ran.
+  // middleware.ts strips the slash instead, so a POST is served once.
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

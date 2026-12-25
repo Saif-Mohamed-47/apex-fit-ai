@@ -11,10 +11,12 @@ const PROTECTED = ['/dashboard', '/coach', '/onboarding', '/admin'];
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Next answered a trailing slash on an API route with a 308 before the route
-  // ran, so a client had to send the same request twice. Rewriting it to the
-  // canonical path serves the handler in one request instead.
-  if (pathname.length > 1 && pathname.endsWith('/') && pathname.startsWith('/api/')) {
+  // Next answered a trailing slash with a 308 before the route ran, so a client
+  // had to send the same request twice (a POST to /api/workout-logs/ cost an
+  // extra round trip). The redirect is turned off in next.config and the slash
+  // is stripped here instead, which serves the same page or handler in one
+  // request.
+  if (pathname.length > 1 && pathname.endsWith('/')) {
     const url = request.nextUrl.clone();
     url.pathname = pathname.replace(/\/+$/, '');
     return NextResponse.rewrite(url);
@@ -36,5 +38,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/coach/:path*', '/admin/:path*', '/onboarding', '/auth', '/api/:path*'],
+  // Every page and API route, minus the build output and static files, so a
+  // trailing slash is handled the same way everywhere.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp|woff2?)$).*)'],
 };
