@@ -9,18 +9,15 @@ const REFRESH_COOKIE = 'refresh_token';
 const PROTECTED = ['/dashboard', '/coach', '/onboarding', '/admin'];
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
+  const requested = request.nextUrl.pathname;
   // Next answered a trailing slash with a 308 before the route ran, so a client
   // had to send the same request twice (a POST to /api/workout-logs/ cost an
-  // extra round trip). The redirect is turned off in next.config and the slash
-  // is stripped here instead, which serves the same page or handler in one
-  // request.
-  if (pathname.length > 1 && pathname.endsWith('/')) {
-    const url = request.nextUrl.clone();
-    url.pathname = pathname.replace(/\/+$/, '');
-    return NextResponse.rewrite(url);
-  }
+  // extra round trip). The redirect is off in next.config and the slash is
+  // handled here instead. The path is normalized first and every check below
+  // runs on the normalized path, so "/dashboard/" is still gated exactly like
+  // "/dashboard".
+  const pathname =
+    requested.length > 1 && requested.endsWith('/') ? requested.replace(/\/+$/, '') : requested;
 
   const hasSession = Boolean(
     request.cookies.get(ACCESS_COOKIE) || request.cookies.get(REFRESH_COOKIE)
@@ -32,6 +29,12 @@ export function middleware(request: NextRequest) {
 
   if (hasSession && pathname === '/auth') {
     return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  if (pathname !== requested) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname;
+    return NextResponse.rewrite(url);
   }
 
   return NextResponse.next();
