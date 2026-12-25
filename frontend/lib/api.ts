@@ -93,3 +93,17 @@ export async function authenticatedFetch(path: string, options: RequestInit = {}
 
   return response;
 }
+
+/**
+ * Turns a refused backend call into the JSON error the screens read.
+ *
+ * The routes used to answer with an English sentence in a plain-text body, which
+ * is what a trainee opening a coach route saw. The backend's own message wins
+ * when it has one (it is already Arabic); otherwise the caller's fallback does.
+ */
+export async function backendError(res: Response, fallback: string) {
+  const data = await res.json().catch(() => null);
+  const detail = data?.detail ?? data?.error;
+  const message = typeof detail === 'string' && detail.trim() ? detail : fallback;
+  return Response.json({ error: message }, { status: res.status });
+}

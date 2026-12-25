@@ -328,7 +328,13 @@ export default function CoachDashboardPage() {
 
       // 3. Fetch Clients Roster
       const clientsRes = await fetch('/api/coach/clients');
-      if (clientsRes.status === 401 || clientsRes.status === 403) {
+      if (clientsRes.status === 403) {
+        // Signed in, but not a coach: send them to their own dashboard instead
+        // of clearing a session that is perfectly valid.
+        window.location.assign('/dashboard');
+        return;
+      }
+      if (clientsRes.status === 401) {
         window.location.assign('/api/auth/expired');
         return;
       }
@@ -1389,7 +1395,7 @@ export default function CoachDashboardPage() {
 
       {/* Modal: Custom Macro Target Form */}
       {editMacroModal && (
-        <div className="fixed inset-0 bg-black/45 backdrop-blur-md flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/45 backdrop-blur-md flex items-center justify-center p-4 z-[120]">
           <div className="bg-white border border-[#E9E9EB] rounded-3xl max-w-lg w-full p-8 space-y-6 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[#E9E9EB] pb-4">
               <div>

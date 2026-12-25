@@ -1088,3 +1088,18 @@ body:has(.apx) {
 .notif-dot { width: 6px; height: 6px; border-radius: 999px; background: #F0531B; flex: none; display: inline-block; }
 .notif-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .notif-body.open { display: block; -webkit-line-clamp: unset; overflow: visible; }
+
+/* A finger needs 32 pixels. The app's own controls are dense on purpose, so
+   the small ones grow to that height here instead of in every component. */
+.apx button,
+.apx [role='button'],
+.apx a[role='button'],
+.apx input[type='checkbox'],
+.apx input[type='radio'] {
+  min-height: 32px;
+}
+
+.apx button[aria-label],
+.apx button:has(> svg:only-child) {
+  min-width: 32px;
+}

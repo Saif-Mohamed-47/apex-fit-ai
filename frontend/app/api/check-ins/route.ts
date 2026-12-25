@@ -1,10 +1,10 @@
 import { NextRequest } from 'next/server';
-import { authenticatedFetch } from '@/lib/api';
+import { authenticatedFetch, backendError } from '@/lib/api';
 
 export async function GET() {
   const res = await authenticatedFetch('/check-ins/');
   if (!res.ok) {
-    return new Response('Failed to fetch check-ins', { status: res.status });
+    return backendError(res, 'مش قادرين نجيب الفحوصات الأسبوعية.');
   }
   const data = await res.json();
   return Response.json(data);

@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { authenticatedFetch } from '@/lib/api';
+import { authenticatedFetch, backendError } from '@/lib/api';
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -11,7 +11,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   });
 
   if (!res.ok) {
-    return new Response('Failed to override macros', { status: res.status });
+    return backendError(res, 'مش قادرين نحفظ الماكروز.');
   }
 
   const data = await res.json();
@@ -26,7 +26,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   });
 
   if (!res.ok) {
-    return new Response('Failed to reset macros', { status: res.status });
+    return backendError(res, 'مش قادرين نرجّع الماكروز التلقائية.');
   }
 
   const data = await res.json();
