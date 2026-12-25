@@ -146,7 +146,7 @@ export default function RestTimer({ initialSeconds = 90, onFinish }: RestTimerPr
           <button
             key={dur}
             onClick={() => startTimer(dur)}
-            className={`flex-1 px-2 py-1.5 rounded-lg text-[11.5px] font-bold transition-all ${
+            className={`flex-1 px-2 py-1.5 max-sm:min-h-[34px] rounded-lg text-[11.5px] font-bold transition-all ${
               selectedDuration === dur
                 ? 'bg-[#F0531B] text-white'
                 : 'text-[#6B6B74] hover:text-[#131316]'

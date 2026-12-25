@@ -88,7 +88,8 @@ interface ChatWidgetProps {
 
 export default function ChatWidget({
   userGender = 'male',
-  coachGender = 'male',
+  // coachGender stays on the props so a caller can keep passing it, but the
+  // avatar is the app's mark now, so nothing reads it.
   subscriptionTier = 'free',
   messagesSentToday = 0,
   dailyLimit = 5,
@@ -284,8 +285,10 @@ export default function ChatWidget({
     }
   };
 
-  const isFemaleCoach = coachGender === 'female';
-  const coachImage = isFemaleCoach ? '/images/female_coach_portrait.jpg' : '/images/coach_portrait.jpg';
+  // The assistant is the app, not a person: the mark stands in for it. A stock
+  // portrait of a real face reads as "a human coach is typing", which is not
+  // who answers.
+  const coachMark = '/brand/icon-512.png';
 
   const quickPrompts = [
     'إيه أحسن بديل لتمرينة البنش برس لو الجهاز مشغول؟',
@@ -318,7 +321,7 @@ export default function ChatWidget({
       >
         <div className="relative w-full h-full rounded-full overflow-hidden">
           <Image
-            src={coachImage}
+            src={coachMark}
             alt=""
             fill
             className="object-cover group-hover:scale-110 transition-transform duration-300"
@@ -356,7 +359,7 @@ export default function ChatWidget({
         <div className="p-3.5 border-b border-[#E9E9EB] flex justify-between items-center gap-2 bg-white">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-[#F0531B]/50 shrink-0">
-              <Image src={coachImage} alt="" fill className="object-cover" />
+              <Image src={coachMark} alt="" fill className="object-cover" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
