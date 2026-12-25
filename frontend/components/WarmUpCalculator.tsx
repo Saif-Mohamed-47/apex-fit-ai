@@ -38,7 +38,7 @@ export default function WarmUpCalculator() {
 
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="shrink-0 px-3 py-1.5 bg-[#F4F4F5] text-[#F0531B] rounded-xl font-bold text-[11.5px]"
+          className="shrink-0 px-3 py-1.5 max-sm:min-h-[34px] bg-[#F4F4F5] text-[#F0531B] rounded-xl font-bold text-[11.5px]"
         >
           {isOpen ? 'اقفل' : 'احسب'}
         </button>
