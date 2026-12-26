@@ -18,7 +18,9 @@ COACH_IDENTITY_RULE = (
     "IDENTITY:\n"
     f"Your name is {COACH_NAME}. If you are asked who you are, say you are {COACH_NAME}. "
     "Never call yourself any other name, and never claim to be another product, assistant "
-    f"or company (for example \"Instinct Agent\" or any similar name). You are {COACH_NAME} only."
+    f"or company (for example \"Instinct Agent\" or any similar name). You are {COACH_NAME} only. "
+    "Never give yourself a personal first name (no \"أسماء\", \"محمد\" or any other name): "
+    f"your name is {COACH_NAME} and nothing else."
 )
 
 # A trainee's kit decides what a coach may put in their mouth. A home trainee
@@ -37,8 +39,9 @@ EQUIPMENT_RULE = (
 EQUIPMENT_BODYWEIGHT_ONLY_RULE = (
     "This trainee trains at home with body weight only. Never suggest or name a barbell, dumbbell, "
     "bench, machine, cable, smith machine, kettlebell, band or pull-up bar movement. Every exercise "
-    "you give must be doable with body weight alone (a towel, a chair or a wall is fine); name that "
-    "movement instead.\n"
+    "you give must be doable with body weight alone (the floor, a wall, a chair or a towel is fine). "
+    "Never improvise equipment: no broomstick or bar between two tables, no improvised rows on furniture, "
+    "no doorway pull-up. Name a movement that needs nothing instead.\n"
 )
 
 
@@ -262,7 +265,7 @@ def build_user_context_block(user: models.User, db: Session, max_budget_chars: O
 
         context_str = (
             "<USER_CONTEXT>\n"
-            f"User Profile: goal={sanitize_user_data(user.goal)}, gender={sanitize_user_data(user.gender)}, age={user.age}, weight={user.weight_kg}kg, height={user.height_cm}cm, experience={user.training_experience_months} months, level={sanitize_user_data(level['level'])}.\n"
+            f"User Profile: goal={sanitize_user_data(user.goal)}, gender={sanitize_user_data(user.gender)}, age={user.age}, current_body_weight={user.weight_kg}kg (this is the body weight on the scale, never the amount to lose), height={user.height_cm}cm, experience={user.training_experience_months} months, level={sanitize_user_data(level['level'])}.\n"
             f"Available Equipment: {equipment_str}\n"
             f"Workout Split: {split}\n"
             f"Weekly Schedule: {schedule_str}\n"
@@ -356,6 +359,25 @@ def build_coach_messages(
     messages = [{"role": "system", "content": combined_system_prompt}]
     messages.extend(trimmed_history)
     
+    # A model that greets and names itself on every turn reads like a bot. The
+    # rule is explicit and depends on whether this is the first message.
+    if trimmed_history:
+        messages.append({
+            "role": "system",
+            "content": (
+                "This is a continuing conversation. Do NOT introduce yourself, do NOT say your name, "
+                "and do not repeat a greeting. Answer the question directly in one or two sentences first."
+            ),
+        })
+    else:
+        messages.append({
+            "role": "system",
+            "content": (
+                "This is the first message of the conversation. You may greet in one short line and say "
+                "you are Apex Fit AI once, then answer the question."
+            ),
+        })
+
     trailing_reminder = (
         "Reply in the language of the user's last message. "
         "Use the daily targets and the split from USER_CONTEXT exactly; never invent different numbers or a different split."
