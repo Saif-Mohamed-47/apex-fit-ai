@@ -268,3 +268,41 @@ def test_injury_rules_let_the_coach_help_but_force_a_doctor_referral():
         assert "RED FLAGS" in rules
         assert "chest pain" in rules
         assert "only tell them to see a doctor right away" in rules
+
+
+@pytest.fixture
+def bodyweight_user(dummy_user):
+    dummy_user.available_equipment = '["bodyweight"]'
+    return dummy_user
+
+
+def test_equipment_travels_into_context_and_prompt(db_session, bodyweight_user):
+    messages = build_coach_messages(
+        user=bodyweight_user,
+        db=db_session,
+        user_message="إيه تمرين الضهر النهاردة؟",
+        raw_history=[],
+    )
+    system = messages[0]["content"]
+    assert "Available Equipment:" in system
+    assert "وزن الجسم" in system
+    # The hard rule for a bodyweight-only trainee is in the prompt.
+    assert "body weight only" in system
+    # And the schedule handed to the model is the bodyweight plan, not the gym one.
+    assert "Barbell Rows" not in system
+    assert "Towel Rows" in system
+
+
+def test_unknown_equipment_keeps_full_gym_default(db_session, dummy_user):
+    assert not dummy_user.available_equipment
+    instructions = build_system_instructions(language="ar")
+    assert "EQUIPMENT" not in instructions
+    context_block = build_user_context_block(dummy_user, db_session)
+    assert "Available Equipment: not set" in context_block
+
+
+def test_partial_kit_gets_the_rule_but_not_the_bodyweight_one(db_session, dummy_user):
+    dummy_user.available_equipment = '["dumbbell", "bench"]'
+    instructions = build_system_instructions(language="ar", equipment_keys={"dumbbell", "bench", "bodyweight"})
+    assert "EQUIPMENT — HARD RULE" in instructions
+    assert "body weight only" not in instructions
