@@ -334,6 +334,7 @@ def _estimatable(token: str) -> bool:
 
 
 _ESTIMATE_KEYS_CACHE: Optional[Dict[str, Tuple[str, str]]] = None
+_ESTIMATE_DISPLAY: Optional[Dict[str, str]] = None
 
 
 def _estimate_map() -> Dict[str, Tuple[str, str]]:
@@ -342,6 +343,14 @@ def _estimate_map() -> Dict[str, Tuple[str, str]]:
     if _ESTIMATE_KEYS_CACHE is None:
         _ESTIMATE_KEYS_CACHE = {normalize(name): target for name, target in ESTIMATED_DISHES.items()}
     return _ESTIMATE_KEYS_CACHE
+
+
+def _estimate_display() -> Dict[str, str]:
+    """The dish name as the table spells it, so the row is not shown in folded letters."""
+    global _ESTIMATE_DISPLAY
+    if _ESTIMATE_DISPLAY is None:
+        _ESTIMATE_DISPLAY = {normalize(name): name for name in ESTIMATED_DISHES}
+    return _ESTIMATE_DISPLAY
 
 
 def _known_food_keys(foods: Sequence[Mapping[str, Any]]) -> set:
@@ -407,11 +416,13 @@ def _estimate_items(
         unit = _unit_by_name(food, target[1])
         grams = _grams_for(unit, 1.0, food)
         unit_name = (unit or {}).get("name_ar") or "جرام"
-        shown = word if span > 1 else word
+        # The screen already prints «تقدير» for a low-confidence row, so the name
+        # stays the dish the user wrote.
+        shown = _estimate_display().get(word, word)
         items.append({
             "food_id": food.get("id"),
             "food": food.get("name_ar"),
-            "name_ar": f"{shown} (تقدير)",
+            "name_ar": shown,
             "name_en": food.get("name_en"),
             "quantity": 1.0,
             "unit": unit_name,
