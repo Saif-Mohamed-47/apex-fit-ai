@@ -1,7 +1,7 @@
 import json
 import logging
 import secrets
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -53,6 +53,41 @@ def _new_invite_code(db: Session) -> str:
         code = f"COACH-{secrets.token_hex(4).upper()}"
         if not db.query(models.CoachInvite).filter(models.CoachInvite.code == code).first():
             return code
+
+
+def _new_license_code(db: Session) -> str:
+    """A license code nobody has held before, short enough to type by hand."""
+    while True:
+        code = f"APEX-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}"
+        if not db.query(models.CoachLicenseCode).filter(models.CoachLicenseCode.code == code).first():
+            return code
+
+
+def last_activity_on(db: Session, user_id: int) -> Optional[date]:
+    """The most recent day the trainee did anything the coach can see.
+
+    Training, a meal, or a check-in all count; a card that says "no activity"
+    when the person logged lunch is a card the coach stops trusting.
+    """
+    days = []
+    last_log = (
+        db.query(func.max(models.WorkoutLog.logged_at))
+        .filter(models.WorkoutLog.user_id == user_id)
+        .scalar()
+    )
+    if last_log is not None:
+        days.append(clock.to_app_date(last_log))
+    last_check = (
+        db.query(func.max(models.CheckIn.logged_at))
+        .filter(models.CheckIn.user_id == user_id)
+        .scalar()
+    )
+    if last_check is not None:
+        days.append(clock.to_app_date(last_check))
+    last_meal = db.query(func.max(models.Meal.date)).filter(models.Meal.user_id == user_id).scalar()
+    if last_meal is not None:
+        days.append(last_meal)
+    return max(days) if days else None
 
 
 @router.post("/invites", response_model=schemas.CoachInviteOut)
@@ -232,6 +267,72 @@ def update_coach_profile(
     db.refresh(coach)
     return {"message": "تم تحديث الملف الشخصي للكوتش بنجاح"}
 
+@router.post("/license/redeem")
+def redeem_license_code(
+    payload: schemas.LicenseRedeemRequest,
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    """Switches the coach license on with a one-time code from the owner.
+
+    The code is spent in the same transaction that turns the license on, so one
+    code can never switch on two accounts, and a code that fails leaves nothing
+    half-done behind it.
+    """
+    if coach.is_coach_active:
+        raise HTTPException(
+            status_code=400,
+            detail="رخصتك مفعّلة بالفعل. لو عايز تمدّدها كلّم إدارة أبيكس فيت.",
+        )
+
+    code = (payload.code or "").strip().upper()
+    if not code:
+        raise HTTPException(status_code=400, detail="اكتب كود الرخصة الأول.")
+
+    row = (
+        db.query(models.CoachLicenseCode)
+        .filter(models.CoachLicenseCode.code == code)
+        .first()
+    )
+    if row is None or row.status != "unused":
+        raise HTTPException(
+            status_code=400,
+            detail="الكود غلط أو اتستخدم قبل كده. راجع الحروف، ولو لسه مش شغال اطلب كود جديد.",
+        )
+
+    months = row.plan_months or 1
+    today = clock.app_today()
+    expires = clock.add_months(today, months)
+
+    row.status = "used"
+    row.used_by_coach_id = coach.id
+    row.used_at = datetime.utcnow()
+
+    coach.is_coach_active = True
+    coach.coach_joined_date = coach.coach_joined_date or today
+    coach.subscription_expires_at = expires
+
+    db.add(
+        models.CoachLicenseLog(
+            coach_id=coach.id,
+            action="activate",
+            months=months,
+            reason=f"license code {code}",
+            admin_id=None,
+            expires_at=expires,
+        )
+    )
+    db.commit()
+    db.refresh(coach)
+
+    return {
+        "activated": True,
+        "plan_months": months,
+        "expires_at": str(expires),
+        "message": "رخصتك اتفعّلت. تقدر تصدر كود متدربين من زرار إضافة متدرب.",
+    }
+
+
 @router.get("/clients", response_model=List[schemas.ClientSummary])
 def get_coach_clients(
     db: Session = Depends(database.get_db),
@@ -247,6 +348,9 @@ def get_coach_clients(
             .first()
         )
         last_date = str(latest_log.logged_at.date()) if latest_log else None
+
+        latest_weight = analytics.latest_weigh_in(db, client.id)
+        activity = last_activity_on(db, client.id)
 
         joined_str = str(client.coach_joined_date) if client.coach_joined_date else str(clock.app_today())
         expiry_str = str(client.subscription_expires_at) if client.subscription_expires_at else str(clock.add_months(clock.app_today(), 1))
@@ -267,7 +371,10 @@ def get_coach_clients(
                 subscription_expires_at=expiry_str,
                 duration_days=max((client.subscription_expires_at - clock.app_today()).days, 0)
                 if client.subscription_expires_at
-                else None
+                else None,
+                last_weight_kg=float(latest_weight.weight_kg) if latest_weight else None,
+                last_weight_on=str(latest_weight.measured_on) if latest_weight else None,
+                last_activity_on=str(activity) if activity else None,
             )
         )
     return summaries
@@ -367,6 +474,75 @@ def get_client_details(
         .first()
     )
 
+    # The fortnight the coach actually programs against: what was trained, what
+    # was eaten, and how much of the plan was followed. A limit of "last 10
+    # rows" answers none of those questions, because ten rows can be one session.
+    today = clock.app_today()
+    window_start = today - timedelta(days=13)
+    start_utc, _ = clock.app_day_bounds_utc(window_start)
+    _, end_utc = clock.app_day_bounds_utc(today)
+
+    fortnight_logs = (
+        db.query(models.WorkoutLog)
+        .filter(
+            models.WorkoutLog.user_id == client.id,
+            models.WorkoutLog.logged_at >= start_utc,
+            models.WorkoutLog.logged_at < end_utc,
+        )
+        .order_by(models.WorkoutLog.logged_at.desc())
+        .all()
+    )
+    fortnight_meals = (
+        db.query(models.Meal)
+        .filter(
+            models.Meal.user_id == client.id,
+            models.Meal.date >= window_start,
+            models.Meal.date <= today,
+        )
+        .order_by(models.Meal.date.desc())
+        .all()
+    )
+
+    trained_days = {clock.to_app_date(row.logged_at) for row in fortnight_logs}
+    planned_sessions = (client.days_per_week or 0) * 2
+
+    sessions: dict = {}
+    for row in fortnight_logs:
+        day = clock.to_app_date(row.logged_at)
+        bucket = sessions.get((day, row.exercise_name))
+        if bucket is None:
+            bucket = sessions[(day, row.exercise_name)] = {
+                "date": str(day),
+                "exercise_name": row.exercise_name,
+                "sets": 0,
+                "best_weight_kg": None,
+                "reps": 0,
+            }
+        bucket["sets"] += 1
+        if row.actual_weight_kg is not None and (
+            bucket["best_weight_kg"] is None or row.actual_weight_kg > bucket["best_weight_kg"]
+        ):
+            bucket["best_weight_kg"] = row.actual_weight_kg
+        if row.actual_reps:
+            bucket["reps"] = max(bucket["reps"], row.actual_reps)
+
+    meal_days: dict = {}
+    for meal in fortnight_meals:
+        bucket = meal_days.get(meal.date)
+        if bucket is None:
+            bucket = meal_days[meal.date] = {
+                "date": str(meal.date),
+                "meals": 0,
+                "calories": 0.0,
+                "protein_g": 0.0,
+                "names": [],
+            }
+        bucket["meals"] += 1
+        bucket["calories"] += float(meal.calories or 0)
+        bucket["protein_g"] += float(meal.protein_g or 0)
+        if meal.name:
+            bucket["names"].append(meal.name)
+
     return {
         "coach_note": {
             "plan": coach_note.plan if coach_note else None,
@@ -399,7 +575,16 @@ def get_client_details(
             } if client.custom_calories else None
         },
         "recent_workouts": recent_workouts,
-        "recent_checkins": recent_checkins
+        "recent_checkins": recent_checkins,
+        "adherence": {
+            "window_days": 14,
+            "trained_days": len(trained_days),
+            "planned_sessions": planned_sessions,
+            "ratio": round(len(trained_days) / planned_sessions, 2) if planned_sessions else None,
+        },
+        "workouts_14d": sorted(sessions.values(), key=lambda row: (row["date"], row["exercise_name"]), reverse=True),
+        "meal_days": [meal_days[day] for day in sorted(meal_days.keys(), reverse=True)],
+        "weight_series": analytics.weight_series(db, client.id, today),
     }
 
 @router.post("/clients/{client_id}/override-macros")
@@ -527,12 +712,30 @@ def coach_analytics(
         .order_by(models.User.id.asc())
         .all()
     )
+    rows = [analytics.client_analytics(db, client, today) for client in clients]
+
+    # The three numbers a coach checks first, counted here so the screen never
+    # has to guess them from a list that might be empty.
+    adherence = []
+    for client, row in zip(clients, rows):
+        planned = client.days_per_week or 0
+        if planned:
+            adherence.append(min(row["workouts"]["days_trained"] / planned, 1.0))
+
+    summary = {
+        "clients": len(rows),
+        "active_last_7_days": sum(1 for row in rows if row["workouts"]["days_trained"] > 0),
+        "average_adherence": round(sum(adherence) / len(adherence), 2) if adherence else None,
+        "workout_window_days": analytics.ANALYTICS["workout_window_days"],
+    }
+
     return {
         "coach_id": coach.id,
         "generated_at": clock.app_now().isoformat(),
         "window": analytics.window_payload(),
         "count": len(clients),
-        "clients": [analytics.client_analytics(db, client, today) for client in clients],
+        "summary": summary,
+        "clients": rows,
     }
 
 
