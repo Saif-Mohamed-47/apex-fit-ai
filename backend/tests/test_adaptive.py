@@ -29,7 +29,10 @@ def test_adaptive_no_history(db_session):
     rec = adaptive.get_adaptive_recommendation(user_id=1, exercise_name="Bench Press", db=db_session)
     assert rec["has_history"] is False
     assert rec["recommended_weight_kg"] is None
-    assert "starting" in rec["reasoning"].lower() or "light" in rec["reasoning"].lower()
+    # The library's starting-weight notes are Arabic now, so the reasoning is
+    # the trainee's own language rather than an English fallback.
+    assert rec["reasoning"]
+    assert "ابدأ" in rec["reasoning"] or "خفيف" in rec["reasoning"]
 
 def test_adaptive_failed_set_causes_10pct_deload(db_session):
     # Log 3 sets where set 3 failed

@@ -16,12 +16,19 @@ type AltCopy = Record<string, { name: string; steps: string[] }>;
 
 export default function ExerciseTechniqueSheet({
   exerciseName,
+  titleAr,
   muscle,
+  tip,
+  note,
   onClose,
   initialVariant = null,
 }: {
   exerciseName: string;
+  /** The library's Arabic name, for movements with no hand-written guide yet. */
+  titleAr?: string;
   muscle?: string | null;
+  tip?: string;
+  note?: string;
   onClose: () => void;
   initialVariant?: 'dumbbell' | 'machine' | null;
 }) {
@@ -37,10 +44,13 @@ export default function ExerciseTechniqueSheet({
   const chosen = variant ? alts?.[variant.slot] : null;
   const chosenCopy = chosen ? (altCopy as AltCopy)[chosen.db_id] : null;
 
-  const title = variant ? chosenCopy?.name ?? '' : exerciseAr(exerciseName);
+  const title = variant ? chosenCopy?.name ?? '' : titleAr || exerciseAr(exerciseName);
   const subtitle = variant ? exerciseAr(exerciseName) : muscle ? muscleAr(muscle) : null;
   const image = variant ? chosen?.images?.[0] : m?.images?.[0];
-  const steps = variant ? chosenCopy?.steps ?? [] : c?.steps ?? [];
+  // A movement added to the library may not have a hand-written guide yet. The
+  // plan's own tip and starting-weight note are real coaching, so they stand in
+  // rather than an empty sheet.
+  const steps = variant ? chosenCopy?.steps ?? [] : c?.steps ?? (tip || note ? [tip, note].filter(Boolean) as string[] : []);
   const mistake = variant ? null : c?.mistake;
 
   const slotNote = (slot: 'dumbbell' | 'machine') => {
@@ -119,6 +129,11 @@ export default function ExerciseTechniqueSheet({
             <div>
               <p className="text-[12.5px] font-bold text-[#6B6B74] mb-2">الخطوات</p>
               <ol className="space-y-2.5">
+                {steps.length === 0 && (
+                  <li className="text-[13px] text-[#6B6B74] leading-relaxed">
+                    الخطوات المكتوبة للتمرين ده لسه مش متوفرة. التمرين في خطتك وجرب الحركة بوزن خفيف الأول.
+                  </li>
+                )}
                 {steps.map((step, i) => (
                   <li key={i} className="flex items-start gap-2.5">
                     <span className="w-6 h-6 shrink-0 rounded-full bg-[#FFF0E9] text-[#F0531B] text-[12px] font-extrabold flex items-center justify-center">

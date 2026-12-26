@@ -16,6 +16,9 @@ _SETS_PREFIX = re.compile(r"^\s*(\d+)\s*sets?\b", re.IGNORECASE)
 _SETS_X_PREFIX = re.compile(r"^\s*(\d+)\s*[x×]\s*\d", re.IGNORECASE)
 _REP_RANGE = re.compile(r"(\d+)\s*(?:-|–|to)\s*(\d+)\s*reps?\b", re.IGNORECASE)
 _REP_SINGLE = re.compile(r"(?<![\d\-–])(\d+)\s*reps?\b", re.IGNORECASE)
+# Timed work (a plank, a wall sit) is written in seconds instead of reps.
+_SECONDS_RANGE = re.compile(r"(\d+)\s*(?:-|–|to)\s*(\d+)\s*(?:sec|secs|seconds?)\b", re.IGNORECASE)
+_SECONDS_SINGLE = re.compile(r"(?<![\d\-–])(\d+)\s*(?:sec|secs|seconds?)\b", re.IGNORECASE)
 
 
 def parse_sets(sets_reps: str) -> Optional[int]:
@@ -71,3 +74,31 @@ def upper_rep_target(sets_reps: str) -> Optional[int]:
     """The rep count a set should reach before the weight goes up."""
     rep_range = parse_rep_range(sets_reps)
     return rep_range[1] if rep_range else None
+
+
+def parse_hold_seconds(sets_reps: str) -> Optional[Tuple[int, int]]:
+    """The (low, high) seconds a timed set is held for, or None.
+
+    Core work like a plank is prescribed in seconds, not reps, so the volume
+    and progression helpers need to read that wording too.
+    """
+    if not sets_reps:
+        return None
+
+    match = _SECONDS_RANGE.search(sets_reps)
+    if match:
+        low, high = int(match.group(1)), int(match.group(2))
+        return (min(low, high), max(low, high))
+
+    match = _SECONDS_SINGLE.search(sets_reps)
+    if match:
+        seconds = int(match.group(1))
+        return (seconds, seconds)
+
+    return None
+
+
+def upper_hold_target(sets_reps: str) -> Optional[int]:
+    """The seconds a timed set should reach before it gets harder."""
+    hold_range = parse_hold_seconds(sets_reps)
+    return hold_range[1] if hold_range else None

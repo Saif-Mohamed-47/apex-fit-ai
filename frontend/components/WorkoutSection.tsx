@@ -6,6 +6,7 @@ import ProgressChart from './ProgressChart';
 import ExerciseFormGuideModal from './ExerciseFormGuideModal';
 
 import ExerciseTechniqueSheet from '@/components/ExerciseTechniqueSheet';
+import { hasExerciseGuide } from '@/lib/exerciseGuides';
 import type { ExerciseEntry, ScheduleDay } from '@/lib/types';
 import { arabicOnly, dayAr, exerciseAr, muscleAr, setsRepsAr, splitAr } from '@/lib/ar';
 
@@ -22,7 +23,13 @@ export default function WorkoutSection({
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
   const [expandedProgress, setExpandedProgress] = useState<string | null>(null);
   const [selectedGuideExercise, setSelectedGuideExercise] = useState<string | null>(null);
-  const [techniqueExercise, setTechniqueExercise] = useState<{ name: string; muscle?: string | null } | null>(null);
+  const [techniqueExercise, setTechniqueExercise] = useState<{
+    name: string;
+    titleAr?: string;
+    muscle?: string | null;
+    tip?: string;
+    note?: string;
+  } | null>(null);
 
   if (!schedule || schedule.length === 0) {
     return <p className="text-gray-500">مش قادرين نحمل جدول التمرين دلوقتي.</p>;
@@ -82,14 +89,32 @@ export default function WorkoutSection({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setTechniqueExercise({ name: ex.exercise_name, muscle: ex.target_muscle })}
+                  onClick={() =>
+                    setTechniqueExercise({
+                      name: ex.exercise_name,
+                      titleAr: ex.name_ar,
+                      muscle: ex.target_muscle,
+                      tip: ex.tip,
+                      note: ex.starting_weight_note,
+                    })
+                  }
                   className="flex min-w-0 flex-1 items-center gap-3 text-right"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-[#131316] text-[15px] leading-snug">
-                      {exerciseAr(ex.exercise_name)}
+                      {ex.name_ar || exerciseAr(ex.exercise_name)}
                     </p>
                     <p className="text-[11.5px] text-[#6B6B74] mt-0.5">{muscleAr(ex.target_muscle)}</p>
+                    {ex.substituted_for_ar && (
+                      <p className="text-[10.5px] text-[#F0531B] font-bold mt-1">
+                        بدل {arabicOnly(ex.substituted_for_ar) || ex.substituted_for_ar} — الجهاز مش متاح
+                      </p>
+                    )}
+                    {ex.equipment_missing && (
+                      <p className="text-[10.5px] text-[#B23A0C] font-bold mt-1">
+                        التمرين ده محتاج جهاز مش موجود عندك.
+                      </p>
+                    )}
                   </div>
                   <svg
                     viewBox="0 0 24 24"
@@ -104,6 +129,7 @@ export default function WorkoutSection({
                   </svg>
                 </button>
 
+                {hasExerciseGuide(ex.exercise_name) && (
                 <button
                   type="button"
                   onClick={() => setSelectedGuideExercise(ex.exercise_name)}
@@ -124,6 +150,7 @@ export default function WorkoutSection({
                     <path d="M20 5.5h-6.2a1.8 1.8 0 00-1.8 1.8V19a2.5 2.5 0 012.5-2H20z" />
                   </svg>
                 </button>
+                )}
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
@@ -185,7 +212,13 @@ export default function WorkoutSection({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setTechniqueExercise({ name: ex.exercise_name, muscle: ex.target_muscle });
+                          setTechniqueExercise({
+                            name: ex.exercise_name,
+                            titleAr: ex.name_ar,
+                            muscle: ex.target_muscle,
+                            tip: ex.tip,
+                            note: ex.starting_weight_note,
+                          });
                         }}
                         className="inline-flex items-center gap-1 whitespace-nowrap max-sm:min-h-[34px] text-[11px] font-bold text-[#F0531B] shrink-0"
                       >
@@ -213,7 +246,10 @@ export default function WorkoutSection({
       {techniqueExercise && (
         <ExerciseTechniqueSheet
           exerciseName={techniqueExercise.name}
+          titleAr={techniqueExercise.titleAr}
           muscle={techniqueExercise.muscle}
+          tip={techniqueExercise.tip}
+          note={techniqueExercise.note}
           onClose={() => setTechniqueExercise(null)}
         />
       )}

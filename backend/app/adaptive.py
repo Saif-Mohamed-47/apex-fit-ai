@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from . import models
 from . import exercise_format
-from .data.exercises import EXERCISES
+from .data.exercises import EXERCISE_BY_NAME
 
 # ISSUE-001: Adaptive Overload Increment Tuning
 # Fixed +2.5kg increment for all exercises causes excessive jumps (+25%+) on small isolation movements
@@ -19,11 +19,7 @@ ISOLATION_EXERCISES = {
 
 def find_exercise(exercise_name: str):
     """The library entry for an exercise, or None."""
-    for category in EXERCISES.values():
-        for ex in category:
-            if ex["exercise_name"] == exercise_name:
-                return ex
-    return None
+    return EXERCISE_BY_NAME.get(exercise_name)
 
 
 def rep_target_for(exercise_name: str, logs=None) -> Optional[int]:

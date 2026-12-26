@@ -53,7 +53,11 @@ def test_every_library_exercise_has_a_readable_set_count_and_rep_target():
             text = exercise.get("sets_reps", "")
             if exercise_format.parse_sets(text) is None:
                 problems.append(f"{category}/{exercise['exercise_name']}: no set count in {text!r}")
-            if exercise_format.upper_rep_target(text) is None:
-                problems.append(f"{category}/{exercise['exercise_name']}: no rep target in {text!r}")
+            # Timed work (a plank, a wall sit) has seconds instead of reps.
+            if (
+                exercise_format.upper_rep_target(text) is None
+                and exercise_format.upper_hold_target(text) is None
+            ):
+                problems.append(f"{category}/{exercise['exercise_name']}: no rep or hold target in {text!r}")
 
     assert problems == []

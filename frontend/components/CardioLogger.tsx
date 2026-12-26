@@ -1,11 +1,24 @@
 'use client';
 
-import { useState } from 'react';
-import { CARDIO_KIND_AR, CARDIO_KIND_HAS_DISTANCE, INTENSITY_AR } from '@/lib/ar';
+import { useEffect, useState } from 'react';
+import {
+  CARDIO_KIND_AR,
+  CARDIO_KIND_GROUPS,
+  CARDIO_KIND_HAS_DISTANCE,
+  INTENSITY_AR,
+} from '@/lib/ar';
+import type { CardioKindGroup } from '@/lib/types';
 
-const KINDS = ['walk', 'jog', 'run', 'cycle', 'row', 'jump_rope'];
 const INTENSITIES = ['light', 'moderate', 'high'];
 
+/**
+ * The logging form for the closing cardio block.
+ *
+ * The catalogue comes from the API so a new activity (a stepper, a rower, a
+ * jump rope) shows up without a frontend release. The grouped list is what a
+ * trainee with a small gym needs: the machine they have is one tap away, and
+ * the street and bodyweight options are in their own groups.
+ */
 export default function CardioLogger({
   suggestedKind,
   suggestedMinutes,
@@ -17,7 +30,8 @@ export default function CardioLogger({
   suggestedIntensity?: string;
   onLogged?: (result: { minutes: number; kcal: number | null }) => void;
 }) {
-  const [kind, setKind] = useState(suggestedKind && KINDS.includes(suggestedKind) ? suggestedKind : 'jog');
+  const [groups, setGroups] = useState<CardioKindGroup[]>(CARDIO_KIND_GROUPS);
+  const [kind, setKind] = useState(suggestedKind && CARDIO_KIND_AR[suggestedKind] ? suggestedKind : 'jog');
   const [minutes, setMinutes] = useState(String(suggestedMinutes ?? 15));
   const [distance, setDistance] = useState('');
   const [intensity, setIntensity] = useState(
@@ -25,7 +39,27 @@ export default function CardioLogger({
   );
   const [status, setStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
 
-  const wantsDistance = CARDIO_KIND_HAS_DISTANCE[kind] === true;
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/cardio-kinds')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive && Array.isArray(data?.groups) && data.groups.length > 0) {
+          setGroups(data.groups);
+        }
+      })
+      .catch(() => {
+        // The fallback catalogue is already on screen; a failed refresh is not
+        // a reason to block logging.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const options = groups.flatMap((group) => group.items);
+  const chosen = options.find((item) => item.kind === kind);
+  const wantsDistance = chosen?.has_distance ?? CARDIO_KIND_HAS_DISTANCE[kind] === true;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -68,10 +102,14 @@ export default function CardioLogger({
             onChange={(event) => setKind(event.target.value)}
             className="w-full min-w-0 bg-[#F4F4F5] border border-[#E9E9EB] rounded-xl px-3 py-2.5 text-[13px] font-bold text-[#131316] outline-none focus:border-[#F0531B]"
           >
-            {KINDS.map((value) => (
-              <option key={value} value={value}>
-                {CARDIO_KIND_AR[value]}
-              </option>
+            {groups.map((group) => (
+              <optgroup key={group.key} label={group.name_ar}>
+                {group.items.map((item) => (
+                  <option key={item.kind} value={item.kind}>
+                    {item.name_ar}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>

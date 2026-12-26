@@ -1731,6 +1731,11 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
   }
 };
 
+/** Whether this movement has a hand-written guide, rather than the generic fallback. */
+export function hasExerciseGuide(exerciseName: string): boolean {
+  return Boolean(EXERCISE_GUIDES[exerciseName]);
+}
+
 export function getExerciseGuide(exerciseName: string): ExerciseGuide {
   if (EXERCISE_GUIDES[exerciseName]) {
     return EXERCISE_GUIDES[exerciseName];

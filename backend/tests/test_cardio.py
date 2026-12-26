@@ -221,7 +221,7 @@ def test_logging_a_run_stores_the_distance_and_the_energy():
 def test_an_unknown_activity_or_a_zero_minute_block_is_refused():
     _, token = make_user()
     bad_kind = client.post(
-        "/cardio-logs/", headers=auth_headers(token), json={"kind": "swim", "duration_min": 20}
+        "/cardio-logs/", headers=auth_headers(token), json={"kind": "pogo", "duration_min": 20}
     )
     assert bad_kind.status_code == 422
     zero = client.post(

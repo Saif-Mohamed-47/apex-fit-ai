@@ -13,6 +13,7 @@ import logging
 import os
 import secrets
 from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, coach_billing, admin_portal, checkin, clock, ratelimit, user_level, expenditure, cardio
+from .data import equipment as equipment_catalog
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .nutrition_routes import router as nutrition_router
@@ -312,16 +313,20 @@ def get_recommendation(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
+    # The kit the trainee says they have decides what the plan may use. An
+    # account that never filled the field keeps the full-gym plan it had.
+    available = equipment_catalog.normalize_equipment(current_user.available_equipment)
     rec = workout.get_workout_recommendation(
         current_user.training_experience_months,
         current_user.days_per_week,
         current_user.gender,
         goal=current_user.goal,
+        available_equipment=available,
     )
-    
+
     # Calculate today's focus day index
     today_focus_index = workout.get_todays_focus_day_index(current_user.id, db, rec["schedule"])
-    
+
     return {
         "split": rec["split"],
         "programme_level": rec["level"],
@@ -330,7 +335,49 @@ def get_recommendation(
         # Which goal shaped the cardio block, so the screen can say why the
         # block is ten minutes for one trainee and thirty for another.
         "cardio_goal": rec.get("cardio_goal"),
+        # What the plan was allowed to use, and how many movements were swapped
+        # for something the trainee can actually do.
+        "equipment": sorted(available) if available else [],
+        "equipment_known": available is not None,
+        "equipment_swaps": rec.get("equipment_swaps", 0),
     }
+
+
+@app.get("/equipment/")
+def get_equipment_catalog(
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """The kit picker: every equipment key, grouped the way the screen shows it."""
+    return equipment_catalog.catalog_payload()
+
+
+@app.get("/users/me/equipment")
+def get_my_equipment(
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """What this trainee's saved value means, plus the catalogue to edit it.
+
+    The saved field is free text from the coach portal's first version, so the
+    screen gets the parsed keys instead of guessing at the words. known is False
+    when nothing was saved or the text could not be read, which the planner
+    treats as a full gym.
+    """
+    raw = current_user.available_equipment
+    keys = equipment_catalog.normalize_equipment(raw)
+    return {
+        "raw": raw,
+        "keys": sorted(keys) if keys else [],
+        "known": keys is not None,
+        "catalog": equipment_catalog.catalog_payload(),
+    }
+
+
+@app.get("/cardio-kinds/")
+def get_cardio_kinds(
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """Every activity the trainee can log, with its label and distance flag."""
+    return cardio.kinds_payload()
 
 @app.get("/meals/", response_model=list[schemas.Meal])
 def get_meals(

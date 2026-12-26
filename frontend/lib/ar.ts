@@ -209,16 +209,28 @@ export function arabicOnly(text?: string | null): string {
     .trim();
 }
 
-// Cardio: the closing block of every session. The API sends the Arabic name of
-// the prescribed block; these maps cover the logging screen, where the trainee
-// picks any activity from the catalogue.
+// Cardio: the closing block of every session. The API is the source of truth
+// for the catalogue; these maps are the first-paint fallback and the labels the
+// older screens still read.
 export const CARDIO_KIND_AR: Record<string, string> = {
   walk: 'مشي سريع',
   jog: 'جري خفيف',
   run: 'جري',
-  cycle: 'عجلة',
+  treadmill_walk: 'مشي على التريد ميل',
+  treadmill_run: 'جري على التريد ميل',
+  stair_climber: 'ستيبر / طلوع درج',
+  stationary_bike: 'دراجة ثابتة',
+  cycle: 'دراجة هوائية',
+  elliptical: 'إليبتكال',
   row: 'تجديف',
   jump_rope: 'نطة حبل',
+  battle_ropes: 'حبل معركة',
+  burpees: 'بيربي',
+  bodyweight_circuit: 'دايرة وزن الجسم',
+  hiit: 'HIIT',
+  aerobics: 'إيروبيك / زومبا',
+  boxing: 'ملاكمة / كيس',
+  swim: 'سباحة',
 };
 
 // Only the activities that are measured in kilometres ask for a distance.
@@ -226,10 +238,72 @@ export const CARDIO_KIND_HAS_DISTANCE: Record<string, boolean> = {
   walk: true,
   jog: true,
   run: true,
+  treadmill_walk: true,
+  treadmill_run: true,
+  stair_climber: false,
+  stationary_bike: true,
   cycle: true,
+  elliptical: false,
   row: false,
   jump_rope: false,
+  battle_ropes: false,
+  burpees: false,
+  bodyweight_circuit: false,
+  hiit: false,
+  aerobics: false,
+  boxing: false,
+  swim: false,
 };
+
+export const CARDIO_GROUP_AR: Record<string, string> = {
+  machine: 'أجهزة الجيم',
+  outdoor: 'برة الجيم',
+  body: 'من غير أجهزة',
+  class: 'كلاسات',
+};
+
+// The fallback catalogue, grouped the way the logging screen shows it. The API
+// replaces this as soon as it answers.
+export const CARDIO_KIND_GROUPS: {
+  key: string;
+  name_ar: string;
+  items: { kind: string; name_ar: string; has_distance: boolean }[];
+}[] = [
+  {
+    key: 'machine',
+    name_ar: CARDIO_GROUP_AR.machine,
+    items: ['treadmill_walk', 'treadmill_run', 'stair_climber', 'stationary_bike', 'elliptical', 'row'].map(
+      (kind) => ({ kind, name_ar: CARDIO_KIND_AR[kind], has_distance: CARDIO_KIND_HAS_DISTANCE[kind] })
+    ),
+  },
+  {
+    key: 'outdoor',
+    name_ar: CARDIO_GROUP_AR.outdoor,
+    items: ['walk', 'jog', 'run', 'cycle'].map((kind) => ({
+      kind,
+      name_ar: CARDIO_KIND_AR[kind],
+      has_distance: CARDIO_KIND_HAS_DISTANCE[kind],
+    })),
+  },
+  {
+    key: 'body',
+    name_ar: CARDIO_GROUP_AR.body,
+    items: ['jump_rope', 'battle_ropes', 'burpees', 'bodyweight_circuit', 'hiit'].map((kind) => ({
+      kind,
+      name_ar: CARDIO_KIND_AR[kind],
+      has_distance: CARDIO_KIND_HAS_DISTANCE[kind],
+    })),
+  },
+  {
+    key: 'class',
+    name_ar: CARDIO_GROUP_AR.class,
+    items: ['aerobics', 'boxing', 'swim'].map((kind) => ({
+      kind,
+      name_ar: CARDIO_KIND_AR[kind],
+      has_distance: CARDIO_KIND_HAS_DISTANCE[kind],
+    })),
+  },
+];
 
 export const INTENSITY_AR: Record<string, string> = {
   light: 'خفيف',

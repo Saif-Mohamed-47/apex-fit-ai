@@ -231,7 +231,7 @@ export default function ExportPlanPdfButton({
                         <div className="divide-y divide-[#F1F1F2]">
                           {day.exercises?.map((ex: ExerciseEntry, eIdx: number) => (
                             <div key={eIdx} className="px-3.5 py-2.5">
-                              <p className="text-[12px] font-bold text-[#131316] leading-snug">{exerciseAr(ex.exercise_name)}</p>
+                              <p className="text-[12px] font-bold text-[#131316] leading-snug">{ex.name_ar || exerciseAr(ex.exercise_name)}</p>
                               <p className="text-[10.5px] text-[#6B6B74] mt-0.5">
                                 {setsRepsAr(ex.sets_reps)} · {muscleAr(ex.target_muscle)}
                               </p>
