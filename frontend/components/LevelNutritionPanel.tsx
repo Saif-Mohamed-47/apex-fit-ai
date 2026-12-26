@@ -107,7 +107,9 @@ const dayLabel = (iso: string) => {
 };
 
 const sessionsLabel = (v: number | null) => {
-  if (v === null) return 'مفيش جلسات مسجّلة';
+  // null means "not enough history to judge", which is not the same fact as
+  // "nothing logged". Saying the second next to "آخر جلسة: النهاردة" contradicted itself.
+  if (v === null) return 'لسه مش كفاية بيانات';
   if (v <= 0) return 'مفيش جلسات';
   if (v < 1) return 'أقل من مرة في الأسبوع';
   if (v < 1.5) return 'مرة في الأسبوع';
