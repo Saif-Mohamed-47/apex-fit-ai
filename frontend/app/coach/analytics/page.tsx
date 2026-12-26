@@ -65,12 +65,84 @@ function kg(value: number | null): string {
 export default function CoachAnalyticsPage() {
   const [data, setData] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { firstName, shortDateAr } from '@/lib/ar';
+import '@/app/dashboard/dashboard.css';
+import ApexMark from '@/components/ApexMark';
+
+type Weight = {
+  current_kg: number | null;
+  as_of: string | null;
+  source: string | null;
+  change_kg: number | null;
+  readings_in_window: number;
+};
+
+type Client = {
+  client_id: number;
+  email: string;
+  full_name: string | null;
+  goal: string;
+  weight: Weight;
+  workouts: { days_trained: number; sets_logged: number; last_trained_on: string | null };
+  meals: { days_logged: number; days_in_window: number; ratio: number; last_logged_on: string | null };
+  last_check_in: {
+    logged_at: string;
+    weight_kg: number;
+    sleep_hours: number | null;
+    energy_rating: number | null;
+    soreness_rating: number | null;
+    notes: string | null;
+  } | null;
+};
+
+type Analytics = {
+  coach_id: number;
+  generated_at: string;
+  window: Record<string, number>;
+  count: number;
+  summary?: {
+    clients: number;
+    active_last_7_days: number;
+    average_adherence: number | null;
+    workout_window_days: number;
+  };
+  clients: Client[];
+};
+
+const GOAL: Record<string, string> = {
+  lose_fat: 'تنشيف',
+  gain_muscle: 'تضخيم',
+  maintain: 'لياقة وثبات',
+};
+
+function daysWord(count: number): string {
+  if (count === 1) return 'يوم واحد';
+  if (count === 2) return 'يومين';
+  return count <= 10 ? `${count} أيام` : `${count} يوم`;
+}
+
+function kg(value: number | null): string {
+  return value === null || value === undefined ? 'مفيش داتا' : `${Math.round(value * 10) / 10} كجم`;
+}
+
+export default function CoachAnalyticsPage() {
+  const [data, setData] = useState<Analytics | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       try {
         const res = await fetch('/api/coach/analytics', { cache: 'no-store' });
+        if (res.status === 403) {
+          // Analytics belong to a licensed coach; without one the coach
+          // dashboard is where the license is turned on.
+          window.location.assign('/coach/dashboard?tab=license');
+          return;
+        }
         if (!res.ok) throw new Error('failed');
         setData((await res.json()) as Analytics);
       } catch {
