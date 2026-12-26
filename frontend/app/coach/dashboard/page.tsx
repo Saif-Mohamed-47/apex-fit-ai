@@ -25,6 +25,9 @@ interface ClientSummary {
   subscription_tier?: string;
   subscription_expires_at?: string;
   duration_days?: number;
+  last_weight_kg?: number | null;
+  last_weight_on?: string | null;
+  last_activity_on?: string | null;
 }
 
 interface ClientDetail {
@@ -60,6 +63,27 @@ interface ClientDetail {
     note: string | null;
     updated_at: string | null;
   } | null;
+  adherence?: {
+    window_days: number;
+    trained_days: number;
+    planned_sessions: number;
+    ratio: number | null;
+  };
+  workouts_14d?: Array<{
+    date: string;
+    exercise_name: string;
+    sets: number;
+    best_weight_kg: number | null;
+    reps: number;
+  }>;
+  meal_days?: Array<{
+    date: string;
+    meals: number;
+    calories: number;
+    protein_g: number;
+    names: string[];
+  }>;
+  weight_series?: Array<{ date: string; weight_kg: number }>;
 }
 
 interface BillingMethod {
@@ -182,6 +206,9 @@ export default function CoachDashboardPage() {
   const [payReference, setPayReference] = useState('');
   const [payProof, setPayProof] = useState('');
   const [submittingPayment, setSubmittingPayment] = useState(false);
+  // The license code the owner hands the coach: one code, spent once.
+  const [licenseCode, setLicenseCode] = useState('');
+  const [redeemingLicense, setRedeemingLicense] = useState(false);
 
   // Saving Bio State
   const [savingBio, setSavingBio] = useState(false);
@@ -276,71 +303,56 @@ export default function CoachDashboardPage() {
     setLoading(true);
     setRosterError(false);
     try {
-      // 1. Fetch Coach Profile & Gender
-      try {
-        const meRes = await fetch('/api/me');
-        if (meRes.status === 401 || meRes.status === 403) {
-          // The session is gone. Sign-in is the only useful screen, and it
-          // carries its own way back in.
-          window.location.assign('/api/auth/expired');
-          return;
-        }
-        if (meRes.ok) {
-          const meData = await meRes.json();
-          if (meData.gender === 'female') {
-            setCoachGender('female');
-          } else {
-            setCoachGender('male');
-          }
-          setIsCoachActive(!!meData.is_coach_active);
-          setCoachBio(meData.coach_bio || '');
-          setCoachAvatarUrl(meData.coach_avatar_url || '');
-        }
-      } catch (e) {
-        console.warn('Could not load coach profile:', e);
+      // The four reads are independent, so they go together. Run one after the
+      // other, a slow endpoint held up the whole screen and the coach read that
+      // as "stuck".
+      const [meRes, bellRes, licenseRes, clientsRes] = await Promise.all([
+        fetch('/api/me').catch(() => null),
+        fetch('/api/notifications').catch(() => null),
+        fetch('/api/coach/activate', { method: 'POST' }).catch(() => null),
+        fetch('/api/coach/clients').catch(() => null),
+      ]);
+
+      if (meRes && (meRes.status === 401 || meRes.status === 403)) {
+        // The session is gone. Sign-in is the only useful screen, and it
+        // carries its own way back in.
+        window.location.assign('/api/auth/expired');
+        return;
+      }
+      if (meRes && meRes.ok) {
+        const meData = await meRes.json().catch(() => ({}));
+        setCoachGender(meData.gender === 'female' ? 'female' : 'male');
+        setIsCoachActive(!!meData.is_coach_active);
+        setCoachBio(meData.coach_bio || '');
+        setCoachAvatarUrl(meData.coach_avatar_url || '');
       }
 
-      // 2. The bell: what the coach has not read yet.
-      try {
-        const bellRes = await fetch('/api/notifications');
-        if (bellRes.ok) {
-          const data = await bellRes.json();
-          setUnreadCount(Number(data.unread_count) || 0);
-        }
-      } catch (e) {
-        console.warn('Could not load notifications:', e);
+      if (bellRes && bellRes.ok) {
+        const data = await bellRes.json().catch(() => ({}));
+        setUnreadCount(Number(data.unread_count) || 0);
       }
 
-      // 2b. The license screen: price, transfer numbers, and any request pending.
-      try {
-        const licenseRes = await fetch('/api/coach/activate', { method: 'POST' });
-        if (licenseRes.ok) {
-          const screen: BillingScreen = await licenseRes.json();
-          setBilling(screen);
-          setIsCoachActive(!!screen.is_active);
-          if (screen.methods.length > 0) {
-            setPayMethod((current) => current || screen.methods[0].id);
-          }
+      if (licenseRes && licenseRes.ok) {
+        const screen: BillingScreen = await licenseRes.json();
+        setBilling(screen);
+        setIsCoachActive(!!screen.is_active);
+        if (screen.methods.length > 0) {
+          setPayMethod((current) => current || screen.methods[0].id);
         }
-      } catch (e) {
-        console.warn('Could not load the license screen:', e);
       }
 
-      // 3. Fetch Clients Roster
-      const clientsRes = await fetch('/api/coach/clients');
-      if (clientsRes.status === 403) {
+      if (!clientsRes) {
+        setRosterError(true);
+      } else if (clientsRes.status === 403) {
         // Signed in, but not a coach: send them to their own dashboard instead
         // of clearing a session that is perfectly valid.
         window.location.assign('/dashboard');
         return;
-      }
-      if (clientsRes.status === 401) {
+      } else if (clientsRes.status === 401) {
         window.location.assign('/api/auth/expired');
         return;
-      }
-      if (clientsRes.ok) {
-        const data = await clientsRes.json();
-        setClients(data);
+      } else if (clientsRes.ok) {
+        setClients(await clientsRes.json());
       } else {
         setRosterError(true);
         toast.error('فشل تحميل قائمة المتدربين');
@@ -349,6 +361,35 @@ export default function CoachDashboardPage() {
       toast.error('خطأ في الاتصال بسيرفر الكوتش');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const redeemLicense = async () => {
+    const code = licenseCode.trim().toUpperCase();
+    if (!code) return;
+    setRedeemingLicense(true);
+    try {
+      const res = await fetch('/api/coach/license', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || 'الكود مش مقبول.');
+      }
+      setIsCoachActive(true);
+      setLicenseCode('');
+      toast.success(data.message || 'رخصتك اتفعّلت.');
+      // The license unlocks the invite codes, so the screen re-reads both.
+      queueMicrotask(() => {
+        fetchCoachData();
+        loadInvites();
+      });
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أفعّل الرخصة دلوقتي. جرّب تاني.'));
+    } finally {
+      setRedeemingLicense(false);
     }
   };
 
@@ -892,12 +933,25 @@ export default function CoachDashboardPage() {
 
                       <div className="grid grid-cols-2 gap-2">
                         <div className="rounded-xl bg-[#F4F4F5] px-3 py-2">
-                          <p className="text-[10.5px] text-[#6B6B74]">الوزن الحالي</p>
-                          <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.weight_kg} كجم</p>
+                          <p className="text-[10.5px] text-[#6B6B74]">آخر وزن مسجل</p>
+                          <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">
+                            {client.last_weight_kg ? `${client.last_weight_kg} كجم` : `${client.weight_kg} كجم`}
+                          </p>
+                          <p className="text-[10px] text-[#6B6B74] mt-0.5">
+                            {client.last_weight_on ? shortDateAr(client.last_weight_on) : 'من البروفايل'}
+                          </p>
                         </div>
                         <div className="rounded-xl bg-[#F4F4F5] px-3 py-2">
                           <p className="text-[10.5px] text-[#6B6B74]">آخر تمرين</p>
                           <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.last_log_date ? shortDateAr(client.last_log_date) : 'مفيش'}</p>
+                        </div>
+                        <div className="rounded-xl bg-[#F4F4F5] px-3 py-2">
+                          <p className="text-[10.5px] text-[#6B6B74]">آخر نشاط</p>
+                          <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.last_activity_on ? shortDateAr(client.last_activity_on) : 'مفيش'}</p>
+                        </div>
+                        <div className="rounded-xl bg-[#F4F4F5] px-3 py-2">
+                          <p className="text-[10.5px] text-[#6B6B74]">انضم في</p>
+                          <p className="font-extrabold text-[#131316] text-[13.5px] mt-0.5">{client.joined_date ? shortDateAr(client.joined_date) : '—'}</p>
                         </div>
                       </div>
 
@@ -1059,6 +1113,36 @@ export default function CoachDashboardPage() {
         {/* TAB 3: LICENSE ACTIVATION & INVITE CODE */}
         {activeTab === 'license' && (
           <section className="max-w-3xl mx-auto space-y-6">
+            {!isCoachActive && (
+              <div className="rounded-3xl p-6 sm:p-8 border border-[#F0531B]/30 bg-white space-y-4">
+                <div>
+                  <h3 className="text-lg font-black text-[#131316]">عندك كود رخصة؟</h3>
+                  <p className="text-[11.5px] text-[#6B6B74] mt-1 leading-relaxed">
+                    اكتب الكود اللي وصلك من إدارة أبيكس فيت. كل كود بيشتغل مرة واحدة، وبيفتح لوحتك ككوتش على طول.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={licenseCode}
+                    onChange={(e) => setLicenseCode(e.target.value.toUpperCase())}
+                    placeholder="APEX-XXXX-XXXX"
+                    dir="ltr"
+                    className="flex-1 h-11 rounded-xl border border-[#E9E9EB] bg-white px-3 text-[13px] font-mono font-bold text-[#131316] outline-none focus:ring-2 focus:ring-[#F0531B]/25"
+                  />
+                  <button
+                    type="button"
+                    onClick={redeemLicense}
+                    disabled={redeemingLicense || !licenseCode.trim()}
+                    className="h-11 px-5 rounded-xl bg-[#F0531B] hover:bg-[#d94815] disabled:opacity-60 text-white font-black text-[12.5px] transition-colors"
+                  >
+                    {redeemingLicense ? 'بنفعّل...' : 'فعّل الرخصة'}
+                  </button>
+                </div>
+                <p className="text-[10.5px] text-[#6B6B74]">سعر الرخصة لسه بيتحدد، وهيتكتب هنا أول ما يتقرر.</p>
+              </div>
+            )}
+
             <div className="rounded-3xl p-6 sm:p-8 border border-[#E9E9EB] bg-white space-y-6">
               <div className="flex items-center gap-4">
                 <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
@@ -1514,6 +1598,55 @@ export default function CoachDashboardPage() {
               ))}
             </div>
 
+            {selectedClient.adherence && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="rounded-xl bg-[#FFF0E9] border border-[#F0531B]/20 p-3">
+                  <div className="text-[10px] font-bold text-[#6B6B74]">الالتزام (آخر 14 يوم)</div>
+                  <div className="text-[13px] font-black text-[#131316] mt-0.5">
+                    {selectedClient.adherence.trained_days} من {selectedClient.adherence.planned_sessions} تمرينة
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#F4F4F5] p-3">
+                  <div className="text-[10px] font-bold text-[#6B6B74]">أيام فيها أكل مسجل</div>
+                  <div className="text-[13px] font-black text-[#131316] mt-0.5">
+                    {selectedClient.meal_days?.length ?? 0} يوم
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#F4F4F5] p-3">
+                  <div className="text-[10px] font-bold text-[#6B6B74]">آخر وزن مسجل</div>
+                  <div className="text-[13px] font-black text-[#131316] mt-0.5">
+                    {selectedClient.weight_series && selectedClient.weight_series.length > 0
+                      ? `${selectedClient.weight_series[selectedClient.weight_series.length - 1].weight_kg} كجم`
+                      : 'مفيش قياس'}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {selectedClient.weight_series && selectedClient.weight_series.length > 1 && (
+              <div className="bg-white border border-[#E9E9EB] rounded-xl p-3 space-y-2">
+                <div className="text-[10px] font-bold text-[#6B6B74]">الوزن على مدار الوقت</div>
+                <div className="flex items-end gap-1.5 h-24">
+                  {(() => {
+                    const points = selectedClient.weight_series!.slice(-12);
+                    const values = points.map((point) => point.weight_kg);
+                    const lowest = Math.min(...values);
+                    const span = Math.max(...values) - lowest || 1;
+                    return points.map((point) => (
+                      <div key={point.date} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
+                        <span className="text-[9px] font-bold text-[#131316]">{point.weight_kg}</span>
+                        <div
+                          className="w-full rounded-t bg-[#F0531B]/70"
+                          style={{ height: `${12 + ((point.weight_kg - lowest) / span) * 48}px` }}
+                        />
+                        <span className="text-[8px] text-[#6B6B74]">{point.date.slice(5)}</span>
+                      </div>
+                    ));
+                  })()}
+                </div>
+              </div>
+            )}
+
             <div className="bg-white border border-[#E9E9EB] rounded-xl p-3 space-y-2">
               <div className="text-[10px] font-bold text-[#6B6B74]">بيانات التدريب اللي المتدرب كتبها</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1593,17 +1726,37 @@ export default function CoachDashboardPage() {
               )}
             </div>
 
-            <div className="space-y-4">
-              <h4 className="text-sm font-bold text-[#F0531B]">آخر التمارين المسجلة</h4>
-              {selectedClient.recent_workouts.length === 0 ? (
-                <p className="text-xs text-[#6B6B74]">المتدرب لسه مسجلش أي تمرين.</p>
+            <div className="space-y-3">
+              <h4 className="text-sm font-bold text-[#F0531B]">أكل آخر أسبوعين</h4>
+              {!selectedClient.meal_days || selectedClient.meal_days.length === 0 ? (
+                <p className="text-xs text-[#6B6B74]">مفيش أكل مسجل في آخر أسبوعين.</p>
               ) : (
                 <div className="space-y-2">
-                  {selectedClient.recent_workouts.map((w: WorkoutLogEntry, idx: number) => (
-                    <div key={idx} className="bg-[#F4F4F5] p-3 rounded-xl border border-[#E9E9EB] flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#131316]">{exerciseAr(w.exercise_name)}</span>
-                      <span className="text-[#6B6B74]">{w.actual_weight_kg} كجم × {w.actual_reps} عدة</span>
-                      <span className="text-[#6B6B74] text-[10px]">{shortDate(w.logged_at)}</span>
+                  {selectedClient.meal_days.slice(0, 14).map((day) => (
+                    <div key={day.date} className="bg-[#F4F4F5] p-3 rounded-xl border border-[#E9E9EB] flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-[#131316]">
+                        {day.meals} وجبة · {Math.round(day.calories)} سعرة · {Math.round(day.protein_g)} جم بروتين
+                      </span>
+                      <span className="text-[#6B6B74] text-[10px]">{shortDate(day.date)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              <h4 className="text-sm font-bold text-[#F0531B]">تمرين آخر أسبوعين</h4>
+              {!selectedClient.workouts_14d || selectedClient.workouts_14d.length === 0 ? (
+                <p className="text-xs text-[#6B6B74]">المتدرب لسه مسجلش أي تمرين في آخر أسبوعين.</p>
+              ) : (
+                <div className="space-y-2">
+                  {selectedClient.workouts_14d.map((row, idx: number) => (
+                    <div key={`${row.date}-${row.exercise_name}-${idx}`} className="bg-[#F4F4F5] p-3 rounded-xl border border-[#E9E9EB] flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-[#131316]">{exerciseAr(row.exercise_name)}</span>
+                      <span className="text-[#6B6B74]">
+                        {row.sets} سيت{row.best_weight_kg ? ` · ${row.best_weight_kg} كجم` : ''}{row.reps ? ` × ${row.reps}` : ''}
+                      </span>
+                      <span className="text-[#6B6B74] text-[10px]">{shortDate(row.date)}</span>
                     </div>
                   ))}
                 </div>
