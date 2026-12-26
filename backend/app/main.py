@@ -10,11 +10,13 @@ from sqlalchemy import func
 from datetime import date, datetime
 import json
 import logging
+from typing import Optional
 import os
 import secrets
-from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, coach_billing, admin_portal, checkin, clock, ratelimit, user_level, expenditure, cardio
+from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, coach_billing, admin_portal, checkin, clock, ratelimit, user_level, expenditure, cardio, entitlements
 from .data import equipment as equipment_catalog
 from .payments import routes as payment_routes
+from .payments import plan_payments
 from .supabase_routes import router as supabase_router
 from .nutrition_routes import router as nutrition_router
 from .nutrition_seed import ensure_seeded
@@ -120,6 +122,7 @@ app.include_router(admin_portal.router)
 app.include_router(checkin.router)
 app.include_router(supabase_router)
 app.include_router(payment_routes.router)
+app.include_router(plan_payments.router)
 app.include_router(nutrition_router)
 app.include_router(notifications_router)
 app.include_router(ramadan_router)
@@ -175,10 +178,17 @@ def create_user(request: Request, user: schemas.UserCreate, db: Session = Depend
     user_data = user.dict(exclude={"password", "email", "coach_invite_code"})
     # Signing up makes a trainee; the coach role is granted by an admin.
     user_data["role"] = "client"
+    # A coach link comes from a code, never from an id typed into the body, and
+    # following a coach is a paid (pro) feature: a brand-new account is free, so
+    # it cannot take a code here. The code is left unused for the dashboard,
+    # where it works the moment the plan is on.
     if coach_id:
-        user_data["coach_id"] = coach_id
-        user_data["coach_joined_date"] = clock.app_today()
-        user_data["subscription_expires_at"] = clock.add_months(clock.app_today(), 1)
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=entitlements.refusal("coach_followup"),
+        )
+    user_data["coach_id"] = None
+    user_data["coach_joined_date"] = None
 
     new_user = models.User(email=user.email, password_hash=hashed_password, **user_data)
     db.add(new_user)
@@ -226,6 +236,27 @@ def update_training_profile(
     return current_user
 
 
+@app.get("/me/entitlements")
+def get_my_entitlements(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    """What this account may use right now, and what it would take to open more.
+
+    The screens read this instead of guessing from a tier string, so a lock and
+    the subscribe button beside it always agree with the server.
+    """
+    state = entitlements.subscription_state(current_user, db)
+    return {
+        "subscription": state,
+        "features": entitlements.features_for(current_user, db),
+        "levels": entitlements.LEVEL_LABELS,
+        "prices_egp": entitlements.LEVEL_PRICES_EGP,
+        "ai_daily_limit": entitlements.ai_daily_limit(current_user, db),
+        "ai_messages_today": current_user.ai_messages_today or 0,
+    }
+
+
 @app.get("/users/me", response_model=schemas.User)
 def get_me(
     db: Session = Depends(get_db),
@@ -242,7 +273,7 @@ def get_me(
             detail={"code": "profile_required", "email": current_user.email, "missing": missing},
         )
 
-    current_user.ai_daily_limit = 99999 if _has_unlimited_ai(current_user) else FREE_DAILY_AI_LIMIT
+    current_user.ai_daily_limit = entitlements.ai_daily_limit(current_user)
 
     # The displayed level needs the logged training as well as the months, so it
     # is resolved here rather than derived from the row.
@@ -566,7 +597,8 @@ def get_todays_workout_logs(
 def get_exercise_progress(
     exercise_name: str,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(auth.get_current_user)
+    current_user: models.User = Depends(auth.get_current_user),
+    _analytics_feature: models.User = Depends(entitlements.require_feature("analytics")),
 ):
     from sqlalchemy import func
     
@@ -606,7 +638,8 @@ def get_workout_history(
 def get_adaptive_recommendation_endpoint(
     exercise_name: str,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(auth.get_current_user)
+    current_user: models.User = Depends(auth.get_current_user),
+    _plan_feature: models.User = Depends(entitlements.require_feature("adaptive_plan")),
 ):
     return adaptive.get_adaptive_recommendation(current_user.id, exercise_name, db)
 
@@ -717,22 +750,26 @@ def delete_cardio_log(
 FREE_DAILY_AI_LIMIT = 5
 
 
-def _has_unlimited_ai(current_user: models.User) -> bool:
-    """Paid tiers, and coaches whose license an admin has actually activated."""
-    tier = (current_user.subscription_tier or "free").lower()
-    if tier in ("pro", "vip_coach"):
-        return True
-    return current_user.role == "coach" and bool(current_user.is_coach_active)
+def _has_unlimited_ai(current_user: models.User, db: Optional[Session] = None) -> bool:
+    """Whether this account is past the free daily wall.
+
+    The decision belongs to entitlements, not to this function: a plan that
+    ended yesterday is back on the free quota, and the chat has to agree with
+    the food screen about who is paying.
+    """
+    return entitlements.level_for(current_user, db) != "free"
 
 
 def check_ai_quota(current_user: models.User, db: Session):
-    """Refuses a chat request when today's free quota is gone.
+    """Refuses a chat request when today's allowance is gone.
 
-    Only checks; the message is counted by `consume_ai_quota` once the model has
-    actually answered, so a failed call never costs the user a message.
+    Every level has a daily number (3 free, 200 paid), and the day is the app's
+    own day, so the count resets at midnight in Cairo rather than at the
+    server's midnight. Only checks; the message is counted by `consume_ai_quota`
+    once the model has actually answered, so a failed call never costs a
+    message.
     """
-    if _has_unlimited_ai(current_user):
-        return
+    limit = entitlements.ai_daily_limit(current_user, db)
 
     today = clock.app_today()
     if current_user.last_ai_message_date != today:
@@ -740,17 +777,32 @@ def check_ai_quota(current_user: models.User, db: Session):
         current_user.last_ai_message_date = today
         db.commit()
 
-    if (current_user.ai_messages_today or 0) >= FREE_DAILY_AI_LIMIT:
+    used = current_user.ai_messages_today or 0
+    if used >= limit:
+        level = entitlements.level_for(current_user, db)
+        next_level = "smart" if level == "free" else "pro"
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="⚠️ لقد استهلكت كوتة الرسائل اليومية المجانية (5/5). تتجدد الكوتة تلقائياً كل 24 ساعة، أو يمكنك الترقية إلى باقة Apex Pro للدردشة بلا حدود."
+            detail={
+                "code": "ai_quota_exhausted",
+                "level": level,
+                "limit": limit,
+                "used": used,
+                "required_level": next_level,
+                "price_egp": entitlements.LEVEL_PRICES_EGP[next_level],
+                "message": (
+                    f"خلصت رسايل الكوتش النهاردة ({used}/{limit}). الكوتة بتتجدد بكرة الصبح، "
+                    f"أو افتح باقة {entitlements.LEVEL_LABELS[next_level]} "
+                    f"بـ {entitlements.LEVEL_PRICES_EGP[next_level]} جنيه في الشهر وكلّم الكوتش من غير حد."
+                ),
+            },
         )
 
 
 def consume_ai_quota(user_id: int, db: Session):
     """Counts one answered AI message for the user, in the app timezone's day."""
     user = db.query(models.User).filter(models.User.id == user_id).first()
-    if user is None or _has_unlimited_ai(user):
+    if user is None:
         return
 
     today = clock.app_today()

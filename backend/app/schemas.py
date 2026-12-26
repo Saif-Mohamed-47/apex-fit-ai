@@ -171,6 +171,7 @@ class User(UserBase):
     coach_avatar_url: Optional[str] = None
     coach_joined_date: Optional[date] = None
     subscription_expires_at: Optional[date] = None
+    plan_expires_at: Optional[date] = None
 
     # Filled by the endpoint: the level needs logged training to cross-check
     # time, so it cannot be derived from the stored row alone.

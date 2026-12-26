@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
-from . import app_settings, models, schemas, database, auth
+from . import app_settings, entitlements, models, schemas, database, auth
 from . import clock
 
 logger = logging.getLogger(__name__)
@@ -211,6 +211,7 @@ def join_coach(
     payload: schemas.CoachJoinRequest,
     db: Session = Depends(database.get_db),
     current_user: models.User = Depends(auth.get_current_user),
+    _coach_feature: models.User = Depends(entitlements.require_feature("coach_followup")),
 ):
     """Lets an existing trainee join a coach with the coach's invite code.
 

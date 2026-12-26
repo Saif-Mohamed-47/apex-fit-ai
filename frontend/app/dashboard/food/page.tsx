@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { arabicDate, qtyAr } from '@/lib/ar';
 import '@/app/dashboard/dashboard.css';
 import ApexMark from '@/components/ApexMark';
+import SubscriptionLock from '@/components/SubscriptionLock';
 
 // What the backend's /nutrition/parse returns for one food.
 type ParsedItem = {
@@ -51,6 +52,10 @@ function readableError(data: unknown, fallback: string): string {
   if (data && typeof data === 'object') {
     const detail = (data as { detail?: unknown }).detail;
     if (typeof detail === 'string' && detail.trim()) return detail;
+    if (detail && typeof detail === 'object') {
+      const message = (detail as { message?: unknown }).message;
+      if (typeof message === 'string' && message.trim()) return message;
+    }
     if (Array.isArray(detail)) {
       const parts = detail
         .map((item) => (item && typeof item === 'object' ? (item as { msg?: unknown }).msg : null))
@@ -137,6 +142,9 @@ export default function FoodLogPage() {
   const [parsing, setParsing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Reading a meal out of a sentence is a paid feature: the refusal carries the
+  // plan that opens it, so the screen shows a lock instead of a dead end.
+  const [lock, setLock] = useState<{ message: string; planId?: string; price?: number; required?: string } | null>(null);
   const [rows, setRows] = useState<ParsedRow[]>([]);
   const [question, setQuestion] = useState<string | null>(null);
 
@@ -276,6 +284,23 @@ export default function FoodLogPage() {
       if (!res.ok) {
         setRows([]);
         setQuestion(null);
+        const detail = data && typeof data === 'object' ? (data as { detail?: unknown }).detail : null;
+        if (
+          res.status === 403 &&
+          detail &&
+          typeof detail === 'object' &&
+          (detail as { code?: string }).code === 'subscription_required'
+        ) {
+          const refusal = detail as { message?: string; plan_id?: string; price_egp?: number; required_label?: string };
+          setLock({
+            message: refusal.message || '',
+            planId: refusal.plan_id,
+            price: refusal.price_egp,
+            required: refusal.required_label,
+          });
+          setError(null);
+          return;
+        }
         setError(readableError(data, 'مش قادرين نحلّل الكلام دلوقتي. جرّب تاني.'));
         return;
       }
@@ -467,6 +492,19 @@ export default function FoodLogPage() {
                   ))}
                 </div>
               </div>
+
+              {lock && (
+                <div className="mt-3">
+                  <SubscriptionLock
+                    title="تحليل الأكل من الكلام"
+                    message={lock.message}
+                    planId={lock.planId}
+                    priceEgp={lock.price}
+                    requiredLabel={lock.required}
+                    compact
+                  />
+                </div>
+              )}
 
               {error && (
                 <p

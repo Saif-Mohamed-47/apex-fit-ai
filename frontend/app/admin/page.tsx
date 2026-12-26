@@ -52,6 +52,26 @@ interface ActivationRow {
   reviewed_by_email?: string | null;
 }
 
+interface PaymentRow {
+  id: number;
+  plan_id: string;
+  plan_label: string;
+  amount_egp: number;
+  months: number;
+  status: string;
+  note?: string | null;
+  has_proof: boolean;
+  created_at?: string | null;
+  reviewed_at?: string | null;
+  rejection_reason?: string | null;
+  expires_at?: string | null;
+  user_email?: string | null;
+  user_name?: string | null;
+  user_tier?: string | null;
+  user_plan_expires_at?: string | null;
+  reviewed_by_email?: string | null;
+}
+
 interface UserRow {
   id: number;
   email: string;
@@ -93,11 +113,12 @@ interface SettingRow {
   source: string;
 }
 
-type Tab = 'overview' | 'requests' | 'users' | 'codes' | 'settings';
+type Tab = 'overview' | 'requests' | 'payments' | 'users' | 'codes' | 'settings';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'نظرة عامة' },
-  { id: 'requests', label: 'الطلبات' },
+  { id: 'requests', label: 'طلبات الرخصة' },
+  { id: 'payments', label: 'المدفوعات' },
   { id: 'users', label: 'المستخدمون' },
   { id: 'codes', label: 'الأكواد' },
   { id: 'settings', label: 'الإعدادات' },
@@ -128,6 +149,10 @@ export default function AdminPage() {
 
   const [overview, setOverview] = useState<Overview | null>(null);
   const [requests, setRequests] = useState<ActivationRow[]>([]);
+  const [payments, setPayments] = useState<PaymentRow[]>([]);
+  const [payFilter, setPayFilter] = useState('pending');
+  const [rejectPayId, setRejectPayId] = useState<number | null>(null);
+  const [payReason, setPayReason] = useState('');
   const [users, setUsers] = useState<UserRow[]>([]);
   const [invites, setInvites] = useState<InviteRow[]>([]);
   const [licenseCodes, setLicenseCodes] = useState<LicenseCodeRow[]>([]);
@@ -161,6 +186,7 @@ export default function AdminPage() {
       try {
         if (which === 'overview') setOverview(await get('/api/admin/overview'));
         if (which === 'requests') setRequests(await get('/api/admin/activations?status=all'));
+        if (which === 'payments') setPayments(await get(`/api/admin/plan-payments?status=${payFilter}`));
         if (which === 'users') setUsers(await get(`/api/admin/users?search=${encodeURIComponent(term)}`));
         if (which === 'codes') {
           const [inviteRows, licenseRows] = await Promise.all([
@@ -198,6 +224,8 @@ export default function AdminPage() {
     setRejectingId(null);
     setLicenseFor(null);
     setMessageFor(null);
+    setRejectPayId(null);
+    setPayReason('');
     queueMicrotask(() => loadTab(next, search));
   };
 
@@ -239,6 +267,56 @@ export default function AdminPage() {
     } finally {
       setBusy(null);
     }
+  };
+
+  const approvePayment = async (id: number) => {
+    setBusy(`pay-approve-${id}`);
+    try {
+      const res = await fetch(`/api/admin/plan-payments/${id}/approve`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail?.message || data.detail || data.error || 'مش قادر أوافق.');
+      toast.success('الباقة اتفعّلت');
+      await loadTab('payments');
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أوافق.'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const rejectPayment = async (id: number) => {
+    if (payReason.trim().length < 3) {
+      toast.error('اكتب سبب الرفض، المستخدم هيشوفه.');
+      return;
+    }
+    setBusy(`pay-reject-${id}`);
+    try {
+      const res = await fetch(`/api/admin/plan-payments/${id}/reject`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: payReason.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail?.message || data.detail || data.error || 'مش قادر أرفض.');
+      toast.success('الطلب اترفض');
+      setRejectPayId(null);
+      setPayReason('');
+      await loadTab('payments');
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أرفض.'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const switchPayFilter = (next: string) => {
+    setPayFilter(next);
+    setLoading(true);
+    fetch(`/api/admin/plan-payments?status=${next}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows) => setPayments(rows))
+      .catch(() => toast.error('مش قادر أجيب طلبات الدفع.'))
+      .finally(() => setLoading(false));
   };
 
   const toggleUser = async (row: UserRow) => {
@@ -598,6 +676,149 @@ export default function AdminPage() {
                             onClick={() => {
                               setRejectingId(row.id);
                               setReason('');
+                            }}
+                            className="px-4 py-2 rounded-xl bg-[#F4F4F5] text-[#131316] font-bold text-[11.5px]"
+                          >
+                            ارفض
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+              </section>
+            )}
+
+            {tab === 'payments' && (
+              <section className="space-y-3">
+                <div className="flex gap-1.5 text-[11.5px] font-bold">
+                  {[
+                    { id: 'pending', label: 'مستنية المراجعة' },
+                    { id: 'all', label: 'الكل' },
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => switchPayFilter(item.id)}
+                      className={`px-3 py-1.5 rounded-xl border ${
+                        payFilter === item.id
+                          ? 'bg-[#FFF0E9] text-[#F0531B] border-[#F0531B]/25'
+                          : 'bg-white text-[#6B6B74] border-[#E9E9EB]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                {payments.length === 0 ? (
+                  <p className="text-[12px] text-[#6B6B74]">مفيش طلبات دفع.</p>
+                ) : (
+                  payments.map((row) => (
+                    <div key={row.id} className="rounded-2xl border border-[#E9E9EB] bg-white p-4 space-y-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-black text-[#131316] truncate">{row.user_name || row.user_email}</p>
+                          <p className="text-[11px] text-[#6B6B74] truncate">{row.user_email}</p>
+                        </div>
+                        <span
+                          className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                            row.status === 'pending'
+                              ? 'bg-[#FFF0E9] text-[#F0531B]'
+                              : row.status === 'approved'
+                                ? 'bg-[#E9F7EE] text-[#1B7F45]'
+                                : 'bg-[#F4F4F5] text-[#6B6B74]'
+                          }`}
+                        >
+                          {statusAr(row.status)}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                        <div>
+                          <p className="text-[#6B6B74]">الباقة</p>
+                          <p className="font-bold text-[#131316]">{row.plan_label}</p>
+                        </div>
+                        <div>
+                          <p className="text-[#6B6B74]">المبلغ</p>
+                          <p className="font-bold text-[#131316]">{row.amount_egp} ج.م</p>
+                        </div>
+                        <div>
+                          <p className="text-[#6B6B74]">الطريقة</p>
+                          <p className="font-bold text-[#131316]">إنستاباي</p>
+                        </div>
+                        <div>
+                          <p className="text-[#6B6B74]">اتقدم</p>
+                          <p className="font-bold text-[#131316]">{whenAr(row.created_at)}</p>
+                        </div>
+                      </div>
+
+                      {row.note ? <p className="text-[11px] text-[#6B6B74]">ملاحظة المستخدم: {row.note}</p> : null}
+
+                      {row.has_proof ? (
+                        <a href={`/api/payments/plan-requests/${row.id}/proof`} target="_blank" rel="noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={`/api/payments/plan-requests/${row.id}/proof`}
+                            alt="إثبات التحويل"
+                            className="max-h-64 rounded-xl border border-[#E9E9EB]"
+                          />
+                        </a>
+                      ) : (
+                        <p className="text-[11px] text-[#F0531B]">مفيش صورة مع الطلب.</p>
+                      )}
+
+                      {row.status !== 'pending' ? (
+                        <p className="text-[11px] text-[#6B6B74]">
+                          {row.reviewed_by_email ? `${row.reviewed_by_email} · ${whenAr(row.reviewed_at)}` : whenAr(row.reviewed_at)}
+                          {row.rejection_reason ? ` · السبب: ${row.rejection_reason}` : ''}
+                          {row.status === 'approved' && row.expires_at ? ` · مفعّل لحد ${row.expires_at}` : ''}
+                        </p>
+                      ) : rejectPayId === row.id ? (
+                        <div className="space-y-2">
+                          <textarea
+                            value={payReason}
+                            onChange={(e) => setPayReason(e.target.value)}
+                            rows={2}
+                            placeholder="سبب الرفض — المستخدم هيشوفه"
+                            className="w-full rounded-xl border border-[#E9E9EB] bg-[#F4F4F5] px-3 py-2 text-[12px] text-[#131316] outline-none"
+                          />
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => rejectPayment(row.id)}
+                              disabled={busy === `pay-reject-${row.id}`}
+                              className="px-4 py-2 rounded-xl bg-[#F0531B] text-white font-bold text-[11.5px] disabled:opacity-60"
+                            >
+                              {busy === `pay-reject-${row.id}` ? '...' : 'تأكيد الرفض'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRejectPayId(null);
+                                setPayReason('');
+                              }}
+                              className="px-4 py-2 rounded-xl bg-[#F4F4F5] text-[#131316] font-bold text-[11.5px]"
+                            >
+                              إلغاء
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => approvePayment(row.id)}
+                            disabled={busy === `pay-approve-${row.id}`}
+                            className="px-4 py-2 rounded-xl bg-[#F0531B] hover:bg-[#d94815] text-white font-bold text-[11.5px] disabled:opacity-60"
+                          >
+                            {busy === `pay-approve-${row.id}` ? '...' : 'وافق وفعّل الباقة'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRejectPayId(row.id);
+                              setPayReason('');
                             }}
                             className="px-4 py-2 rounded-xl bg-[#F4F4F5] text-[#131316] font-bold text-[11.5px]"
                           >

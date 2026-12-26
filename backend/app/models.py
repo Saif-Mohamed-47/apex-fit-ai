@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, Text, Time, func, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date, DateTime, Boolean, LargeBinary, Text, Time, func, UniqueConstraint
 from sqlalchemy.orm import relationship
 from .database import Base
 
@@ -59,6 +59,10 @@ class User(Base):
     coach_rating_count = Column(Integer, nullable=True)
     coach_joined_date = Column(Date, nullable=True)
     subscription_expires_at = Column(Date, nullable=True)
+    # The trainee plan's own end date. Kept apart from subscription_expires_at,
+    # which is a coach's license: one column for both would let a 199-pound
+    # trainee plan extend a coach's license by mistake.
+    plan_expires_at = Column(Date, nullable=True)
 
     # The coach writes on its own only while this is null: a user who asked to
     # be left alone stays left alone.
@@ -397,3 +401,54 @@ class RamadanSettings(Base):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
     user = relationship("User")
+
+
+class PlanPaymentRequest(Base):
+    """One transfer a trainee says they made, and what an admin did with it.
+
+    The plan, the amount and the month are copied onto the row at the moment of
+    asking: a price change next month must not rewrite what this person agreed
+    to pay. The image lives here too, so a proof can never point at a file that
+    was overwritten or deleted.
+    """
+    __tablename__ = "plan_payment_requests"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    plan_id = Column(String, nullable=False)
+    plan_label = Column(String, nullable=False)
+    amount_egp = Column(Integer, nullable=False)
+    months = Column(Integer, nullable=False, default=1)
+    status = Column(String, nullable=False, default="pending", index=True)
+    proof_image = Column(LargeBinary, nullable=True)
+    proof_mime = Column(String, nullable=True)
+    proof_filename = Column(String, nullable=True)
+    proof_size = Column(Integer, nullable=True)
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    reviewed_at = Column(DateTime, nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+    starts_at = Column(Date, nullable=True)
+    expires_at = Column(Date, nullable=True)
+
+
+class PlanSubscriptionLog(Base):
+    """Every plan an admin turned on, and the transfer it was turned on for.
+
+    The request rows answer "what is waiting for me"; this answers "what did I
+    sell, and when", which is the question asked months later.
+    """
+    __tablename__ = "plan_subscription_log"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    plan_id = Column(String, nullable=False)
+    plan_label = Column(String, nullable=False)
+    action = Column(String, nullable=False)  # activate / extend
+    months = Column(Integer, nullable=True)
+    amount_egp = Column(Integer, nullable=True)
+    reason = Column(Text, nullable=False)
+    admin_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    payment_request_id = Column(Integer, ForeignKey("plan_payment_requests.id"), nullable=True)
+    starts_at = Column(Date, nullable=True)
+    expires_at = Column(Date, nullable=True)
+    created_at = Column(DateTime, default=func.now())

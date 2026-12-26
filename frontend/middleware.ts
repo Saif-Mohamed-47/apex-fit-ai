@@ -6,7 +6,7 @@ const REFRESH_COOKIE = 'refresh_token';
 
 // Routes that need a signed-in user. The access token is short lived, so a
 // refresh token alone is enough to keep the session (lib/api.ts renews it).
-const PROTECTED = ['/dashboard', '/coach', '/onboarding', '/admin'];
+const PROTECTED = ['/dashboard', '/coach', '/onboarding', '/admin', '/pay'];
 
 export function middleware(request: NextRequest) {
   const requested = request.nextUrl.pathname;

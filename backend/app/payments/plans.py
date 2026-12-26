@@ -4,8 +4,8 @@ CURRENCY = "EGP"
 
 # Keep in sync with the prices shown in frontend/components/PricingModal.tsx
 PLANS = {
-    "pro": {"label": "Apex Pro", "amount_cents": 19900},
-    "vip_coach": {"label": "Apex VIP Coach", "amount_cents": 49900},
+    "pro": {"label": "Apex Smart Coach", "amount_cents": 29900},
+    "vip_coach": {"label": "Apex Private Coach", "amount_cents": 129900},
 }
 
 

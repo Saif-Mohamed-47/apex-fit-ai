@@ -42,6 +42,9 @@ def create_user(email="eater@apex.fit"):
     db = TestingSessionLocal()
     user = models.User(
         email=email, password_hash=auth.get_password_hash("Athlete123!"), role="user",
+        # Reading a meal out of Egyptian Arabic is a paid (smart) feature now;
+        # these tests are about the parser, not about who may call it.
+        subscription_tier="pro",
         age=24, weight_kg=78.0, height_cm=178.0, gender="male", goal="lose_fat",
         activity_level="moderate", training_experience_months=6, days_per_week=4,
         lifestyle_activity="mixed", session_minutes=60,

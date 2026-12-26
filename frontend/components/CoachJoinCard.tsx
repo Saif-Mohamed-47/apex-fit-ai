@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
+import SubscriptionLock from '@/components/SubscriptionLock';
 
 /**
  * The place a trainee who signed up without a coach code enters it.
@@ -13,9 +14,50 @@ import { toast } from 'react-hot-toast';
 export default function CoachJoinCard({ coachId }: { coachId: number | null }) {
   const [code, setCode] = useState('');
   const [saving, setSaving] = useState(false);
+  // Following a coach is the top plan. The card says so up front instead of
+  // offering a code that the server will refuse.
+  const [lock, setLock] = useState<{ message: string; planId?: string; price?: number; required?: string } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/me/entitlements')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const feature = data?.features?.coach_followup;
+        if (!cancelled && feature && feature.allowed === false) {
+          setLock({
+            message: '',
+            planId: feature.plan_id,
+            price: feature.price_egp,
+            required: feature.required_label,
+          });
+        }
+      })
+      .catch(() => {
+        // The join itself is still guarded by the server; a failed read only
+        // means the lock is not shown before the attempt.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const router = useRouter();
 
   if (coachId) return null;
+
+  if (lock) {
+    return (
+      <div className="dash-row" style={{ display: 'block' }}>
+        <SubscriptionLock
+          title="متابعة مدرب بشري"
+          message={lock.message}
+          planId={lock.planId}
+          priceEgp={lock.price}
+          requiredLabel={lock.required}
+        />
+      </div>
+    );
+  }
 
   const handleJoin = async () => {
     const clean = code.trim().toUpperCase();
@@ -32,7 +74,17 @@ export default function CoachJoinCard({ coachId }: { coachId: number | null }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toast.error(data.detail || 'مش قادرين نضيفك للمدرب دلوقتي.');
+        const detail = data?.detail;
+        if (detail && typeof detail === 'object' && detail.code === 'subscription_required') {
+          setLock({
+            message: detail.message || '',
+            planId: detail.plan_id,
+            price: detail.price_egp,
+            required: detail.required_label,
+          });
+          return;
+        }
+        toast.error(typeof detail === 'string' ? detail : 'مش قادرين نضيفك للمدرب دلوقتي.');
         return;
       }
       toast.success(data.message || 'تم، إنت مع مدربك دلوقتي.');

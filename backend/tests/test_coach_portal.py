@@ -96,12 +96,16 @@ def test_the_activation_screen_opens_without_granting_anything(monkeypatch):
     assert refreshed.invite_code is None
 
 
-def test_client_signup_with_coach_invite_code():
+def test_a_coach_code_at_signup_waits_for_the_pro_plan():
+    """Following a coach is the pro plan now, and a new account is free.
+
+    The code is not spent by the refusal: it works from the dashboard the moment
+    the plan is on, which is the same rule the join endpoint enforces.
+    """
     coach, coach_token = create_test_coach("coach2@apex.fit")
     make_invite(coach.id, code="COACH-TEST-1234")
-    
-    # Signup client with coach invite code
-    client_payload = {
+
+    payload = {
         "email": "trainee@apex.fit",
         "password": "TraineePass123!",
         "age": 25,
@@ -112,21 +116,32 @@ def test_client_signup_with_coach_invite_code():
         "activity_level": "moderate",
         "training_experience_months": 12,
         "days_per_week": 4,
-        "coach_invite_code": "COACH-TEST-1234"
+        "coach_invite_code": "COACH-TEST-1234",
     }
 
-    signup_res = client.post("/users/", json=client_payload)
-    assert signup_res.status_code == 200
-    client_data = signup_res.json()
-    assert client_data["coach_id"] == coach.id
+    refused = client.post("/users/", json=payload)
+    assert refused.status_code == 403
+    assert refused.json()["detail"]["code"] == "subscription_required"
 
-    # Coach lists clients
+    db = TestingSessionLocal()
+    assert db.query(models.User).filter(models.User.email == "trainee@apex.fit").first() is None
+    invite = db.query(models.CoachInvite).filter(models.CoachInvite.code == "COACH-TEST-1234").first()
+    db.close()
+    assert invite.status == "unused"
+
+    # The same person, after paying for the top plan, links from the dashboard.
+    trainee, trainee_token = create_test_client("trainee@apex.fit", subscription_tier="vip_coach")
+    joined = client.post(
+        "/coach/join", json={"code": "COACH-TEST-1234"},
+        headers={"Authorization": f"Bearer {trainee_token}"},
+    )
+    assert joined.status_code == 200, joined.text
+
     clients_res = client.get("/coach/clients", headers={"Authorization": f"Bearer {coach_token}"})
     assert clients_res.status_code == 200
     clients_list = clients_res.json()
     assert len(clients_list) == 1
     assert clients_list[0]["email"] == "trainee@apex.fit"
-
 def test_coach_macro_override_flow():
     coach, coach_token = create_test_coach("coach3@apex.fit")
     
@@ -134,7 +149,8 @@ def test_coach_macro_override_flow():
     hashed_pw = auth.get_password_hash("Pass123!")
     trainee = models.User(
         email="trainee2@apex.fit", password_hash=hashed_pw,
-        coach_id=coach.id, role="client", age=22, weight_kg=70.0, height_cm=170.0,
+        coach_id=coach.id, role="client", subscription_tier="vip_coach",
+        age=22, weight_kg=70.0, height_cm=170.0,
         gender="female", goal="gain_muscle", activity_level="light",
         training_experience_months=6, days_per_week=3
     )
@@ -186,7 +202,8 @@ def test_client_submit_checkin():
     hashed_pw = auth.get_password_hash("Pass123!")
     trainee = models.User(
         email="trainee3@apex.fit", password_hash=hashed_pw,
-        coach_id=coach.id, role="client", age=28, weight_kg=80.0, height_cm=178.0,
+        coach_id=coach.id, role="client", subscription_tier="vip_coach",
+        age=28, weight_kg=80.0, height_cm=178.0,
         gender="male", goal="lose_fat", activity_level="moderate",
         training_experience_months=18, days_per_week=4
     )
@@ -208,12 +225,12 @@ def test_client_submit_checkin():
     assert res.json()["weight_kg"] == 79.2
 
 
-def create_test_client(email="joiner@apex.fit", coach_id=None):
+def create_test_client(email="joiner@apex.fit", coach_id=None, subscription_tier="vip_coach"):
     db = TestingSessionLocal()
     user = models.User(
         email=email,
         password_hash=auth.get_password_hash("ClientPass123!"),
-        role="client",
+        role="client", subscription_tier=subscription_tier,
         coach_id=coach_id,
         age=25, weight_kg=75.0, height_cm=175.0,
         gender="male", goal="lose_fat", activity_level="moderate",
@@ -499,7 +516,7 @@ def test_a_second_trainee_gets_their_own_notice():
     assert any("notice_b@apex.fit" in body for body in bodies)
 
 
-def test_signing_up_with_a_code_notifies_the_coach():
+def test_a_refused_signup_leaves_the_coach_no_notice():
     coach, _ = create_test_coach("coach_signup_notice@apex.fit")
     make_invite(coach.id, code="COACH-SIGNUP-01")
 
@@ -516,15 +533,10 @@ def test_signing_up_with_a_code_notifies_the_coach():
         "days_per_week": 4,
         "coach_invite_code": "COACH-SIGNUP-01",
     })
-    assert signup.status_code == 200
-    assert signup.json()["coach_id"] == coach.id
+    assert signup.status_code == 403
 
     db = TestingSessionLocal()
-    notice = (
-        db.query(models.CoachMessage)
-        .filter(models.CoachMessage.user_id == coach.id)
-        .one()
-    )
+    notices = db.query(models.CoachMessage).filter(models.CoachMessage.user_id == coach.id).all()
     db.close()
-    assert notice.kind == "trainee_joined"
-    assert "signup_notice@apex.fit" in notice.body
+    # Nobody joined, so nobody is announced.
+    assert notices == []

@@ -20,6 +20,9 @@ DEFAULTS: Dict[str, str] = {
     "LAUNCH_SLOTS": "10",
     "LAUNCH_LOCK_MONTHS": "12",
     "INSTAPAY_NUMBER": "",
+    # The number a trainee transfers a plan to. Kept apart from the coach
+    # license number so opening one does not open the other.
+    "PLAN_INSTAPAY_NUMBER": "01211934365",
     "VODAFONE_CASH_NUMBER": "",
     "TRAINEE_CAP": "15",
 }
@@ -31,7 +34,8 @@ LABELS: Dict[str, str] = {
     "LAUNCH_PRICE_EGP": "سعر الإطلاق (ج.م)",
     "LAUNCH_SLOTS": "عدد أماكن الإطلاق",
     "LAUNCH_LOCK_MONTHS": "شهور تثبيت سعر الإطلاق",
-    "INSTAPAY_NUMBER": "رقم انستاباي",
+    "INSTAPAY_NUMBER": "رقم انستاباي (رخصة المدرب)",
+    "PLAN_INSTAPAY_NUMBER": "رقم انستاباي (باقات المتدربين)",
     "VODAFONE_CASH_NUMBER": "رقم فودافون كاش",
     "TRAINEE_CAP": "أقصى عدد متدربين للمدرب",
 }

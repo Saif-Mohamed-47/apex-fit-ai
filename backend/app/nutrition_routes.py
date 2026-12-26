@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from . import auth, clock, models, nutrition, user_level
+from . import auth, clock, entitlements, models, nutrition, user_level
 from .targets import daily_targets as shared_daily_targets
 from .database import get_db
 from .nutrition_parse import normalize, parse_text
@@ -159,6 +159,7 @@ def parse_meal(
     request: FoodParseRequest,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user),
+    _food_feature: models.User = Depends(entitlements.require_feature("food_analysis")),
 ):
     """Reads an Egyptian sentence and returns the foods, amounts and macros.
 

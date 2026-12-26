@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { exerciseAr } from '@/lib/ar';
+import SubscriptionLock from '@/components/SubscriptionLock';
 
 type ProgressPoint = { date: string; max_weight_kg: number };
 
@@ -15,6 +16,9 @@ const shortDate = (value: string) => {
 export default function ProgressChart({ exercise_name }: { exercise_name: string }) {
   const [data, setData] = useState<ProgressPoint[]>([]);
   const [loading, setLoading] = useState(true);
+  // The server refuses this series on a free account; the refusal says which
+  // plan opens it, and the chart becomes that answer instead of an empty box.
+  const [lock, setLock] = useState<{ message: string; planId?: string; price?: number; required?: string } | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [chartWidth, setChartWidth] = useState(0);
 
@@ -34,6 +38,21 @@ export default function ProgressChart({ exercise_name }: { exercise_name: string
     async function fetchData() {
       try {
         const res = await fetch(`/api/workout-logs/progress/${encodeURIComponent(exercise_name)}`);
+        if (res.status === 403) {
+          const body = await res.json().catch(() => null);
+          const detail = body && typeof body === 'object' ? (body as { detail?: unknown }).detail : null;
+          if (detail && typeof detail === 'object' && (detail as { code?: string }).code === 'subscription_required') {
+            const refusal = detail as { message?: string; plan_id?: string; price_egp?: number; required_label?: string };
+            if (!cancelled) {
+              setLock({
+                message: refusal.message || '',
+                planId: refusal.plan_id,
+                price: refusal.price_egp,
+                required: refusal.required_label,
+              });
+            }
+          }
+        }
         if (res.ok) {
           const json = await res.json();
           if (!cancelled && Array.isArray(json)) {
@@ -74,6 +93,18 @@ export default function ProgressChart({ exercise_name }: { exercise_name: string
       <div className="bg-white border border-[#E9E9EB] rounded-2xl p-4 text-[11.5px] text-[#6B6B74]">
         بنجيب بيانات تقدمك...
       </div>
+    );
+  }
+
+  if (lock) {
+    return (
+      <SubscriptionLock
+        title={title}
+        message={lock.message}
+        planId={lock.planId}
+        priceEgp={lock.price}
+        requiredLabel={lock.required}
+      />
     );
   }
 
