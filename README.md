@@ -143,7 +143,7 @@ python backend/scripts/eval_coach.py --model qwen2.5:7b --passes 3
 3. **SSE Streaming (`app/ai_chat.py` & `/chat/stream`)**:
    - Emits a deterministic `verified-targets` event *first* ($t=0.002\text{s}$) containing calculated macros and assigned workout split, before streaming LLM response tokens.
 4. **Fidelity Validator (`app/ai/validator.py`)**:
-   - Isolates daily nutritional target mentions, normalizes Arabic-Indic digits (`٠١٢٣٤٥٦٧٨٩`), and validates stated protein/calories against context targets.
+   - Isolates daily nutritional target mentions, normalizes Arabic-Indic digits (`0123456789`), and validates stated protein/calories against context targets.
 
 ---
 
