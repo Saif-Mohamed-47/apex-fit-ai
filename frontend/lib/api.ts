@@ -15,22 +15,6 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
  * Called from route handlers only, so it is allowed to write the cookies back.
  */
 export async function refreshSupabaseSession(): Promise<string | null> {
-import { ACCESS_COOKIE, REFRESH_COOKIE, authCookieOptions, ACCESS_MAX_AGE, REFRESH_MAX_AGE } from './auth';
-
-// IMPORTANT: This helper must ONLY be called from server-side contexts
-// (Route Handlers, Server Components, Server Actions).
-// It relies on 'next/headers' which is not available in Client Components.
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000';
-const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
-const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-
-/**
- * Trades the refresh token cookie for a fresh Supabase access token.
- *
- * Returns the new access token, or null when there is nothing to refresh with.
- * Called from route handlers only, so it is allowed to write the cookies back.
- */
-export async function refreshSupabaseSession(): Promise<string | null> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
 
   const cookieStore = await cookies();
