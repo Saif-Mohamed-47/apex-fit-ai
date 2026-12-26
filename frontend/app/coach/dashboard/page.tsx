@@ -202,6 +202,10 @@ export default function CoachDashboardPage() {
 
   // The license screen: price, where to transfer, and the request in flight.
   const [billing, setBilling] = useState<BillingScreen | null>(null);
+  // Whether the license screen has answered. Until it has, "not active" is an
+  // assumption, not a fact, and showing it made an active coach read a locked
+  // license for the first second of every visit.
+  const [licenseLoaded, setLicenseLoaded] = useState(false);
   const [payMethod, setPayMethod] = useState<string>('');
   const [payReference, setPayReference] = useState('');
   const [payProof, setPayProof] = useState('');
@@ -340,6 +344,9 @@ export default function CoachDashboardPage() {
           setPayMethod((current) => current || screen.methods[0].id);
         }
       }
+      // Either way the answer is in: a failed read must not leave the header
+      // stuck on a spinner, and must not claim the license is off.
+      setLicenseLoaded(true);
 
       if (!clientsRes) {
         setRosterError(true);
@@ -739,7 +746,7 @@ export default function CoachDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-            {isCoachActive ? (
+            {!licenseLoaded ? null : isCoachActive ? (
               <Link
                 href="/dashboard/notifications"
                 className="dash-bell"
@@ -1113,7 +1120,7 @@ export default function CoachDashboardPage() {
         {/* TAB 3: LICENSE ACTIVATION & INVITE CODE */}
         {activeTab === 'license' && (
           <section className="max-w-3xl mx-auto space-y-6">
-            {!isCoachActive && (
+            {licenseLoaded && !isCoachActive && (
               <div className="rounded-3xl p-6 sm:p-8 border border-[#F0531B]/30 bg-white space-y-4">
                 <div>
                   <h3 className="text-lg font-black text-[#131316]">عندك كود رخصة؟</h3>
