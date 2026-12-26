@@ -3,6 +3,7 @@ from typing import Optional
 from datetime import date, datetime
 from enum import Enum
 
+from . import cardio
 from .nutrition import LEGACY_ACTIVITY_TO_LIFESTYLE, LIFESTYLE_FACTORS
 
 class DifficultyRating(str, Enum):
@@ -397,6 +398,86 @@ class TodayWorkoutLogs(BaseModel):
     set_count: int
     exercises: list[TodayExerciseSummary]
     logs: list[WorkoutLogWithLocalTime]
+
+
+class CardioLogCreate(BaseModel):
+    """One cardio block the trainee is logging.
+
+    The kind, the duration and the intensity are checked against the catalogue
+    here, so a request that never touched the screen cannot store an activity
+    the app has no MET for, a zero-minute block, or an intensity that does not
+    exist. The calories are not accepted from the client: the server computes
+    them from the stored body weight.
+    """
+
+    kind: str
+    duration_min: int
+    distance_km: Optional[float] = None
+    intensity: Optional[str] = "moderate"
+    logged_at: Optional[datetime] = None
+
+    @field_validator("kind")
+    @classmethod
+    def check_kind(cls, value: str) -> str:
+        clean = cardio.normalize_kind(value)
+        if clean is None:
+            raise ValueError(
+                "kind must be one of: " + ", ".join(sorted(cardio.CARDIO_KINDS))
+            )
+        return clean
+
+    @field_validator("duration_min")
+    @classmethod
+    def check_duration(cls, value: int) -> int:
+        return _check_range("duration_min", value, cardio.MIN_DURATION_MIN, cardio.MAX_DURATION_MIN)
+
+    @field_validator("distance_km")
+    @classmethod
+    def check_distance(cls, value):
+        if value is None:
+            return None
+        return _check_range("distance_km", value, 0.0, cardio.MAX_DISTANCE_KM)
+
+    @field_validator("intensity")
+    @classmethod
+    def check_intensity(cls, value):
+        if value is None:
+            return "moderate"
+        clean = str(value).strip().lower()
+        if clean not in cardio.INTENSITIES:
+            raise ValueError(
+                "intensity must be one of: " + ", ".join(sorted(cardio.INTENSITIES))
+            )
+        return clean
+
+
+class CardioLogOut(BaseModel):
+    id: int
+    user_id: int
+    kind: str
+    kind_name_ar: str = ""
+    duration_min: int
+    distance_km: Optional[float] = None
+    intensity: str
+    intensity_ar: str = ""
+    calories_kcal: Optional[int] = None
+    logged_at: datetime
+    logged_at_local: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class TodayCardio(BaseModel):
+    """Today's cardio, as the dashboard and the session screen read it."""
+
+    date: date
+    timezone: str
+    entry_count: int
+    total_minutes: int
+    total_distance_km: float
+    burned_kcal: int
+    logs: list[CardioLogOut]
 
 
 class ChatMessage(BaseModel):

@@ -12,7 +12,7 @@ import json
 import logging
 import os
 import secrets
-from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, coach_billing, admin_portal, checkin, clock, ratelimit, user_level, expenditure
+from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, coach_billing, admin_portal, checkin, clock, ratelimit, user_level, expenditure, cardio
 from .payments import routes as payment_routes
 from .supabase_routes import router as supabase_router
 from .nutrition_routes import router as nutrition_router
@@ -71,6 +71,10 @@ FIELD_LABELS_AR = {
     "message": "الرسالة",
     "items": "الأكل",
     "text": "النص",
+    "kind": "نوع الكارديو",
+    "duration_min": "مدة الكارديو",
+    "distance_km": "المسافة",
+    "intensity": "شدة الكارديو",
 }
 
 
@@ -246,12 +250,24 @@ def get_nutrition_target(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
+    # Cardio done today raises today's budget, and the screen needs both
+    # numbers: the target the plan set and the target after the session.
+    _, cardio_logs = _cardio_totals(db, current_user)
+    cardio_burned = sum(log.calories_kcal or 0 for log in cardio_logs)
+    cardio_block = {
+        "burned_kcal": cardio_burned,
+        "minutes": sum(log.duration_min or 0 for log in cardio_logs),
+        "entries": len(cardio_logs),
+    }
+
     if current_user.custom_calories and current_user.custom_protein_g:
         return {
             "protein_g": round(current_user.custom_protein_g),
             "carbs_g": round(current_user.custom_carbs_g or 0),
             "fat_g": round(current_user.custom_fat_g or 0),
             "target_calories": round(current_user.custom_calories),
+            "adjusted_target_calories": round(current_user.custom_calories) + cardio_burned,
+            "cardio": cardio_block,
             "is_custom_coach_override": True,
             # The day the server counts in: the screen reads meals for this date,
             # never for the device's own idea of today.
@@ -284,6 +300,10 @@ def get_nutrition_target(
     target["training_level"] = level["level"]
     target["training_level_basis"] = level["basis"]
     target["measured_expenditure"] = measured
+    target["cardio"] = cardio_block
+    # A trainee who has just run for twenty minutes has that much more room
+    # today. The base target stays visible, so the raise is never invisible.
+    target["adjusted_target_calories"] = int(round(target["target_calories"])) + cardio_burned
     return target
 
 
@@ -295,7 +315,8 @@ def get_recommendation(
     rec = workout.get_workout_recommendation(
         current_user.training_experience_months,
         current_user.days_per_week,
-        current_user.gender
+        current_user.gender,
+        goal=current_user.goal,
     )
     
     # Calculate today's focus day index
@@ -305,7 +326,10 @@ def get_recommendation(
         "split": rec["split"],
         "programme_level": rec["level"],
         "schedule": rec["schedule"],
-        "today_focus_index": today_focus_index
+        "today_focus_index": today_focus_index,
+        # Which goal shaped the cardio block, so the screen can say why the
+        # block is ten minutes for one trainee and thirty for another.
+        "cardio_goal": rec.get("cardio_goal"),
     }
 
 @app.get("/meals/", response_model=list[schemas.Meal])
@@ -532,6 +556,110 @@ def get_adaptive_recommendation_endpoint(
     current_user: models.User = Depends(auth.get_current_user)
 ):
     return adaptive.get_adaptive_recommendation(current_user.id, exercise_name, db)
+
+def _cardio_totals(db: Session, current_user: models.User, day=None):
+    """Every cardio block the trainee logged on one app day, with its totals."""
+    day = day or clock.app_today()
+    day_start, day_end = clock.app_day_bounds_utc(day)
+    logs = (
+        db.query(models.CardioLog)
+        .filter(models.CardioLog.user_id == current_user.id)
+        .filter(models.CardioLog.logged_at >= day_start)
+        .filter(models.CardioLog.logged_at < day_end)
+        .order_by(models.CardioLog.logged_at.asc(), models.CardioLog.id.asc())
+        .all()
+    )
+    return day, logs
+
+
+def _serialize_cardio(log: models.CardioLog) -> schemas.CardioLogOut:
+    item = schemas.CardioLogOut.model_validate(log)
+    item.kind_name_ar = cardio.kind_name_ar(log.kind)
+    item.intensity_ar = cardio.INTENSITIES[cardio.normalize_intensity(log.intensity)]["name_ar"]
+    item.logged_at_local = clock.to_app_datetime(log.logged_at)
+    return item
+
+
+@app.post("/cardio-logs/", response_model=schemas.CardioLogOut, status_code=status.HTTP_201_CREATED)
+def create_cardio_log(
+    log: schemas.CardioLogCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """Log one cardio block and the energy it cost at this trainee's weight.
+
+    A trainee with no stored weight still gets the row; it just carries no
+    calorie figure, because a number would have to be invented.
+    """
+    new_log = models.CardioLog(
+        user_id=current_user.id,
+        kind=log.kind,
+        duration_min=log.duration_min,
+        distance_km=log.distance_km,
+        intensity=log.intensity or "moderate",
+        calories_kcal=cardio.kcal_burned(
+            log.kind, log.duration_min, current_user.weight_kg, log.intensity
+        ),
+        **({"logged_at": log.logged_at} if log.logged_at else {}),
+    )
+    db.add(new_log)
+    db.commit()
+    db.refresh(new_log)
+    return _serialize_cardio(new_log)
+
+
+@app.get("/cardio-logs/today", response_model=schemas.TodayCardio)
+def get_todays_cardio(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    day, logs = _cardio_totals(db, current_user)
+    return {
+        "date": day,
+        "timezone": clock.APP_TIMEZONE,
+        "entry_count": len(logs),
+        "total_minutes": sum(log.duration_min or 0 for log in logs),
+        "total_distance_km": round(sum(log.distance_km or 0.0 for log in logs), 1),
+        "burned_kcal": sum(log.calories_kcal or 0 for log in logs),
+        "logs": [_serialize_cardio(log) for log in logs],
+    }
+
+
+@app.get("/cardio-logs/", response_model=list[schemas.CardioLogOut])
+def list_cardio_logs(
+    limit: int = Query(20, gt=0, le=100),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    logs = (
+        db.query(models.CardioLog)
+        .filter(models.CardioLog.user_id == current_user.id)
+        .order_by(models.CardioLog.logged_at.desc(), models.CardioLog.id.desc())
+        .limit(limit)
+        .all()
+    )
+    return [_serialize_cardio(log) for log in logs]
+
+
+@app.delete("/cardio-logs/{log_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_cardio_log(
+    log_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    """Remove one of the trainee's own cardio rows; anyone else's is a 404."""
+    log = (
+        db.query(models.CardioLog)
+        .filter(models.CardioLog.id == log_id)
+        .filter(models.CardioLog.user_id == current_user.id)
+        .first()
+    )
+    if log is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="السجل ده مش موجود.")
+    db.delete(log)
+    db.commit()
+    return None
+
 
 FREE_DAILY_AI_LIMIT = 5
 

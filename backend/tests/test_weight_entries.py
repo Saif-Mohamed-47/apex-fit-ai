@@ -208,7 +208,11 @@ def test_a_coach_override_is_untouched_by_the_measurement():
 
     assert body == {
         "protein_g": 160, "carbs_g": 280, "fat_g": 65,
-        "target_calories": 2400, "is_custom_coach_override": True,
+        "target_calories": 2400,
+        # No cardio logged in this test, so the raised target is the same number.
+        "adjusted_target_calories": 2400,
+        "cardio": {"burned_kcal": 0, "minutes": 0, "entries": 0},
+        "is_custom_coach_override": True,
         "today": clock.app_today().isoformat(),
     }
 

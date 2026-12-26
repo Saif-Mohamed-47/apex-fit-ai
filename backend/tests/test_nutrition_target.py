@@ -113,6 +113,9 @@ def test_a_coach_override_wins_and_keeps_its_old_shape():
         "carbs_g": 280,
         "fat_g": 65,
         "target_calories": 2400,
+        # Nothing logged today, so the raised target equals the plan's one.
+        "adjusted_target_calories": 2400,
+        "cardio": {"burned_kcal": 0, "minutes": 0, "entries": 0},
         "is_custom_coach_override": True,
         # The server names its own day so the screen reads meals for that date.
         "today": clock.app_today().isoformat(),

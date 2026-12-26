@@ -16,6 +16,8 @@ export type DashboardNutrition = {
   protein: number;
   carbs: number;
   fat: number;
+  /** What today's logged cardio added to the target, in kcal. */
+  cardioKcal?: number;
 };
 
 export type DashboardViewModel = {
@@ -185,6 +187,11 @@ export default function DashboardScreen({
                     <span>اتاكل {nutrition.consumed} سعرة</span>
                     <span>من {nutrition.target}</span>
                   </div>
+                  {nutrition.cardioKcal ? (
+                    <p className="dash-kcal-note">
+                      الكارديو زوّد هدف النهاردة بـ {nutrition.cardioKcal} سعرة
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="dash-cards">

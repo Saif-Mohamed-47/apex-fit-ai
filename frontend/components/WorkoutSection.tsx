@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import WorkoutLogger from './WorkoutLogger';
+import CardioBlock from './CardioBlock';
 import ProgressChart from './ProgressChart';
 import ExerciseFormGuideModal from './ExerciseFormGuideModal';
 
@@ -205,6 +206,9 @@ export default function WorkoutSection({
           );
         })}
       </div>
+
+      {/* The session ends with conditioning, so it is the last card on the day. */}
+      <CardioBlock cardio={schedule[activeDayIndex].cardio} />
 
       {techniqueExercise && (
         <ExerciseTechniqueSheet

@@ -101,6 +101,27 @@ class WorkoutLog(Base):
     difficulty_rating = Column(String)
     user = relationship("User", back_populates="workout_logs")
 
+class CardioLog(Base):
+    """One cardio block a trainee actually did.
+
+    The plan asks for a kind, a duration and an intensity; this row is what
+    happened, including the distance when the activity has one. The energy the
+    block cost is stored with it rather than recomputed on read: a body weight
+    that changes next month must not rewrite what last week's session cost.
+    """
+    __tablename__ = "cardio_logs"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    kind = Column(String, nullable=False, index=True)
+    duration_min = Column(Integer, nullable=False)
+    distance_km = Column(Float, nullable=True)
+    intensity = Column(String, nullable=False, default="moderate")
+    calories_kcal = Column(Integer, nullable=True)
+    logged_at = Column(DateTime, default=func.now())
+
+    user = relationship("User")
+
+
 class WeightEntry(Base):
     """One body-weight reading per user per local day.
 

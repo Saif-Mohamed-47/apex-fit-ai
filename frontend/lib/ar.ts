@@ -34,6 +34,13 @@ const EXERCISE_AR: Record<string, string> = {
   'Bicep Curl': 'بايسبس بالبار',
   'Calf Raise': 'رفع سمانة',
   'Bench Press (Barbell)': 'بنش برس',
+  // Bodyweight work: these close a session and appear in every plan.
+  'Push-Ups': 'ضغط',
+  'Bench Dips': 'غطس على الدكة',
+  'Pull-Ups': 'عقلة',
+  'Inverted Rows': 'تجديف مقلوب',
+  'Bodyweight Squats': 'سكوات بوزن الجسم',
+  'Glute Bridges': 'جسر الأرداف',
 };
 
 const MUSCLE_AR: Record<string, string> = {
@@ -201,3 +208,31 @@ export function arabicOnly(text?: string | null): string {
     .replace(/\s+([،,.])/g, '$1')
     .trim();
 }
+
+// Cardio: the closing block of every session. The API sends the Arabic name of
+// the prescribed block; these maps cover the logging screen, where the trainee
+// picks any activity from the catalogue.
+export const CARDIO_KIND_AR: Record<string, string> = {
+  walk: 'مشي سريع',
+  jog: 'جري خفيف',
+  run: 'جري',
+  cycle: 'عجلة',
+  row: 'تجديف',
+  jump_rope: 'نطة حبل',
+};
+
+// Only the activities that are measured in kilometres ask for a distance.
+export const CARDIO_KIND_HAS_DISTANCE: Record<string, boolean> = {
+  walk: true,
+  jog: true,
+  run: true,
+  cycle: true,
+  row: false,
+  jump_rope: false,
+};
+
+export const INTENSITY_AR: Record<string, string> = {
+  light: 'خفيف',
+  moderate: 'متوسط',
+  high: 'عالي',
+};

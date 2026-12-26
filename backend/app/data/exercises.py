@@ -216,7 +216,112 @@ EXERCISES = {
         {"exercise_name": "Bulgarian Split Squats", "target_muscle": "quads & glutes", "sets_reps": "3 sets x 12 reps per leg", "tip": "Maintain upright posture.", "starting_weight_note": "Bodyweight or light dumbbells.", "alternative": "Walking Lunges"},
         {"exercise_name": "Lying Leg Curls", "target_muscle": "hamstrings", "sets_reps": "3 sets x 12-15 reps", "tip": "Pause 1 sec at peak.", "starting_weight_note": "Controlled isolation.", "alternative": "Romanian Deadlifts"},
         {"exercise_name": "Hip Thrusts", "target_muscle": "glutes", "sets_reps": "3 sets x 20 reps", "tip": "High metabolic burnout.", "starting_weight_note": "Continuous tension.", "alternative": "جسور الأرداف (Glute Bridges) على الأرض"}
-    ]
+    ],
+    # Bodyweight work: the push-up, the pull-up and their neighbours.
+    #
+    # The library was barbells and machines only, so a plan built from it had
+    # nothing for a trainee without a gym, and nothing that trains a movement
+    # pattern with no load at all. These groups are appended to a day as
+    # accessories: they are chosen by what the day already trains, and they are
+    # the reason a session can be finished at home.
+    "bodyweight_push": [
+        {
+            "exercise_name": "Push-Ups",
+            "target_muscle": "chest",
+            "sets_reps": "3 sets x 10-20 reps",
+            "tip": "جسمك زي المسطرة من الكتف للكعب، وانزل بصدرك ناحية الأرض مع شد الكور.",
+            "starting_weight_note": "لو التكرارات قليلة، ابدأ على ركبتيك أو بإيديك على دكة عالية.",
+            "alternative": "Incline Push-Ups (ضغط على مستوى أعلى) أو Bench Dips",
+        },
+        {
+            "exercise_name": "Bench Dips",
+            "target_muscle": "triceps",
+            "sets_reps": "3 sets x 10-15 reps",
+            "tip": "حط إيديك على حرف الدكة وانزل بجسمك لفوق مع ثبات الكوع للخلف مش للجوانب.",
+            "starting_weight_note": "كل ما تبعد رجليك للأمام الحمل يزيد؛ ابدأ قريب من الدكة.",
+            "alternative": "Chair Dips أو Diamond Push-Ups (ضغط مثلث للترايسبس)",
+        },
+    ],
+    "bodyweight_pull": [
+        {
+            "exercise_name": "Pull-Ups",
+            "target_muscle": "back",
+            "sets_reps": "3 sets x 5-10 reps",
+            "tip": "ابدأ من تعليق كامل وشد لوحي الكتف لأسفل قبل ما تسحب جسمك لفوق.",
+            "starting_weight_note": "استخدم أستك مقاومة أو مساعدة تحت رجلك لحد ما تقدر تعمل 5 عدات.",
+            "alternative": "Lat Pulldowns أو Assisted Pull-Ups",
+        },
+        {
+            "exercise_name": "Inverted Rows",
+            "target_muscle": "back",
+            "sets_reps": "3 sets x 8-12 reps",
+            "tip": "امسك بار منخفض أو حرف طاولة واسحب صدرك ناحيته وجسمك مشدود زي المسطرة.",
+            "starting_weight_note": "كل ما جسمك يبقى أفقي أكتر الحمل يزيد؛ ابدأ بزاوية أعلى.",
+            "alternative": "Seated Cable Rows أو Dumbbell Rows",
+        },
+    ],
+    "bodyweight_legs": [
+        {
+            "exercise_name": "Bodyweight Squats",
+            "target_muscle": "quads & glutes",
+            "sets_reps": "3 sets x 15-20 reps",
+            "tip": "انزل بمؤخرتك للخلف وافتح ركبتيك للجوانب، وخلي صدرك مرفوع طول الحركة.",
+            "starting_weight_note": "لو التوازن صعب، امسك حاجة ثابتة بإيدك في الأول.",
+            "alternative": "Goblet Squats (سكوات بدمبل) أو Leg Press",
+        },
+        {
+            "exercise_name": "Glute Bridges",
+            "target_muscle": "glutes",
+            "sets_reps": "3 sets x 15-20 reps",
+            "tip": "ارفع حوضك لفوق واعصر الأرداف ثانيتين في القمة مع ثبات الكور.",
+            "starting_weight_note": "ابدأ بوزن الجسم، وبعدها اعملها على رجل واحدة.",
+            "alternative": "Hip Thrusts أو Single-Leg Glute Bridge",
+        },
+    ],
+    "bodyweight_upper": [
+        {
+            "exercise_name": "Push-Ups",
+            "target_muscle": "chest",
+            "sets_reps": "3 sets x 10-15 reps",
+            "tip": "جسمك زي المسطرة من الكتف للكعب، وانزل بصدرك ناحية الأرض مع شد الكور.",
+            "starting_weight_note": "ابدأ على ركبتيك أو بإيديك على دكة عالية لو التكرارات قليلة.",
+            "alternative": "Incline Push-Ups أو Bench Dips",
+        },
+        {
+            "exercise_name": "Inverted Rows",
+            "target_muscle": "back",
+            "sets_reps": "3 sets x 8-12 reps",
+            "tip": "اسحب صدرك ناحية البار وجسمك مشدود، واعصر لوحي الكتف في النهاية.",
+            "starting_weight_note": "ابدأ بزاوية أعلى لجسمك وزود الميل تدريجياً.",
+            "alternative": "Seated Cable Rows أو Pull-Ups",
+        },
+    ],
+    "bodyweight_full_body": [
+        {
+            "exercise_name": "Push-Ups",
+            "target_muscle": "chest",
+            "sets_reps": "3 sets x 10-15 reps",
+            "tip": "جسمك زي المسطرة من الكتف للكعب، وانزل بصدرك ناحية الأرض مع شد الكور.",
+            "starting_weight_note": "ابدأ على ركبتيك أو بإيديك على دكة عالية لو التكرارات قليلة.",
+            "alternative": "Incline Push-Ups أو Bench Dips",
+        },
+        {
+            "exercise_name": "Pull-Ups",
+            "target_muscle": "back",
+            "sets_reps": "3 sets x 5-10 reps",
+            "tip": "شد لوحي الكتف لأسفل قبل السحب، وانزل لحد التعليق الكامل.",
+            "starting_weight_note": "استخدم أستك مقاومة لحد ما تقدر تعمل 5 عدات.",
+            "alternative": "Lat Pulldowns أو Inverted Rows",
+        },
+        {
+            "exercise_name": "Bodyweight Squats",
+            "target_muscle": "quads & glutes",
+            "sets_reps": "3 sets x 15-20 reps",
+            "tip": "انزل بمؤخرتك للخلف وافتح ركبتيك، وخلي صدرك مرفوع.",
+            "starting_weight_note": "ابدأ بوزن الجسم وأتقن الحركة قبل أي حمل.",
+            "alternative": "Goblet Squats أو Leg Press",
+        },
+    ],
 }
 
 
@@ -301,6 +406,17 @@ ARABIC_TEXT = {
     "T-Bar Rows": "تجديف تي بار (T-Bar Rows)",
     "Walking Lunges": "طعنات مشي (Walking Lunges)",
 }
+
+# Which bodyweight group closes a day, by what that day already trains.
+BODYWEIGHT_FOR_FOCUS = {
+    "push": "bodyweight_push",
+    "pull": "bodyweight_pull",
+    "upper": "bodyweight_upper",
+    "legs": "bodyweight_legs",
+    "lower": "bodyweight_legs",
+    "full_body": "bodyweight_full_body",
+}
+
 
 _ARABIC_RANGE = re.compile(r"[\u0600-\u06FF]")
 

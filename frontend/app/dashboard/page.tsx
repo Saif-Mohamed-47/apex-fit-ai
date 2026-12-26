@@ -109,7 +109,10 @@ export default async function DashboardPage() {
   const doneExercises = await countExercisesDoneToday(exercises);
 
   const totalCalories = mealList.reduce((sum, meal) => sum + (meal.calories || 0), 0);
-  const targetCalories = nutritionData?.target_calories ?? 0;
+  // Cardio logged today raises today's budget: the API sends both the plan's
+  // target and the raised one, and the screen spends against the raised one.
+  const cardioKcal = nutritionData?.cardio?.burned_kcal ?? 0;
+  const targetCalories = nutritionData?.adjusted_target_calories ?? nutritionData?.target_calories ?? 0;
   const remainingCalories = Math.max(targetCalories - totalCalories, 0);
 
   const latestCheckIn = checkInList.length > 0 ? checkInList[0] : null;
@@ -144,6 +147,7 @@ export default async function DashboardPage() {
           protein: nutritionData.protein_g ?? 0,
           carbs: nutritionData.carbs_g ?? 0,
           fat: nutritionData.fat_g ?? 0,
+          cardioKcal,
         }
       : null,
     remaining: remainingCalories,

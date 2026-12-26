@@ -339,6 +339,14 @@
   margin-top: 8px;
 }
 
+/* What today's cardio added to the budget, under the calorie bar. */
+.dash-kcal-note {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f0531b;
+}
+
 /* weight row */
 .dash-row {
   display: flex;

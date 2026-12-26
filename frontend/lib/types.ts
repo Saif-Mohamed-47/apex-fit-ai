@@ -9,9 +9,23 @@ export interface ExerciseEntry {
   tip?: string;
 }
 
+/** The cardio block a session ends with, as the API prescribes it. */
+export interface CardioPlan {
+  goal: string;
+  kind: string;
+  kind_name_ar: string;
+  intensity: string;
+  intensity_ar: string;
+  duration_min: number;
+  distance_km?: number | null;
+  has_distance: boolean;
+  detail?: string;
+}
+
 export interface ScheduleDay {
   day: string;
   exercises: ExerciseEntry[];
+  cardio?: CardioPlan;
 }
 
 export interface MealEntry {
