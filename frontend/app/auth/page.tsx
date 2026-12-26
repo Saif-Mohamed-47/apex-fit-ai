@@ -22,6 +22,9 @@ export default function AuthPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  // Chosen before the account exists, and carried into onboarding: a coach
+  // should not have to sign up as a trainee and ask to be converted.
+  const [accountType, setAccountType] = useState<'client' | 'coach'>('client');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
@@ -121,7 +124,11 @@ export default function AuthPage() {
 
       if (data.session) {
         const session = await establishSession(data.session.access_token, data.session.refresh_token);
-        window.location.href = session.profile_complete ? '/dashboard' : '/onboarding';
+        if (session.profile_complete) {
+          window.location.href = session.role === 'coach' ? '/coach/dashboard' : '/dashboard';
+        } else {
+          window.location.href = accountType === 'coach' ? '/onboarding?role=coach' : '/onboarding';
+        }
         return;
       }
 
@@ -282,6 +289,23 @@ export default function AuthPage() {
                 <div>
                   <h2 className="apx-h2">اعمل حسابك</h2>
                   <p className="apx-sub">سجّل بإيميلك وكلمة مرور، وهتدخل على طول تكمّل بياناتك الرياضية في خطوة واحدة.</p>
+                </div>
+
+                <div>
+                  <label className="apx-label">هتسجل إزاي؟</label>
+                  <div className="apx-seg">
+                    <button type="button" data-on={accountType === 'client' ? '1' : '0'} onClick={() => setAccountType('client')}>
+                      متدرب
+                    </button>
+                    <button type="button" data-on={accountType === 'coach' ? '1' : '0'} onClick={() => setAccountType('coach')}>
+                      كوتش
+                    </button>
+                  </div>
+                  <p className="apx-sub" style={{ marginTop: 8 }}>
+                    {accountType === 'coach'
+                      ? 'حساب الكوتش بيدخلك لوحة الكابتن: متدربينك، تمارينهم وأكلهم، وملاحظاتك عليهم.'
+                      : 'حساب متدرب: خطة على مقاسك، وتسجيل تمرين وأكل.'}
+                  </p>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
