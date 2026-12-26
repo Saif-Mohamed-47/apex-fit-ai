@@ -7,6 +7,7 @@ from .. import models, workout, nutrition, adaptive
 from .. import ramadan
 from .. import user_level
 from .. import clock
+from ..data import equipment as equipment_catalog
 
 ARABIC_RE = re.compile(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]')
 
@@ -19,6 +20,44 @@ COACH_IDENTITY_RULE = (
     "Never call yourself any other name, and never claim to be another product, assistant "
     f"or company (for example \"Instinct Agent\" or any similar name). You are {COACH_NAME} only."
 )
+
+# A trainee's kit decides what a coach may put in their mouth. A home trainee
+# with no barbell cannot be handed a bench press, so the kit travels in the
+# context and, when we know it, as a hard rule. An account that never filled
+# the field keeps the full-gym default and gets no rule: we do not talk a
+# trainee down to bodyweight because they left a form blank.
+EQUIPMENT_RULE = (
+    "\n\nEQUIPMENT — HARD RULE:\n"
+    "USER_CONTEXT lists the equipment this trainee actually has under Available Equipment. "
+    "Only suggest a movement that their kit can do. Never name a movement that needs equipment "
+    "they do not have, not as an option, not as a future goal and not as a 'when you are at the gym' aside. "
+    "When the movement they asked about needs kit they do not own, say so in one short line and give "
+    "the closest movement they can do with what they have instead.\n"
+)
+EQUIPMENT_BODYWEIGHT_ONLY_RULE = (
+    "This trainee trains at home with body weight only. Never suggest or name a barbell, dumbbell, "
+    "bench, machine, cable, smith machine, kettlebell, band or pull-up bar movement. Every exercise "
+    "you give must be doable with body weight alone (a towel, a chair or a wall is fine); name that "
+    "movement instead.\n"
+)
+
+
+def equipment_keys_for(user) -> Optional[set]:
+    """The kit a trainee told us they have, or None when they never said."""
+    return equipment_catalog.normalize_equipment(getattr(user, "available_equipment", None))
+
+
+def describe_equipment(keys: Optional[set]) -> str:
+    """The kit in the words the trainee picked it in."""
+    if not keys:
+        return "not set - the plan keeps the full-gym default"
+    labels = [
+        entry["name_ar"]
+        for key, entry in equipment_catalog.EQUIPMENT.items()
+        if key in keys
+    ]
+    return f"{', '.join(labels)} ({', '.join(sorted(keys))})"
+
 
 def sanitize_user_data(text: Any) -> str:
     """Escapes XML/HTML tags to prevent prompt injection breakouts from <USER_CONTEXT>."""
@@ -70,7 +109,8 @@ DIALECT — مصري زي ما الناس بتتكلم في الشارع:
 def build_system_instructions(
     language: str = "en",
     user_gender: Optional[str] = None,
-    coach_gender: Optional[str] = None
+    coach_gender: Optional[str] = None,
+    equipment_keys: Optional[set] = None
 ) -> str:
     """Returns core system instructions with safety guardrails, medical referral rules, and data protection."""
     coach_persona = "You are an encouraging, expert AI fitness and sports nutrition coach for Apex Fit AI.\n\n"
@@ -139,7 +179,13 @@ def build_system_instructions(
             "Respond in clear, encouraging English."
         )
         
-    return base_instructions + gender_rules + language_rule
+    equipment_rules = ""
+    if equipment_keys:
+        equipment_rules = EQUIPMENT_RULE
+        if set(equipment_keys) == {"bodyweight"}:
+            equipment_rules += EQUIPMENT_BODYWEIGHT_ONLY_RULE
+
+    return base_instructions + equipment_rules + gender_rules + language_rule
 
 def build_user_context_block(user: models.User, db: Session, max_budget_chars: Optional[float] = None) -> str:
     """
@@ -149,10 +195,17 @@ def build_user_context_block(user: models.User, db: Session, max_budget_chars: O
     if max_budget_chars is None:
         max_budget_chars = float(os.getenv("MAX_USER_CONTEXT_CHARS", "1500"))
 
+    # The kit the trainee picked is what the plan may use, and what the coach may
+    # suggest. It rides with the profile so it survives every drop strategy.
+    equip_keys = equipment_keys_for(user)
+    equipment_str = sanitize_user_data(describe_equipment(equip_keys))
+
     rec = workout.get_workout_recommendation(
         user.training_experience_months,
         user.days_per_week,
-        getattr(user, "gender", "male")
+        getattr(user, "gender", "male"),
+        goal=getattr(user, "goal", None),
+        available_equipment=equip_keys,
     )
     split = sanitize_user_data(rec.get("split", "N/A"))
     schedule = rec.get("schedule", [])
@@ -209,7 +262,8 @@ def build_user_context_block(user: models.User, db: Session, max_budget_chars: O
 
         context_str = (
             "<USER_CONTEXT>\n"
-            f"User Profile: goal={sanitize_user_data(user.goal)}, gender={sanitize_user_data(user.gender)}, age={user.age}, weight={user.weight_kg}kg, height={user.height_cm}cm, experience={user.training_experience_months} months.\n"
+            f"User Profile: goal={sanitize_user_data(user.goal)}, gender={sanitize_user_data(user.gender)}, age={user.age}, weight={user.weight_kg}kg, height={user.height_cm}cm, experience={user.training_experience_months} months, level={sanitize_user_data(level['level'])}.\n"
+            f"Available Equipment: {equipment_str}\n"
             f"Workout Split: {split}\n"
             f"Weekly Schedule: {schedule_str}\n"
             f"Daily Nutrition Targets: {targets['target_calories']} kcal ({targets['protein_g']}g Protein, {targets['carbs_g']}g Carbs, {targets['fat_g']}g Fat)\n"
@@ -286,10 +340,12 @@ def build_coach_messages(
         
     language = detect_language(user_message)
     user_gender = getattr(user, "gender", None)
+    equip_keys = equipment_keys_for(user)
     system_instructions = build_system_instructions(
         language=language,
         user_gender=user_gender,
-        coach_gender=coach_gender
+        coach_gender=coach_gender,
+        equipment_keys=equip_keys
     )
     user_context = build_user_context_block(user, db, max_budget_chars=max_context_chars)
     
