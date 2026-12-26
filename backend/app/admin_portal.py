@@ -5,13 +5,14 @@ sets that flag on first sign-in). Nothing here touches a password.
 """
 import csv
 import io
+import logging
 import secrets
 from datetime import datetime, timedelta
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from . import app_settings, clock, models, notifications
@@ -19,6 +20,8 @@ from .coach_billing import require_admin
 from .database import get_db
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
+
+logger = logging.getLogger(__name__)
 
 # How many days before expiry the coach hears about it.
 EXPIRY_WARNING_DAYS = 7
@@ -41,37 +44,72 @@ def overview(db: Session = Depends(get_db), admin: models.User = Depends(require
     """The numbers the owner wants at a glance, counted from the database."""
     active_coaches = (
         db.query(models.User)
-        .filter(models.User.role == "coach", models.User.is_coach_active.is_(True))
+        .filter(
+            models.User.role == "coach",
+            models.User.is_coach_active.is_(True),
+            models.User.is_suspended.is_(False),
+        )
         .count()
     )
     inactive_coaches = (
         db.query(models.User)
-        .filter(models.User.role == "coach", models.User.is_coach_active.is_(False))
+        .filter(
+            models.User.role == "coach",
+            models.User.is_coach_active.is_(False),
+            models.User.is_suspended.is_(False),
+        )
         .count()
     )
     trainees = (
         db.query(models.User)
-        .filter(models.User.role == "client", models.User.is_admin.is_(False))
+        .filter(
+            models.User.role == "client",
+            models.User.is_admin.is_(False),
+            models.User.is_suspended.is_(False),
+        )
         .count()
     )
+    # Two tables carry money: the old coach-activation requests and the live
+    # InstaPay requests (trainee plans and coach licenses). The dashboard used
+    # to count only the old one, so real payments showed up as zero here while
+    # the payments tab listed them.
     pending = (
         db.query(models.CoachPaymentRequest)
         .filter(models.CoachPaymentRequest.status == "pending")
         .count()
+        + db.query(models.PlanPaymentRequest)
+        .filter(models.PlanPaymentRequest.status == "pending")
+        .count()
     )
-    approved_total = (
+    approved_total = int(
         db.query(func.coalesce(func.sum(models.CoachPaymentRequest.amount_egp), 0))
         .filter(models.CoachPaymentRequest.status == "approved")
         .scalar()
+        or 0
+    ) + int(
+        db.query(func.coalesce(func.sum(models.PlanPaymentRequest.amount_egp), 0))
+        .filter(models.PlanPaymentRequest.status == "approved")
+        .scalar()
+        or 0
     )
     today = clock.app_today()
     month_start = today.replace(day=1)
+    month_start_at = datetime.combine(month_start, datetime.min.time())
     month_rows = (
         db.query(models.CoachPaymentRequest)
         .filter(
             models.CoachPaymentRequest.status == "approved",
             models.CoachPaymentRequest.reviewed_at.isnot(None),
-            models.CoachPaymentRequest.reviewed_at >= datetime.combine(month_start, datetime.min.time()),
+            models.CoachPaymentRequest.reviewed_at >= month_start_at,
+        )
+        .all()
+    )
+    month_plan_rows = (
+        db.query(models.PlanPaymentRequest)
+        .filter(
+            models.PlanPaymentRequest.status == "approved",
+            models.PlanPaymentRequest.reviewed_at.isnot(None),
+            models.PlanPaymentRequest.reviewed_at >= month_start_at,
         )
         .all()
     )
@@ -106,8 +144,9 @@ def overview(db: Session = Depends(get_db), admin: models.User = Depends(require
         "launch_price_egp": app_settings.as_int(db, "LAUNCH_PRICE_EGP"),
         "launch_slots": app_settings.as_int(db, "LAUNCH_SLOTS"),
         "trainee_cap": cap,
-        "month_revenue_egp": sum(row.amount_egp for row in month_rows),
-        "month_revenue_count": len(month_rows),
+        "month_revenue_egp": sum(row.amount_egp for row in month_rows)
+        + sum(row.amount_egp or 0 for row in month_plan_rows),
+        "month_revenue_count": len(month_rows) + len(month_plan_rows),
         "month": month_start.isoformat(),
         "expiring_licenses": [
             {
@@ -183,7 +222,27 @@ def list_activations(
 # --- accounts ---------------------------------------------------------------
 
 
-def _user_row(db: Session, user: models.User, coach_emails: dict) -> dict:
+def _signup_dates(db: Session, emails: list) -> dict:
+    """Signup dates from the auth table, keyed by lower-cased email.
+
+    users.created_at does not exist in this schema, so the column the admin list
+    showed was always empty. auth.users.created_at is the real signup moment.
+    """
+    wanted = [e for e in {(email or "").strip().lower() for email in emails} if e]
+    if not wanted:
+        return {}
+    try:
+        rows = db.execute(
+            text("select lower(email) as email, created_at from auth.users where lower(email) = any(:emails)"),
+            {"emails": wanted},
+        ).fetchall()
+    except Exception:
+        logger.exception("signup dates could not be read")
+        return {}
+    return {row[0]: row[1] for row in rows if row[0] and row[1]}
+
+
+def _user_row(db: Session, user: models.User, coach_emails: dict, signup_dates: dict = None) -> dict:
     return {
         "id": user.id,
         "email": user.email,
@@ -196,7 +255,11 @@ def _user_row(db: Session, user: models.User, coach_emails: dict) -> dict:
         # What the cancel button acts on: a paid tier, and the date it ends.
         "subscription_tier": (user.subscription_tier or "free"),
         "plan_expires_at": str(user.plan_expires_at) if getattr(user, "plan_expires_at", None) else None,
-        "created_at": clock.to_app_datetime(user.created_at).isoformat() if getattr(user, "created_at", None) else None,
+        "created_at": (
+            clock.to_app_datetime((signup_dates or {}).get((user.email or "").lower())).isoformat()
+            if (signup_dates or {}).get((user.email or "").lower())
+            else None
+        ),
         "last_seen_at": clock.to_app_datetime(user.last_seen_at).isoformat() if user.last_seen_at else None,
     }
 
@@ -216,7 +279,8 @@ def list_users(
         )
     users = query.order_by(models.User.id.desc()).all()
     coach_emails = _coach_emails(db, [user.coach_id for user in users if user.coach_id])
-    return [_user_row(db, user, coach_emails) for user in users]
+    signup_dates = _signup_dates(db, [user.email for user in users])
+    return [_user_row(db, user, coach_emails, signup_dates) for user in users]
 
 
 class AccountStateIn(BaseModel):
@@ -242,7 +306,7 @@ def set_account_state(
     db.commit()
     db.refresh(user)
     coach_emails = _coach_emails(db, [user.coach_id] if user.coach_id else [])
-    return _user_row(db, user, coach_emails)
+    return _user_row(db, user, coach_emails, _signup_dates(db, [user.email]))
 
 
 @router.get("/users.csv")
@@ -257,7 +321,7 @@ def export_users(db: Session = Depends(get_db), admin: models.User = Depends(req
         ["id", "الاسم", "الإيميل", "الدور", "مدرب مفعّل", "متدرب مع", "موقوف", "مشرف", "آخر دخول", "تاريخ التسجيل"]
     )
     for user in users:
-        row = _user_row(db, user, coach_emails)
+        row = _user_row(db, user, coach_emails, _signup_dates(db, [user.email]))
         writer.writerow(
             [
                 row["id"],
