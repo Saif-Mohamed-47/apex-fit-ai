@@ -15,6 +15,41 @@ logger = logging.getLogger(__name__)
 
 SEED_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "foods_seed.json")
 
+# Foods added after the seed file was written. They live here rather than in the
+# big JSON so a correction is a short, reviewable diff: pizza used to be mapped
+# onto فطير مشلتت, which put 640 kcal on a slice of pizza.
+EXTRA_FOODS = [
+    {
+        "name_ar": "بيتزا مارجريتا",
+        "name_en": "Pizza with cheese (margherita), one slice",
+        "aliases": ["بيتزا", "بيتزا جبنة", "بيتزا جبنه", "pizza"],
+        "category": "أطباق سريعة",
+        "kcal": 266.0, "protein_g": 11.0, "carbs_g": 33.0, "fat_g": 10.0, "fiber_g": 2.3,
+        "units": [
+            {"name_ar": "شريحة", "name_en": "slice", "grams": 105, "aliases": ["قطعة", "شريحة بيتزا"]},
+            {"name_ar": "بيتزا وسط", "name_en": "medium pizza", "grams": 750, "aliases": ["بيتزا كاملة"]},
+        ],
+        "source_type": "usda",
+        "source_url": "https://fdc.nal.usda.gov/food-details/170719/nutrients",
+        "components": [],
+        "source_note": "USDA cheese pizza; one slice ~105 g.",
+    },
+    {
+        "name_ar": "بيتزا بيبروني",
+        "name_en": "Pizza with pepperoni, one slice",
+        "aliases": ["بيتزا بيبرونى", "بيتزا سجق", "pepperoni pizza"],
+        "category": "أطباق سريعة",
+        "kcal": 298.0, "protein_g": 13.0, "carbs_g": 34.0, "fat_g": 13.0, "fiber_g": 2.3,
+        "units": [
+            {"name_ar": "شريحة", "name_en": "slice", "grams": 110, "aliases": ["قطعة"]},
+        ],
+        "source_type": "usda",
+        "source_url": "https://fdc.nal.usda.gov/food-details/173343/nutrients",
+        "components": [],
+        "source_note": "USDA pepperoni pizza; one slice ~110 g.",
+    },
+]
+
 
 def load_seed(path: str = SEED_PATH):
     with open(path, encoding="utf-8") as handle:
@@ -27,7 +62,8 @@ def seed(db=None, path: str = SEED_PATH):
     session = db or SessionLocal()
     created = updated = 0
     try:
-        for row in load_seed(path):
+        rows = load_seed(path) + EXTRA_FOODS
+        for row in rows:
             payload = {
                 "name_en": row["name_en"],
                 "aliases": json.dumps(row.get("aliases", []), ensure_ascii=False),
@@ -68,10 +104,12 @@ def ensure_seeded(db=None) -> int:
     owns_session = db is None
     session = db or SessionLocal()
     try:
-        if session.query(models.Food).count():
-            return 0
-        created, _ = seed(session)
-        logger.info("foods seeded: %s rows", created)
+        # seed() upserts by Arabic name, so running it on every start keeps the
+        # table in step with the seed file: a food added or corrected in
+        # data/foods_seed.json reaches an existing database on the next deploy
+        # instead of only on a brand-new one.
+        created, updated = seed(session)
+        logger.info("foods synced: %s new, %s updated", created, updated)
         return created
     except Exception:
         logger.exception("the food table could not be seeded")
