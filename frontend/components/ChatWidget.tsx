@@ -370,7 +370,7 @@ export default function ChatWidget({
                 </span>
                 {isUnlimited ? (
                   <span className="text-[9px] font-bold text-[#131316] bg-[#F4F4F5] px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                    بلا حدود
+                    {Number.isFinite(effectiveLimit) ? `حتى ${effectiveLimit} رسالة في اليوم` : 'من غير حد يومي'}
                   </span>
                 ) : (
                   <span
