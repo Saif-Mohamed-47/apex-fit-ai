@@ -37,6 +37,12 @@ type Analytics = {
   generated_at: string;
   window: Record<string, number>;
   count: number;
+  summary?: {
+    clients: number;
+    active_last_7_days: number;
+    average_adherence: number | null;
+    workout_window_days: number;
+  };
   clients: Client[];
 };
 
@@ -105,6 +111,27 @@ export default function CoachAnalyticsPage() {
           >
             {error}
           </p>
+        )}
+
+        {!loading && data && data.summary && (
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="apx-card">
+              <p className="text-[10.5px] text-[#6B6B74]">المتدربين</p>
+              <p className="mt-0.5 text-[18px] font-black text-[#131316]">{data.summary.clients}</p>
+            </div>
+            <div className="apx-card">
+              <p className="text-[10.5px] text-[#6B6B74]">نشطين آخر أسبوع</p>
+              <p className="mt-0.5 text-[18px] font-black text-[#F0531B]">{data.summary.active_last_7_days}</p>
+            </div>
+            <div className="apx-card">
+              <p className="text-[10.5px] text-[#6B6B74]">متوسط الالتزام</p>
+              <p className="mt-0.5 text-[18px] font-black text-[#131316]">
+                {data.summary.average_adherence === null
+                  ? '—'
+                  : `${Math.round(data.summary.average_adherence * 100)}%`}
+              </p>
+            </div>
+          </div>
         )}
 
         {!loading && data && data.clients.length === 0 && (
