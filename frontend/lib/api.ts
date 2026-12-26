@@ -15,6 +15,22 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
  * Called from route handlers only, so it is allowed to write the cookies back.
  */
 export async function refreshSupabaseSession(): Promise<string | null> {
+import { ACCESS_COOKIE, REFRESH_COOKIE, authCookieOptions, ACCESS_MAX_AGE, REFRESH_MAX_AGE } from './auth';
+
+// IMPORTANT: This helper must ONLY be called from server-side contexts
+// (Route Handlers, Server Components, Server Actions).
+// It relies on 'next/headers' which is not available in Client Components.
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000';
+const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+
+/**
+ * Trades the refresh token cookie for a fresh Supabase access token.
+ *
+ * Returns the new access token, or null when there is nothing to refresh with.
+ * Called from route handlers only, so it is allowed to write the cookies back.
+ */
+export async function refreshSupabaseSession(): Promise<string | null> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
 
   const cookieStore = await cookies();
@@ -104,9 +120,17 @@ export async function authenticatedFetch(path: string, options: RequestInit = {}
 export async function backendError(res: Response, fallback: string) {
   const data = await res.json().catch(() => null);
   const detail = data?.detail ?? data?.error;
+  // A refusal that carries a code (a shut license, a roster that needs a second
+  // yes) keeps it, so the screen can tell "you are not allowed yet" apart from
+  // "your session is gone" instead of guessing from the status alone.
+  const code =
+    detail && typeof detail === 'object' && typeof detail.code === 'string'
+      ? (detail.code as string)
+      : undefined;
+  const sentence = detail && typeof detail === 'object' ? detail.message : detail;
   // The backend's own message is used when it is Arabic; a framework default
   // ("Not authenticated") is English and means nothing to the person reading it.
-  const isArabic = typeof detail === 'string' && /[\u0600-\u06FF]/.test(detail);
-  const message = isArabic ? (detail as string) : fallback;
-  return Response.json({ error: message }, { status: res.status });
+  const isArabic = typeof sentence === 'string' && /[\u0600-\u06FF]/.test(sentence);
+  const message = isArabic ? (sentence as string) : fallback;
+  return Response.json(code ? { error: message, code } : { error: message }, { status: res.status });
 }
