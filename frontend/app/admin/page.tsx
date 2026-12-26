@@ -173,6 +173,8 @@ export default function AdminPage() {
   const [reason, setReason] = useState('');
   const [rejectingId, setRejectingId] = useState<number | null>(null);
   const [licenseFor, setLicenseFor] = useState<number | null>(null);
+  const [cancelFor, setCancelFor] = useState<UserRow | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
   const [licenseAction, setLicenseAction] = useState<'activate' | 'extend' | 'cancel'>('activate');
   const [licenseMonths, setLicenseMonths] = useState('1');
   const [messageFor, setMessageFor] = useState<number | null>(null);
@@ -327,19 +329,29 @@ export default function AdminPage() {
       .finally(() => setLoading(false));
   };
 
-  const cancelSubscription = async (row: UserRow) => {
-    const reason = window.prompt('سبب إلغاء الاشتراك؟ (هيتسجل في السجل)', 'إلغاء من صفحة الإدارة');
-    if (reason === null) return;
+  // The reason is asked for in the page, not in a browser prompt: a native
+  // prompt cannot be styled, cannot show what the action will do, and on a
+  // phone it is a foreign dialog on top of the admin screen.
+  const cancelSubscription = (row: UserRow) => {
+    setCancelFor(row);
+    setCancelReason('إلغاء من صفحة الإدارة');
+  };
+
+  const confirmCancel = async () => {
+    const row = cancelFor;
+    if (!row) return;
+    const reason = cancelReason.trim() || 'إلغاء من صفحة الإدارة';
     setBusy(`cancel-${row.id}`);
     try {
       const res = await fetch(`/api/admin/plan-payments/users/${row.id}/cancel`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: reason.trim() }),
+        body: JSON.stringify({ reason }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail?.message || data.detail || data.error || 'مش قادر ألغي الاشتراك.');
       toast.success('الاشتراك اتلغى والحساب رجع مجاني');
+      setCancelFor(null);
       await loadTab('users', search);
     } catch (err) {
       toast.error(errorMessage(err, 'مش قادر ألغي الاشتراك.'));
@@ -1213,6 +1225,46 @@ export default function AdminPage() {
           </>
         )}
       </div>
+
+      {cancelFor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#131316]/45 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 space-y-4 text-right" dir="rtl">
+            <div>
+              <h2 className="text-[14px] font-black text-[#131316]">إلغاء اشتراك {cancelFor.name || cancelFor.email}؟</h2>
+              <p className="text-[11px] text-[#6B6B74] mt-1 leading-relaxed">
+                الحساب هيرجع للباقة المجانية فورًا، والاشتراك بيتقفل. الطلبات القديمة بتفضل في السجل، والعملية دي بتتسجل باسمك.
+              </p>
+            </div>
+            <div>
+              <label className="text-[10.5px] font-bold text-[#6B6B74]">سبب الإلغاء (اختياري)</label>
+              <textarea
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                rows={2}
+                className="w-full mt-1 rounded-xl border border-[#E9E9EB] bg-[#F4F4F5] px-3 py-2 text-[12px] text-[#131316] outline-none"
+              />
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={confirmCancel}
+                disabled={busy === `cancel-${cancelFor.id}`}
+                className="flex-1 py-2.5 rounded-xl bg-[#F0531B] text-white font-black text-[12px] disabled:opacity-60"
+              >
+                {busy === `cancel-${cancelFor.id}` ? '...' : 'أيوه، الغي الاشتراك'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCancelFor(null)}
+                disabled={busy === `cancel-${cancelFor.id}`}
+                className="px-4 py-2.5 rounded-xl bg-[#F4F4F5] text-[#131316] font-bold text-[12px] disabled:opacity-60"
+              >
+                رجوع
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
