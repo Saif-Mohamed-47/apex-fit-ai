@@ -75,6 +75,17 @@ interface InviteRow {
   used_at?: string | null;
 }
 
+interface LicenseCodeRow {
+  id: number;
+  code: string;
+  status: string;
+  plan_months: number;
+  note?: string | null;
+  created_at?: string | null;
+  used_at?: string | null;
+  used_by_email?: string | null;
+}
+
 interface SettingRow {
   label: string;
   value: string;
@@ -119,6 +130,9 @@ export default function AdminPage() {
   const [requests, setRequests] = useState<ActivationRow[]>([]);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [invites, setInvites] = useState<InviteRow[]>([]);
+  const [licenseCodes, setLicenseCodes] = useState<LicenseCodeRow[]>([]);
+  const [mintCount, setMintCount] = useState('1');
+  const [mintMonths, setMintMonths] = useState('1');
   const [settings, setSettings] = useState<Record<string, SettingRow>>({});
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [search, setSearch] = useState('');
@@ -148,7 +162,14 @@ export default function AdminPage() {
         if (which === 'overview') setOverview(await get('/api/admin/overview'));
         if (which === 'requests') setRequests(await get('/api/admin/activations?status=all'));
         if (which === 'users') setUsers(await get(`/api/admin/users?search=${encodeURIComponent(term)}`));
-        if (which === 'codes') setInvites(await get('/api/admin/invites'));
+        if (which === 'codes') {
+          const [inviteRows, licenseRows] = await Promise.all([
+            get('/api/admin/invites'),
+            get('/api/admin/license-codes'),
+          ]);
+          setInvites(inviteRows);
+          setLicenseCodes(licenseRows);
+        }
         if (which === 'settings') {
           const sheet = await get('/api/admin/settings');
           setSettings(sheet);
@@ -313,6 +334,28 @@ export default function AdminPage() {
       setMessageBody('');
     } catch (err) {
       toast.error(errorMessage(err, 'مش قادر أبعت الرسالة.'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const mintLicenseCodes = async () => {
+    setBusy('license-codes');
+    try {
+      const res = await fetch('/api/admin/license-codes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          count: Number(mintCount) || 1,
+          plan_months: Number(mintMonths) || 1,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || data.error || 'مش قادر أصدر أكواد.');
+      setLicenseCodes((prev) => [...(data.minted || []), ...prev]);
+      toast.success(`اتعمل ${(data.minted || []).length} كود رخصة.`);
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أصدر أكواد دلوقتي.'));
     } finally {
       setBusy(null);
     }
@@ -767,7 +810,66 @@ export default function AdminPage() {
             )}
 
             {tab === 'codes' && (
-              <section className="space-y-2">
+              <section className="space-y-4">
+                <div className="rounded-2xl border border-[#F0531B]/30 bg-white p-4 space-y-3">
+                  <div>
+                    <h2 className="text-[13px] font-black text-[#131316]">أكواد رخصة الكوتش</h2>
+                    <p className="text-[10.5px] text-[#6B6B74] mt-1 leading-relaxed">
+                      كل كود بيفعّل حساب كوتش واحد، مرة واحدة. ابعت الكود للكوتش وهو يكتبه في شاشة الرخصة في لوحته.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="w-20">
+                      <label className="text-[10px] font-bold text-[#6B6B74]">عدد الأكواد</label>
+                      <input
+                        value={mintCount}
+                        onChange={(e) => setMintCount(e.target.value)}
+                        inputMode="numeric"
+                        className="w-full h-10 rounded-xl border border-[#E9E9EB] px-2 text-[12px] font-bold text-[#131316] outline-none focus:ring-2 focus:ring-[#F0531B]/25"
+                      />
+                    </div>
+                    <div className="w-24">
+                      <label className="text-[10px] font-bold text-[#6B6B74]">مدة الرخصة (شهور)</label>
+                      <input
+                        value={mintMonths}
+                        onChange={(e) => setMintMonths(e.target.value)}
+                        inputMode="numeric"
+                        className="w-full h-10 rounded-xl border border-[#E9E9EB] px-2 text-[12px] font-bold text-[#131316] outline-none focus:ring-2 focus:ring-[#F0531B]/25"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={mintLicenseCodes}
+                      disabled={busy === 'license-codes'}
+                      className="h-10 px-4 rounded-xl bg-[#F0531B] hover:bg-[#d94815] disabled:opacity-60 text-white font-black text-[12px]"
+                    >
+                      {busy === 'license-codes' ? 'بنصدر...' : 'اصدر أكواد'}
+                    </button>
+                  </div>
+                  {licenseCodes.length === 0 ? (
+                    <p className="text-[11px] text-[#6B6B74]">مفيش أكواد رخصة لسه.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {licenseCodes.map((row) => (
+                        <div key={row.id} className="rounded-xl border border-[#E9E9EB] bg-[#F4F4F5] px-3 py-2 space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[12px] font-black text-[#131316] tracking-wider select-all">{row.code}</span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              row.status === 'used' ? 'bg-[#FFF0E9] text-[#F0531B]' : 'bg-white text-[#6B6B74]'
+                            }`}>
+                              {row.status === 'used' ? `اتستخدم${row.used_by_email ? ` · ${row.used_by_email}` : ''}` : 'متاح'}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-[#6B6B74]">
+                            {row.plan_months} شهر · اتعمل {whenAr(row.created_at)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <h2 className="text-[13px] font-black text-[#131316] px-1">أكواد دعوة المتدربين</h2>
                 {invites.length === 0 ? (
                   <p className="text-[12px] text-[#6B6B74]">مفيش أكواد لسه.</p>
                 ) : (
