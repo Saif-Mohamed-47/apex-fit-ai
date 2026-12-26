@@ -167,12 +167,98 @@ def test_a_vague_amount_asks_instead_of_guessing():
     assert result["items"][0]["confidence"] < 0.5
 
 
-def test_an_unknown_food_asks_instead_of_guessing():
+def test_a_dish_the_table_lacks_is_an_estimate_not_a_question():
+    """An unknown dish must not cost the user the whole meal."""
     result = parse_text("أكلت بيتزا مارجريتا", foods_for_parser())
 
-    assert result["items"] == []
-    assert result["needs_clarification"] is True
-    assert "بيتزا" in result["question"]
+    assert result["needs_clarification"] is False
+    assert result["question"] is None
+    item = result["items"][0]
+    assert item["name_ar"] == "بيتزا (تقدير)"
+    assert item["estimated"] is True
+    # The estimate points at a real row, so the row can still be logged.
+    assert item["food_id"]
+    assert item["kcal"] > 0
+
+
+def test_an_unknown_word_does_not_throw_away_the_meal():
+    result = parse_text("اكلت طبق كشري وشاورما فراخ", foods_for_parser())
+
+    names = [item["name_ar"] for item in result["items"]]
+    assert "كشري" in names
+    assert "شاورما فراخ (تقدير)" in names
+    assert result["question"] is None
+
+
+@pytest.mark.parametrize("sentence,expected", [
+    # The dual, with the joining و the way it arrives glued to the next word.
+    ("فطرت رغيفين بلدي وفول وبيضتين",
+     [("عيش بلدي", 2.0, "رغيف بلدي"), ("فول مدمس", 1.0, "طبق"), ("بيضة مسلوقة", 2.0, "بيضة")]),
+    ("اكلت تفاحتين وموزتين", [("تفاح", 2.0, "حبة"), ("موز", 2.0, "حبة")]),
+    ("شربت كوبتين شاي بلبن", [("شاي بلبن", 2.0, "كوباية")]),
+    ("اكلت كيلوين فراخ", [("صدر فرخة", 1.0, "كيلوين")]),
+])
+def test_the_dual_is_two_of_something(sentence, expected):
+    result = parse_text(sentence, foods_for_parser())
+
+    assert [(item["food"], item["quantity"], item["unit"]) for item in result["items"]] == expected
+    assert result["needs_clarification"] is False
+
+
+@pytest.mark.parametrize("sentence,expected", [
+    # The cooked adjective belongs to the food and never blocks the sentence.
+    ("اتغديت ملوخية ورز وسمكة مشوية",
+     [("ملوخية مطبوخة", 1.0, "طبق"), ("رز ابيض", 1.0, "طبق"), ("سمك بلطي", 1.0, "سمكة")]),
+    ("اكلت فراخ مشوية", [("فرخة مشوية", 1.0, "فرخة")]),
+    ("اكلت بطاطس مقلية", [("بطاطس مقلية", 1.0, "طبق")]),
+    ("اكلت سمكة مسلوقة", [("سمك بلطي", 1.0, "سمكة")]),
+])
+def test_how_it_was_cooked_is_part_of_the_food(sentence, expected):
+    result = parse_text(sentence, foods_for_parser())
+
+    assert [(item["food"], item["quantity"], item["unit"]) for item in result["items"]] == expected
+    assert result["question"] is None
+
+
+@pytest.mark.parametrize("sentence,quantity", [
+    ("اكلت تلات بيضات", 3.0),
+    ("اكلت نص فرخة", 1.0),  # the portion is named "نص فرخة": 225 grams, not 450
+    ("شربت ربع كيلو لبن", 0.25),
+    ("اكلت كوباية ونص لبن", 1.5),
+])
+def test_numbers_written_as_words(sentence, quantity):
+    result = parse_text(sentence, foods_for_parser())
+
+    assert result["items"][0]["quantity"] == quantity
+    assert result["needs_clarification"] is False
+
+
+def test_half_a_chicken_is_a_half_portion():
+    result = parse_text("اكلت نص فرخة", foods_for_parser())
+
+    assert result["items"][0]["grams"] == 225.0
+    assert result["items"][0]["kcal"] == pytest.approx(501.8, abs=0.2)
+
+
+def test_an_estimate_can_still_be_logged():
+    """The row the parser calls an estimate is a real food, so the log accepts it."""
+    seed_foods()
+    _user, token = create_user()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    parsed = client.post("/nutrition/parse", json={"text": "أكلت بيتزا مارجريتا"}, headers=headers)
+    assert parsed.status_code == 200
+    body = parsed.json()
+    assert body["question"] is None
+    item = body["items"][0]
+    assert item["estimated"] is True
+
+    logged = client.post("/nutrition/log", json={"items": [
+        {"food_id": item["food_id"], "quantity": item["quantity"], "unit": item["unit"]},
+    ], "text": "أكلت بيتزا مارجريتا"}, headers=headers)
+
+    assert logged.status_code == 200
+    assert logged.json()["logged"][0]["kcal"] > 0
 
 
 def test_totals_are_the_sum_of_the_items():
