@@ -358,6 +358,468 @@ def get_coach_clients(
         summaries.append(
             schemas.ClientSummary(
                 id=client.id,
+import logging
+import secrets
+from datetime import date, datetime, timedelta
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from sqlalchemy import func
+from typing import List, Optional
+from . import app_settings, models, schemas, database, auth
+from . import clock
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/coach", tags=["Coach Portal"])
+
+
+def get_current_coach(current_user: models.User = Depends(auth.get_current_user)) -> models.User:
+    if current_user.role != "coach":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="الصفحة دي لحسابات الكوتش بس."
+        )
+    return current_user
+
+
+def require_active_coach(coach: models.User = Depends(get_current_coach)) -> models.User:
+    """The coach work itself, which an unpaid account never gets to do.
+
+    A coach account without a license can sign in, read its own profile, and
+    activate the license. Trainees, their details, and the analytics behind them
+    stay shut, so a license that lapses closes the same door it opened. The
+    refusal carries a code the screens read, so a locked door never looks like a
+    broken session.
+    """
+    if not coach.is_coach_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "license_required",
+                "message": "فعّل رخصة المدرب الأول عشان تفتح متدربينك وتحليلاتهم.",
+            },
+        )
+    return coach
+
+
+@router.api_route("/invite-code", methods=["GET", "POST"])
+def get_or_generate_invite_code(
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach)
+):
+    if coach.invite_code:
+        return {"invite_code": coach.invite_code, "is_active": True}
+
+    if not coach.is_coach_active:
+        return {
+            "invite_code": None,
+            "is_active": False,
+            "message": "يتطلب تفعيل اشتراك ورخصة المدرب لإصدار كود المتدربين الخاص بك."
+        }
+
+    while True:
+        code = f"COACH-{secrets.token_hex(4).upper()}"
+        existing = db.query(models.User).filter(models.User.invite_code == code).first()
+        if not existing:
+            break
+    coach.invite_code = code
+    db.commit()
+    db.refresh(coach)
+    return {"invite_code": coach.invite_code, "is_active": True}
+
+def _new_invite_code(db: Session) -> str:
+    """A code nobody else holds, in the same shape the old one had."""
+    while True:
+        code = f"COACH-{secrets.token_hex(4).upper()}"
+        if not db.query(models.CoachInvite).filter(models.CoachInvite.code == code).first():
+            return code
+
+
+def _new_license_code(db: Session) -> str:
+    """A license code nobody has held before, short enough to type by hand."""
+    while True:
+        code = f"APEX-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}"
+        if not db.query(models.CoachLicenseCode).filter(models.CoachLicenseCode.code == code).first():
+            return code
+
+
+def last_activity_on(db: Session, user_id: int) -> Optional[date]:
+    """The most recent day the trainee did anything the coach can see.
+
+    Training, a meal, or a check-in all count; a card that says "no activity"
+    when the person logged lunch is a card the coach stops trusting.
+    """
+    days = []
+    last_log = (
+        db.query(func.max(models.WorkoutLog.logged_at))
+        .filter(models.WorkoutLog.user_id == user_id)
+        .scalar()
+    )
+    if last_log is not None:
+        days.append(clock.to_app_date(last_log))
+    last_check = (
+        db.query(func.max(models.CheckIn.logged_at))
+        .filter(models.CheckIn.user_id == user_id)
+        .scalar()
+    )
+    if last_check is not None:
+        days.append(clock.to_app_date(last_check))
+    last_meal = db.query(func.max(models.Meal.date)).filter(models.Meal.user_id == user_id).scalar()
+    if last_meal is not None:
+        days.append(last_meal)
+    return max(days) if days else None
+
+
+@router.post("/invites", response_model=schemas.CoachInviteOut)
+def create_coach_invite(
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    """Issues one code for one trainee.
+
+    Codes are a paid feature, so an inactive license cannot mint them. Each code
+    is single use, which is what makes the coach's list mean something.
+    """
+    if not coach.is_coach_active:
+        raise HTTPException(
+            status_code=403,
+            detail="إصدار كود متدرب محتاج رخصة مدرب مفعّلة.",
+        )
+
+    cap = app_settings.as_int(db, "TRAINEE_CAP")
+    used = (
+        db.query(models.User)
+        .filter(models.User.coach_id == coach.id, models.User.role == "client")
+        .count()
+    )
+    if cap and used >= cap:
+        raise HTTPException(
+            status_code=403,
+            detail=f"وصلت لحد الخطة: {cap} متدرب. مش هينفع تصدر كود جديد غير لما يفضل مكان.",
+        )
+
+    invite = models.CoachInvite(
+        coach_id=coach.id,
+        code=_new_invite_code(db),
+        status="unused",
+        created_by=coach.id,
+    )
+    db.add(invite)
+    db.commit()
+    db.refresh(invite)
+    return schemas.CoachInviteOut(
+        id=invite.id, code=invite.code, status=invite.status, created_at=invite.created_at
+    )
+
+
+@router.get("/invites", response_model=List[schemas.CoachInviteOut])
+def list_coach_invites(
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(require_active_coach),
+):
+    invites = (
+        db.query(models.CoachInvite)
+        .filter(models.CoachInvite.coach_id == coach.id)
+        .order_by(models.CoachInvite.created_at.desc())
+        .all()
+    )
+    used_by = {
+        user.id: user.email
+        for user in db.query(models.User)
+        .filter(models.User.id.in_([i.used_by_user_id for i in invites if i.used_by_user_id]))
+        .all()
+    }
+    return [
+        schemas.CoachInviteOut(
+            id=i.id,
+            code=i.code,
+            status=i.status,
+            created_at=i.created_at,
+            used_at=i.used_at,
+            used_by_email=used_by.get(i.used_by_user_id),
+        )
+        for i in invites
+    ]
+
+
+@router.post("/invites/{invite_id}/revoke", response_model=schemas.CoachInviteOut)
+def revoke_coach_invite(
+    invite_id: int,
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(require_active_coach),
+):
+    invite = (
+        db.query(models.CoachInvite)
+        .filter(models.CoachInvite.id == invite_id, models.CoachInvite.coach_id == coach.id)
+        .first()
+    )
+    if invite is None:
+        raise HTTPException(status_code=404, detail="الكود مش موجود في قايمتك.")
+    if invite.status == "used":
+        # Revoking a used code would leave the trainee linked to a code that
+        # claims it never happened.
+        raise HTTPException(status_code=400, detail="الكود ده اتستخدم خلاص، مش هينفع يتلغي.")
+    invite.status = "revoked"
+    db.commit()
+    db.refresh(invite)
+    return schemas.CoachInviteOut(id=invite.id, code=invite.code, status=invite.status, created_at=invite.created_at)
+
+
+@router.post("/join")
+def join_coach(
+    payload: schemas.CoachJoinRequest,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    """Lets an existing trainee join a coach with the coach's invite code.
+
+    Onboarding is the only place a code used to fit, so anyone who skipped it
+    could never join a coach. The linking rule is the same one signup uses: the
+    code belongs to a coach, and the trainee gets that coach for 30 days.
+    """
+    if current_user.role != "client":
+        raise HTTPException(status_code=400, detail="الكود ده للمتدربين بس.")
+
+    if current_user.coach_id:
+        # Changing coaches silently is worse than saying no: the old coach keeps
+        # seeing a trainee who is no longer theirs.
+        raise HTTPException(
+            status_code=400,
+            detail="إنت متسجل مع مدرب بالفعل. كلم الدعم لتغيير المدرب.",
+        )
+
+    code = (payload.code or "").strip().upper()
+    if not code:
+        raise HTTPException(status_code=400, detail="اكتب كود المدرب الأول.")
+
+    invite = (
+        db.query(models.CoachInvite)
+        .filter(models.CoachInvite.code == code, models.CoachInvite.status == "unused")
+        .first()
+    )
+    if invite is None:
+        raise HTTPException(
+            status_code=400,
+            detail="كود المدرب غير صحيح أو مستخدم قبل كده. اطلب كود جديد من مدربك.",
+        )
+
+    coach = db.query(models.User).filter(models.User.id == invite.coach_id).first()
+    if coach is None:
+        raise HTTPException(
+            status_code=400,
+            detail="كود المدرب غير صحيح أو مستخدم قبل كده. اطلب كود جديد من مدربك.",
+        )
+
+    # The code is spent in the same transaction that links the trainee, so a
+    # code cannot be handed to two people.
+    invite.status = "used"
+    invite.used_by_user_id = current_user.id
+    invite.used_at = datetime.utcnow()
+
+    current_user.coach_id = coach.id
+    current_user.coach_joined_date = clock.app_today()
+    current_user.subscription_expires_at = clock.add_months(clock.app_today(), 1)
+    # The coach hears about it in the same transaction that links the trainee,
+    # so a link that fails leaves no notice saying someone joined.
+    db.add(notifications.trainee_joined_message(coach, current_user, invite.id))
+    db.commit()
+    db.refresh(current_user)
+
+    return {
+        "message": "تم، إنت مع مدربك دلوقتي.",
+        "coach_id": coach.id,
+        "coach_name": coach.full_name,
+        "subscription_expires_at": str(current_user.subscription_expires_at),
+    }
+
+
+@router.put("/profile")
+def update_coach_profile(
+    req: schemas.CoachProfileUpdate,
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach)
+):
+    if req.bio is not None:
+        coach.coach_bio = req.bio.strip()
+    if req.avatar_url is not None:
+        coach.coach_avatar_url = req.avatar_url.strip()
+    db.commit()
+    db.refresh(coach)
+    return {"message": "تم تحديث الملف الشخصي للكوتش بنجاح"}
+
+@router.post("/license/redeem")
+def redeem_license_code(
+    payload: schemas.LicenseRedeemRequest,
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    """Switches the coach license on with a one-time code from the owner.
+
+    The code is spent in the same transaction that turns the license on, so one
+    code can never switch on two accounts, and a code that fails leaves nothing
+    half-done behind it.
+    """
+    if coach.is_coach_active:
+        raise HTTPException(
+            status_code=400,
+            detail="رخصتك مفعّلة بالفعل. لو عايز تمدّدها كلّم إدارة أبيكس فيت.",
+        )
+
+    code = (payload.code or "").strip().upper()
+    if not code:
+        raise HTTPException(status_code=400, detail="اكتب كود الرخصة الأول.")
+
+    row = (
+        db.query(models.CoachLicenseCode)
+        .filter(models.CoachLicenseCode.code == code)
+        .first()
+    )
+    if row is None or row.status != "unused":
+        raise HTTPException(
+            status_code=400,
+            detail="الكود غلط أو اتستخدم قبل كده. راجع الحروف، ولو لسه مش شغال اطلب كود جديد.",
+        )
+
+    months = row.plan_months or 1
+    today = clock.app_today()
+    expires = clock.add_months(today, months)
+
+    row.status = "used"
+    row.used_by_coach_id = coach.id
+    row.used_at = datetime.utcnow()
+
+    coach.is_coach_active = True
+    coach.coach_joined_date = coach.coach_joined_date or today
+    coach.subscription_expires_at = expires
+
+    db.add(
+        models.CoachLicenseLog(
+            coach_id=coach.id,
+            action="activate",
+            months=months,
+            reason=f"license code {code}",
+            admin_id=None,
+            expires_at=expires,
+        )
+    )
+    db.commit()
+    db.refresh(coach)
+
+    return {
+        "activated": True,
+        "plan_months": months,
+        "expires_at": str(expires),
+        "message": "رخصتك اتفعّلت. تقدر تصدر كود متدربين من زرار إضافة متدرب.",
+    }
+
+
+@router.post("/step-down")
+def step_down_to_client(
+    payload: schemas.StepDownRequest = schemas.StepDownRequest(),
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(get_current_coach),
+):
+    """Turns a coach account back into a trainee account, and leaves nothing behind.
+
+    Someone who picked "coach" by mistake at signup is not stuck with it: the
+    account becomes a trainee, the coach fields are cleared, unused invite codes
+    are revoked, and any trainee still linked to this coach is unlinked the same
+    way removing a trainee works. A coach that already carries trainees has to
+    say so explicitly, so nobody drops a roster by accident.
+    """
+    trainees = (
+        db.query(models.User).filter(models.User.coach_id == coach.id).all()
+    )
+    if trainees and not payload.confirm:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "has_trainees",
+                "count": len(trainees),
+                "message": "عندك متدربين مرتبطين بيك. حوّل الحساب هيفصلهم عنك — أكّد الأول.",
+            },
+        )
+
+    for client in trainees:
+        client.coach_id = None
+        client.coach_joined_date = None
+        client.subscription_expires_at = None
+        client.custom_calories = None
+        client.custom_protein_g = None
+        client.custom_carbs_g = None
+        client.custom_fat_g = None
+
+    invites = (
+        db.query(models.CoachInvite)
+        .filter(
+            models.CoachInvite.coach_id == coach.id,
+            models.CoachInvite.status == "unused",
+        )
+        .all()
+    )
+    for invite in invites:
+        invite.status = "revoked"
+
+    # A pending transfer for a license that is no longer wanted would otherwise
+    # sit in the owner's review queue forever.
+    pending = (
+        db.query(models.CoachPaymentRequest)
+        .filter(
+            models.CoachPaymentRequest.coach_id == coach.id,
+            models.CoachPaymentRequest.status == "pending",
+        )
+        .all()
+    )
+    for row in pending:
+        row.status = "rejected"
+        row.rejection_reason = "الحساب اتحوّل لمتدرب، فطلب الرخصة اتقفل."
+        row.reviewed_at = datetime.utcnow()
+
+    coach.role = "client"
+    coach.is_coach_active = False
+    coach.invite_code = None
+    coach.coach_bio = None
+    coach.coach_avatar_url = None
+    coach.subscription_expires_at = None
+    coach.coach_joined_date = None
+    db.commit()
+    db.refresh(coach)
+
+    return {
+        "role": coach.role,
+        "is_coach_active": coach.is_coach_active,
+        "unlinked_trainees": len(trainees),
+        "revoked_invites": len(invites),
+        "cancelled_requests": len(pending),
+        "message": "حسابك بقى حساب متدرب. تقدر تدخل على تمرينك وأكلك من دلوقتي.",
+    }
+
+
+@router.get("/clients", response_model=List[schemas.ClientSummary])
+def get_coach_clients(
+    db: Session = Depends(database.get_db),
+    coach: models.User = Depends(require_active_coach)
+):
+    clients = db.query(models.User).filter(models.User.coach_id == coach.id).all()
+    summaries = []
+    for client in clients:
+        latest_log = (
+            db.query(models.WorkoutLog)
+            .filter(models.WorkoutLog.user_id == client.id)
+            .order_by(models.WorkoutLog.logged_at.desc())
+            .first()
+        )
+        last_date = str(latest_log.logged_at.date()) if latest_log else None
+
+        latest_weight = analytics.latest_weigh_in(db, client.id)
+        activity = last_activity_on(db, client.id)
+
+        joined_str = str(client.coach_joined_date) if client.coach_joined_date else str(clock.app_today())
+        expiry_str = str(client.subscription_expires_at) if client.subscription_expires_at else str(clock.add_months(clock.app_today(), 1))
+
+        summaries.append(
+            schemas.ClientSummary(
+                id=client.id,
                 email=client.email,
                 full_name=client.full_name,
                 phone_number=client.phone_number,
@@ -383,7 +845,7 @@ def get_coach_clients(
 def remove_client(
     client_id: int,
     db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach)
+    coach: models.User = Depends(require_active_coach)
 ):
     client = db.query(models.User).filter(
         models.User.id == client_id,
@@ -407,7 +869,7 @@ def save_client_note(
     client_id: int,
     payload: schemas.CoachNoteRequest,
     db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach),
+    coach: models.User = Depends(require_active_coach),
 ):
     """Saves the coach's plan and notes for one trainee.
 
@@ -446,7 +908,7 @@ def save_client_note(
 def get_client_details(
     client_id: int,
     db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach)
+    coach: models.User = Depends(require_active_coach)
 ):
     client = db.query(models.User).filter(models.User.id == client_id, models.User.coach_id == coach.id).first()
     if not client:
@@ -592,7 +1054,7 @@ def override_client_macros(
     client_id: int,
     request: schemas.MacroOverrideRequest,
     db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach)
+    coach: models.User = Depends(require_active_coach)
 ):
     client = db.query(models.User).filter(models.User.id == client_id, models.User.coach_id == coach.id).first()
     if not client:
@@ -610,7 +1072,7 @@ def override_client_macros(
 def reset_client_macros(
     client_id: int,
     db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach)
+    coach: models.User = Depends(require_active_coach)
 ):
     client = db.query(models.User).filter(models.User.id == client_id, models.User.coach_id == coach.id).first()
     if not client:
@@ -702,7 +1164,7 @@ def plan_sentence(plan: dict) -> str:
 @router.get("/analytics")
 def coach_analytics(
     db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach),
+    coach: models.User = Depends(require_active_coach),
 ):
     """Every client the coach has, with the numbers that say how it is going."""
     today = clock.app_today()
@@ -743,7 +1205,7 @@ def coach_analytics(
 def client_analytics(
     client_id: int,
     db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach),
+    coach: models.User = Depends(require_active_coach),
 ):
     client = owned_client(db, coach, client_id)
     today = clock.app_today()
@@ -760,7 +1222,7 @@ def send_plan_to_client(
     client_id: int,
     request: Optional[SendPlanRequest] = None,
     db: Session = Depends(database.get_db),
-    coach: models.User = Depends(get_current_coach),
+    coach: models.User = Depends(require_active_coach),
 ):
     """Sends the client their plan, and leaves it in their own feed."""
     client = owned_client(db, coach, client_id)
