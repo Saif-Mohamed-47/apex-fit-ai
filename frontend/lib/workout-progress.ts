@@ -5,31 +5,27 @@ import type { ExerciseEntry } from '@/lib/types';
  * How many of today's exercises already have a set logged today.
  *
  * This is the single place that answers "how far into today's workout is he".
- * It currently asks the backend for the newest log of each exercise
- * (`/workout-logs/history/{name}?limit=1`) because there is no endpoint that
- * returns today's logs in one call. When that endpoint lands, only this
- * function changes: swap the loop for one request and keep the return shape.
+ * It asks the API for today's logs in one call and counts the plan's own
+ * exercises that appear in it. The API decides what "today" means with the
+ * app's timezone (`/workout-logs/today`), so the count cannot drift from the
+ * screen by a date boundary, and one failed request cannot silently drop a
+ * single exercise the way the old request-per-exercise loop could.
  */
 export async function countExercisesDoneToday(exercises: ExerciseEntry[]): Promise<number> {
   if (!exercises.length) return 0;
 
-  const today = new Date().toLocaleDateString('en-CA');
-
-  const results = await Promise.all(
-    exercises.map(async (exercise) => {
-      try {
-        const res = await authenticatedFetch(
-          `/workout-logs/history/${encodeURIComponent(exercise.exercise_name)}?limit=1`
-        );
-        if (!res.ok) return false;
-        const logs = await res.json();
-        if (!Array.isArray(logs) || logs.length === 0) return false;
-        return new Date(logs[0].logged_at).toLocaleDateString('en-CA') === today;
-      } catch {
-        return false;
-      }
-    })
-  );
-
-  return results.filter(Boolean).length;
+  try {
+    const res = await authenticatedFetch('/workout-logs/today');
+    if (!res.ok) return 0;
+    const data = await res.json();
+    const logged: string[] = Array.isArray(data?.exercises)
+      ? data.exercises
+          .map((item: { exercise_name?: string }) => item?.exercise_name)
+          .filter((name: unknown): name is string => typeof name === 'string')
+      : [];
+    const done = new Set(logged);
+    return exercises.filter((exercise) => done.has(exercise.exercise_name)).length;
+  } catch {
+    return 0;
+  }
 }
