@@ -37,6 +37,50 @@ DUAL_UNITS = {
     "كيسين": "كيس", "قرصين": "قرص", "علبتين": "علبه", "شريحتين": "شريحه",
     "فصين": "فص", "حفنتين": "حفنه", "صدرين": "صدر", "وراكين": "وراكه",
     "فنجانين": "فنجان", "لوحين": "لوح", "كرتين": "كره",
+    # The duals people actually type. "كوبتين" is how a Cairene writes كوبايتين,
+    # and the two kilos are a weight, not two portions.
+    "كوبتين": "كوبايه", "كوبايتين": "كوبايه", "ملعقتين": "ملعقه كبيره",
+    "فنجانتين": "فنجان", "كيلوين": "كيلو", "جرامين": "جرام",
+}
+
+# How the food was cooked. The adjective sits after the food and belongs to it:
+# "سمكة مشوية" is one grilled fish, not a fish plus an unknown word. It never
+# carries an amount and never blocks the meal.
+PREP_WORDS = {
+    "مشوي", "مشويه", "مشوية", "مقلي", "مقليه", "مسلوق", "مسلوقه",
+    "محمر", "محمره", "مطبوخ", "مطبوخه", "مشمر", "مشمره", "متبل", "متبله",
+    "مبهر", "مبهره", "مشوح", "مشوحه", "مدخن", "مدخنه", "مجفف", "مجففه",
+    "مقرمش", "مقرمشه", "مشرح", "مشرحه", "ني", "نيه", "بالفرن", "بالشوي",
+}
+
+# Dishes people write that the table has no row for. Each one points at the
+# closest row it does have, and that row's numbers are what gets logged, so the
+# screen can show the word with «تقدير» instead of asking and losing the meal.
+# The list is a judgement call, meant to be extended as people write new dishes.
+ESTIMATED_DISHES = {
+    "شاورما": ("حواوشي", "ساندوتش"),
+    "شاورما فراخ": ("حواوشي", "ساندوتش"),
+    "شاورما لحمة": ("حواوشي", "ساندوتش"),
+    "ساندوتش": ("حواوشي", "ساندوتش"),
+    "سندوتش": ("حواوشي", "ساندوتش"),
+    "برجر": ("حواوشي", "ساندوتش"),
+    "بيتزا": ("فطير مشلتت", "قطعة"),
+    "فطيرة": ("فطير مشلتت", "قطعة"),
+    "كرواسون": ("فطير مشلتت", "قطعة"),
+    "كبسة": ("كشري", "طبق"),
+    "طاجن": ("مسقعة", "طبق"),
+    "حمام": ("فرخة مشوية", "فرخة"),
+    "بط": ("فرخة مشوية", "فرخة"),
+    "سلطة": ("خس", "كوباية"),
+    "عصير": ("عصير برتقال", "كوباية"),
+    "بانيه": ("صدر فرخة", "صدر"),
+    "ناجتس": ("صدر فرخة", "صدر"),
+    "ستربس": ("صدر فرخة", "صدر"),
+    "شيبس": ("بطاطس مقلية", "كيس"),
+    "دوناتس": ("بسبوسة", "قطعة"),
+    "كيك": ("بسبوسة", "قطعة"),
+    "نسكافيه": ("قهوة", "كوباية"),
+    "مشروب غازي": ("مياه غازية", "كوباية"),
 }
 
 # How people name a portion without naming the food's own unit.
@@ -85,6 +129,31 @@ def _tokenize(normalized: str) -> List[str]:
     return normalized.split()
 
 
+def _dual_singulars(token: str) -> List[str]:
+    """The singulars a dual word can stand for: "بيضتين" is "بيضه" or "بيض".
+
+    Arabic makes the dual by suffix, so the singular is not always the word
+    minus two letters ("موزتين" -> "موز", not "موزه" alone). Both shapes are
+    offered and the matcher takes whichever one is a real food.
+    """
+    key = token[1:] if token.startswith("و") and len(token) > 1 else token
+    found: List[str] = []
+    if key in DUAL_UNITS:
+        found.append(DUAL_UNITS[key])
+    if key.endswith("تين") and len(key) > 4:
+        stem = key[:-3]
+        found.extend([stem + "ه", stem])
+    elif key.endswith("ين") and len(key) > 3:
+        stem = key[:-2]
+        found.extend([stem, stem + "ه"])
+    return [singular for singular in dict.fromkeys(found) if singular]
+
+
+def _is_dual(token: str) -> bool:
+    """True for "بيضتين", "طبقين", "كوبتين": two of something in one word."""
+    return bool(_dual_singulars(token))
+
+
 def _word_matches(token: str, word: str, first: bool) -> bool:
     """Arabic glues و onto the next word and plurals onto nouns.
 
@@ -98,6 +167,14 @@ def _word_matches(token: str, word: str, first: bool) -> bool:
     if word.endswith("ه") and token == word[:-1] + "ات":
         return True
     if first and token.startswith("و") and word.endswith("ه") and token[1:] == word[:-1] + "ات":
+        return True
+    # The dual, with or without the joining و: "وبيضتين" is two eggs.
+    if word in _dual_singulars(token):
+        return True
+    # The feminine shape of a masculine name: "سمكه" is "سمك", "لبنه" is "لبن".
+    # The joining و is stripped first, or "وسمكه" would be read as "وسمك".
+    bare = token[1:] if first and token.startswith("و") and len(token) > 1 else token
+    if bare.endswith("ه") and bare[:-1] == word:
         return True
     return False
 
@@ -182,12 +259,19 @@ def _match_unit(tokens: Sequence[str], food: Mapping[str, Any]) -> Tuple[Optiona
     """Finds a portion word in the tokens and maps it to one of the food's units.
 
     "100 جرام فراخ" names the weight itself, so it wins over the food's own
-    portion words: 100 is grams here, not a hundred chicken breasts.
+    portion words: 100 is grams here, not a hundred chicken breasts. "كيلوين"
+    already carries its own two, so the unit comes back with both kilos in it.
     """
     for token in tokens:
         key = token[1:] if token.startswith("و") and len(token) > 1 else token
         if key in WEIGHT_UNITS:
             return {"name_ar": key, "name_en": "gram", "grams": WEIGHT_UNITS[key], "aliases": []}, key
+        for singular in _dual_singulars(key):
+            if singular in WEIGHT_UNITS:
+                return {
+                    "name_ar": key, "name_en": "gram", "aliases": [],
+                    "grams": WEIGHT_UNITS[singular] * 2, "dual_inside": True,
+                }, key
 
     index = _unit_index(food)
     joined = " ".join(tokens)
@@ -220,6 +304,146 @@ def _round(value: float) -> float:
     return round(float(value), 1)
 
 
+def _unit_by_name(food: Mapping[str, Any], name: str) -> Optional[Dict[str, Any]]:
+    """The food's own portion with this name, or its first one."""
+    wanted = normalize(name)
+    units = food.get("units") or []
+    for unit in units:
+        if normalize(unit.get("name_ar", "")) == wanted:
+            return unit
+    for unit in units:
+        if normalize(unit.get("name_ar", "")).startswith(wanted):
+            return unit
+    return units[0] if units else None
+
+
+def _estimatable(token: str) -> bool:
+    """A word that could name a dish: not a number, a portion or a stopword."""
+    if len(token) < 3 or re.fullmatch(r"\d+(?:\.\d+)?", token):
+        return False
+    if _is_dual(token):
+        return False
+    for key in (token, token[1:] if token.startswith("و") and len(token) > 1 else token):
+        if key in STOPWORDS or key in GENERIC_UNITS or key in WEIGHT_UNITS:
+            return False
+        if key in NUMBER_WORDS or key in FRACTION_WORDS or key in APPROX_WORDS:
+            return False
+        if key in PREP_WORDS:
+            return False
+    return True
+
+
+_ESTIMATE_KEYS_CACHE: Optional[Dict[str, Tuple[str, str]]] = None
+
+
+def _estimate_map() -> Dict[str, Tuple[str, str]]:
+    """The estimate table keyed the way a sentence is read, not the way it is typed."""
+    global _ESTIMATE_KEYS_CACHE
+    if _ESTIMATE_KEYS_CACHE is None:
+        _ESTIMATE_KEYS_CACHE = {normalize(name): target for name, target in ESTIMATED_DISHES.items()}
+    return _ESTIMATE_KEYS_CACHE
+
+
+def _known_food_keys(foods: Sequence[Mapping[str, Any]]) -> set:
+    """Every name the table already answers for, folded for comparison."""
+    keys = set()
+    for food in foods:
+        names = [food.get("name_ar", ""), food.get("name_en", "")] + list(food.get("aliases") or [])
+        for name in names:
+            key = normalize(name)
+            if key:
+                keys.add(key)
+    return keys
+
+
+def _reserve_estimate_pairs(
+    tokens: Sequence[str], foods: Sequence[Mapping[str, Any]]
+) -> List[Tuple[int, int, str]]:
+    """Two-word dishes the table lacks ("شاورما فراخ"), claimed before matching.
+
+    A pair that is a real food name is left alone: "عصير برتقال" is a row of its
+    own, not a juice plus an orange.
+    """
+    known = _known_food_keys(foods)
+    reserved: List[Tuple[int, int, str]] = []
+    for index in range(len(tokens) - 1):
+        # "وشاورما فراخ" is the same dish with the joining و in front of it.
+        first = tokens[index]
+        if first.startswith("و") and len(first) > 1:
+            first = first[1:]
+        pair = f"{first} {tokens[index + 1]}"
+        if pair in known:
+            continue
+        if pair in _estimate_map():
+            reserved.append((index, 2, pair))
+    return reserved
+
+
+def _estimate_items(
+    tokens: Sequence[str],
+    consumed: Sequence[bool],
+    foods: Sequence[Mapping[str, Any]],
+    reserved: Optional[Sequence[Tuple[int, int, str]]] = None,
+) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Rows for a dish the table has no row for, so the meal is not lost.
+
+    The numbers come from the closest dish the table does have, and the row says
+    «تقدير» so the user sees an approximation instead of a question that throws
+    the rest of the meal away.
+    """
+    by_name = {food.get("name_ar"): food for food in foods}
+    estimates = _estimate_map()
+    items: List[Dict[str, Any]] = []
+    claimed: List[str] = []
+    taken = list(consumed)
+
+    def add(word: str, position: int, span: int) -> None:
+        target = estimates.get(word)
+        if target is None:
+            return
+        food = by_name.get(target[0])
+        if food is None:
+            return
+        unit = _unit_by_name(food, target[1])
+        grams = _grams_for(unit, 1.0, food)
+        unit_name = (unit or {}).get("name_ar") or "جرام"
+        shown = word if span > 1 else word
+        items.append({
+            "food_id": food.get("id"),
+            "food": food.get("name_ar"),
+            "name_ar": f"{shown} (تقدير)",
+            "name_en": food.get("name_en"),
+            "quantity": 1.0,
+            "unit": unit_name,
+            "grams": _round(grams),
+            "kcal": _round(float(food.get("kcal") or 0) * grams / 100.0),
+            "protein_g": _round(float(food.get("protein_g") or 0) * grams / 100.0),
+            "carbs_g": _round(float(food.get("carbs_g") or 0) * grams / 100.0),
+            "fat_g": _round(float(food.get("fat_g") or 0) * grams / 100.0),
+            "fiber_g": _round(float(food.get("fiber_g") or 0) * grams / 100.0),
+            "protein": _round(float(food.get("protein_g") or 0) * grams / 100.0),
+            "carbs": _round(float(food.get("carbs_g") or 0) * grams / 100.0),
+            "fat": _round(float(food.get("fat_g") or 0) * grams / 100.0),
+            "confidence": 0.4,
+            "source_url": food.get("source_url"),
+            "estimated": True,
+            "estimated_from": food.get("name_ar"),
+        })
+        for offset in range(span):
+            taken[position + offset] = True
+        claimed.append(word)
+
+    for position, span, word in reserved or []:
+        add(word, position, span)
+
+    for index, token in enumerate(tokens):
+        if taken[index] or not _estimatable(token):
+            continue
+        add(token, index, 1)
+
+    return items, claimed
+
+
 def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     """Reads a free-text meal and returns items, totals and any question needed."""
     normalized = normalize(text)
@@ -236,6 +460,12 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     candidates.sort(key=lambda item: (-len(item[0]), -sum(len(w) for w in item[0])))
 
     consumed = [False] * len(tokens)
+    # A two-word dish the table lacks is claimed first, so its words are not read
+    # as two separate foods.
+    reserved = _reserve_estimate_pairs(tokens, foods)
+    for position, span, _word in reserved:
+        for offset in range(span):
+            consumed[position + offset] = True
     matches: List[Tuple[int, int, Mapping[str, Any], bool]] = []
     for words, food in candidates:
         size = len(words)
@@ -290,10 +520,12 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
         tokens_for_food = new_item_tokens[position] + own_tokens[position]
 
         unit, unit_phrase = _match_unit(tokens_for_food, food)
+        # The dual can be the matched word itself ("بيضتين"), so the matched span
+        # counts as well as the words around it.
         dual = any(
-            token in DUAL_UNITS and DUAL_UNITS[token] == normalize((unit or {}).get("name_ar", "")).split()[:1][0]
-            for token in tokens_for_food
-        ) if unit else False
+            _is_dual(token)
+            for token in list(tokens[start_index:end_index]) + tokens_for_food
+        )
 
         amount_new, vague_new = _numbers_in(new_item_tokens[position], half_starts_item=True)
         amount_own, vague_own = _numbers_in(own_tokens[position], half_starts_item=False)
@@ -305,6 +537,9 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
         # "نص فرخة" is a portion whose own name already says half: counting the
         # half again would log 112 grams of a 225-gram portion.
         if unit is not None and unit_phrase and _has_amount_word(unit_phrase.split()):
+            quantity = 1.0
+        # "كيلوين" is two kilos of one thing: the two is already in the unit.
+        if (unit or {}).get("dual_inside"):
             quantity = 1.0
         vague = vague_new or vague_own
 
@@ -365,6 +600,8 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
                 return True
             if key in NUMBER_WORDS or key in FRACTION_WORDS or key in APPROX_WORDS:
                 return True
+            if key in PREP_WORDS:
+                return True
             if re.fullmatch(r"\d+(?:\.\d+)?", key):
                 return True
         return False
@@ -373,6 +610,14 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
         token for index, token in enumerate(tokens)
         if not consumed[index] and not is_filler(token) and len(token) >= 3
     ]
+
+    # A dish the table does not know becomes an estimate instead of a question:
+    # losing a whole meal because of one word is worse than an approximation the
+    # user can see and correct.
+    estimates, claimed = _estimate_items(tokens, consumed, foods, reserved)
+    items.extend(estimates)
+    if claimed:
+        unmatched = [token for token in unmatched if token not in claimed]
 
     totals = {
         "kcal": _round(sum(item["kcal"] for item in items)),
@@ -385,7 +630,7 @@ def parse_text(text: str, foods: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     question: Optional[str] = None
     if vague_foods:
         question = f"«{vague_foods[0]}» بكام؟ قولي الكمية بالظبط: طبق، رغيف، كوباية، أو بالجرام."
-    elif unmatched:
+    elif unmatched and not items:
         question = f"مش متأكد من «{unmatched[0]}». تقصد إيه بالظبط؟ اكتبه بطريقة تانية وأنا أحسبه."
     elif not items:
         vague_seen = next(
