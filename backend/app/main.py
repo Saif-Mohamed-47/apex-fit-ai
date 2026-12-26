@@ -35,7 +35,13 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-models.Base.metadata.create_all(bind=engine)
+# Outside production the app may create its own tables so a fresh clone runs
+# without a migration step. In production the migrations own the schema: the
+# entrypoint runs `alembic upgrade head` before anything listens, and a table
+# invented at import time makes the next migration fail on a table that is
+# already there — which is how a deploy took the service down.
+if not database.IS_PRODUCTION:
+    models.Base.metadata.create_all(bind=engine)
 ensure_seeded()
 
 app = FastAPI()
