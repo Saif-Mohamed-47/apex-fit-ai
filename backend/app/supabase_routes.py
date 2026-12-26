@@ -28,6 +28,15 @@ def create_supabase_profile(
     if existing is not None:
         return existing
 
+    wants_coach = (payload.role or "").strip().lower() == "coach"
+    if wants_coach and payload.coach_invite_code and payload.coach_invite_code.strip():
+        # An invite code belongs to a trainee joining a coach. Taking one on a
+        # coach account would spend a code nobody will ever be trained by.
+        raise HTTPException(
+            status_code=400,
+            detail="كود دعوة الكوتش للمتدربين بس. شيله لو بتسجل حساب كوتش.",
+        )
+
     coach_id = None
     invite = None
     if payload.coach_invite_code and payload.coach_invite_code.strip():
@@ -43,9 +52,10 @@ def create_supabase_profile(
             )
         coach_id = invite.coach_id
 
-    # Signing up makes a trainee. A coach account is granted by an admin, because
-    # the coach role carries an unlimited AI quota and the coach dashboard.
-    role = "client"
+    # A coach signs up as a coach. What the license gates is not the account but
+    # the work: until a license code is spent the dashboard shows the activation
+    # screen and no trainee can be linked.
+    role = "coach" if wants_coach else "client"
     user_data = payload.dict(exclude={"coach_invite_code", "role"})
 
     new_user = models.User(
