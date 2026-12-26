@@ -1,4 +1,5 @@
 'use client';
+import { forGender } from '@/lib/gender';
 
 import { useState } from 'react';
 import CardioLogger from './CardioLogger';
@@ -11,7 +12,14 @@ import type { CardioPlan } from '@/lib/types';
  * logs what they actually did, so the calories on the dashboard are theirs and
  * not the plan's.
  */
-export default function CardioBlock({ cardio }: { cardio?: CardioPlan | null }) {
+export default function CardioBlock({
+  cardio,
+  gender = 'male',
+}: {
+  cardio?: CardioPlan | null;
+  /** The account's gender, so the cardio line addresses the right person. */
+  gender?: string | null;
+}) {
   const [open, setOpen] = useState(false);
   const [logged, setLogged] = useState<{ minutes: number; kcal: number | null } | null>(null);
 
@@ -44,7 +52,7 @@ export default function CardioBlock({ cardio }: { cardio?: CardioPlan | null }) 
       </div>
 
       {cardio.detail && (
-        <p className="text-[11.5px] text-[#4B4B54] leading-relaxed">{cardio.detail}</p>
+        <p className="text-[11.5px] text-[#4B4B54] leading-relaxed">{forGender(cardio.detail, gender)}</p>
       )}
 
       {logged ? (

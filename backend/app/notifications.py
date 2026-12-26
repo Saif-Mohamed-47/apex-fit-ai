@@ -117,7 +117,7 @@ OPT_OUT_REPLY = (
     "لو غيرت رأيك قولي «رجّع التنبيهات» وأنا أرجّعها."
 )
 OPT_IN_REPLY = "رجّعت التنبيهات. هرجع أبعتلك تنبيه واحد بس في اليوم، ومش بالليل."
-OPT_IN_ALREADY_REPLY = "التنبيهات شغالة عندك أصلاً، مش محتاجة تترجع."
+OPT_IN_ALREADY_REPLY = "التنبيهات شغالة عندك أصلاً."
 
 # How people actually ask to be left alone, folded by normalize() first.
 STOP_PHRASES = (

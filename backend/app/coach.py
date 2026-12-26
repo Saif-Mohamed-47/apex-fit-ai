@@ -170,7 +170,7 @@ def join_coach(
         # seeing a trainee who is no longer theirs.
         raise HTTPException(
             status_code=400,
-            detail="إنت متسجل مع مدرب بالفعل. كلم الدعم لو عايز تغيّر المدرب.",
+            detail="إنت متسجل مع مدرب بالفعل. كلم الدعم لتغيير المدرب.",
         )
 
     code = (payload.code or "").strip().upper()

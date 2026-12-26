@@ -212,6 +212,7 @@ export default async function DashboardPage() {
                 schedule={schedule}
                 split={workoutData?.split ?? ''}
                 initialDayIndex={workoutData?.today_focus_index ?? 0}
+                gender={user?.gender || 'male'}
               />
             ) : (
               <p className="dash-row">مش قادرين نحمل جدول التمرين دلوقتي.</p>

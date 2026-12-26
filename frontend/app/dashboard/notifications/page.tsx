@@ -1,4 +1,5 @@
 'use client';
+import { forGender } from '@/lib/gender';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -78,6 +79,13 @@ export default function NotificationsPage() {
   const [markingAll, setMarkingAll] = useState(false);
   const [needProfile, setNeedProfile] = useState(false);
 
+  // The coach's messages are written for a person, so the reader's gender
+
+  // decides which form they are shown in.
+
+  const [gender, setGender] = useState('male');
+
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -114,6 +122,14 @@ export default function NotificationsPage() {
   useEffect(() => {
     // Next tick: the first paint should not be interrupted by a state write.
     const timer = setTimeout(load, 0);
+    fetch('/api/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((me) => {
+        if (me?.gender) setGender(me.gender);
+      })
+      .catch(() => {
+        // No gender to read is not an error: the masculine form is the default.
+      });
     return () => clearTimeout(timer);
   }, [load]);
 
@@ -324,7 +340,7 @@ export default function NotificationsPage() {
                         <p
                           className={`notif-body mt-1.5 text-[13.5px] leading-[1.9] text-[#131316]${opened ? ' open' : ''}`}
                         >
-                          {message.body}
+                          {forGender(message.body, gender)}
                         </p>
                         <p className="mt-2 text-[11px] text-[#6B6B74]">
                           {cancelled

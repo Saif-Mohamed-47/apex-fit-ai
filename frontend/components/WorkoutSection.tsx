@@ -9,15 +9,19 @@ import ExerciseTechniqueSheet from '@/components/ExerciseTechniqueSheet';
 import { hasExerciseGuide } from '@/lib/exerciseGuides';
 import type { ExerciseEntry, ScheduleDay } from '@/lib/types';
 import { arabicOnly, dayAr, exerciseAr, muscleAr, setsRepsAr, splitAr } from '@/lib/ar';
+import { forGender } from '@/lib/gender';
 
 export default function WorkoutSection({
   schedule,
   split,
   initialDayIndex = 0,
+  gender = 'male',
 }: {
   schedule: ScheduleDay[];
   split: string;
   initialDayIndex?: number;
+  /** The account's gender, so the coaching copy addresses the right person. */
+  gender?: string | null;
 }) {
   const [activeDayIndex, setActiveDayIndex] = useState(initialDayIndex);
   const [expandedExercise, setExpandedExercise] = useState<string | null>(null);
@@ -52,7 +56,10 @@ export default function WorkoutSection({
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5 text-[#F0531B]"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6V16h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/></svg>
         <div className="leading-relaxed">
           <strong className="text-[#131316]">قبل ما تبدأ: </strong>
-          اعمل مجموعتين تسخين بأوزان خفيفة قبل أول تمرين، وحافظ على استقامة ضهرك وشد الكور في كل تكرار.
+          {forGender(
+            'اعمل مجموعتين تسخين بأوزان خفيفة قبل أول تمرين، وحافظ على استقامة ضهرك وشد الكور في كل تكرار.',
+            gender
+          )}
         </div>
       </div>
 
@@ -186,7 +193,7 @@ export default function WorkoutSection({
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M12 3.5 19 6v6c0 4-3 6.9-7 8.5-4-1.6-7-4.5-7-8.5V6l7-2.5Z"/><path d="m9.2 12.2 2 2 3.6-3.6"/></svg>
                       <span>
                         <strong>تكنيك: </strong>
-                        {arabicOnly(ex.tip) || ex.tip}
+                        {forGender(arabicOnly(ex.tip) || ex.tip, gender)}
                       </span>
                     </div>
                   )}
@@ -195,7 +202,7 @@ export default function WorkoutSection({
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M12 4.5v15M7.5 19.5h9"/><path d="M12 7 5 9l2.6 4.4L12 7Zm0 0 7 2-2.6 4.4L12 7Z"/></svg>
                       <span>
                         <strong>الوزن المناسب: </strong>
-                        {arabicOnly(ex.starting_weight_note) || ex.starting_weight_note}
+                        {forGender(arabicOnly(ex.starting_weight_note) || ex.starting_weight_note, gender)}
                       </span>
                     </div>
                   )}
@@ -205,7 +212,7 @@ export default function WorkoutSection({
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0 mt-0.5"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
                         <span>
                           <strong>بدائل: </strong>
-                          {arabicOnly(ex.alternative) || ex.alternative}
+                          {forGender(arabicOnly(ex.alternative) || ex.alternative, gender)}
                         </span>
                       </div>
                       <button
@@ -241,15 +248,15 @@ export default function WorkoutSection({
       </div>
 
       {/* The session ends with conditioning, so it is the last card on the day. */}
-      <CardioBlock cardio={schedule[activeDayIndex].cardio} />
+      <CardioBlock cardio={schedule[activeDayIndex].cardio} gender={gender} />
 
       {techniqueExercise && (
         <ExerciseTechniqueSheet
           exerciseName={techniqueExercise.name}
           titleAr={techniqueExercise.titleAr}
           muscle={techniqueExercise.muscle}
-          tip={techniqueExercise.tip}
-          note={techniqueExercise.note}
+          tip={forGender(techniqueExercise.tip, gender)}
+          note={forGender(techniqueExercise.note, gender)}
           onClose={() => setTechniqueExercise(null)}
         />
       )}

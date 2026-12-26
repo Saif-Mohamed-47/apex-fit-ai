@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import { forGender } from '@/lib/gender';
 
 export interface VerifiedTargets {
   protein_g: number;
@@ -295,7 +296,7 @@ export default function ChatWidget({
     'إزاي أحسب احتياجي اليومي من البروتين بدقة؟',
     'إزاي أزود أوزاني بأمان بدون إصابات؟',
     'حاسس بإرهاق، أتمرن النهاردة ولا آخد راحة؟',
-  ];
+  ].map((prompt) => forGender(prompt, userGender));
 
   return (
     <div
