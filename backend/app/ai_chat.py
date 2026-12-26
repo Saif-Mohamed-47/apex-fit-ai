@@ -8,7 +8,12 @@ from . import user_level
 from .ai.factory import get_llm_provider
 from .ai.providers.base import BaseLLMProvider
 from .ai.failover import AllProvidersFailedError, QUOTA_EXHAUSTED_MESSAGE, failures_are_all_quota
-from .ai.context_builder import build_coach_messages, build_system_instructions, build_user_context_block
+from .ai.context_builder import (
+    build_coach_messages,
+    build_system_instructions,
+    build_user_context_block,
+    equipment_keys_for,
+)
 from .ai.validator import validate_number_fidelity
 from .ai import reply_audit
 
@@ -16,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 def build_system_prompt(user: models.User, db: Session) -> str:
     """Legacy helper maintained for backwards compatibility."""
-    instructions = build_system_instructions(language="en")
+    instructions = build_system_instructions(language="en", equipment_keys=equipment_keys_for(user))
     user_context = build_user_context_block(user, db)
     return f"{instructions}\n\n{user_context}"
 
