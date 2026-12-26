@@ -915,6 +915,977 @@ export default function CoachDashboardPage() {
                         </div>
                       </div>
 
+import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { toast } from 'react-hot-toast';
+import LogoutButton from '@/components/LogoutButton';
+import ApexLogo from '@/components/ApexLogo';
+import '@/app/dashboard/dashboard.css';
+import { errorMessage } from '@/lib/errors';
+import { exerciseAr, firstName, shortDateAr } from '@/lib/ar';
+import type { CheckInRecord, WorkoutLogEntry } from '@/lib/types';
+
+interface ClientSummary {
+  id: number;
+  email: string;
+  full_name?: string | null;
+  phone_number?: string | null;
+  goal: string;
+  weight_kg: number;
+  last_log_date: string | null;
+  has_custom_macros: boolean;
+  gender?: string;
+  joined_date?: string;
+  subscription_tier?: string;
+  subscription_expires_at?: string;
+  duration_days?: number;
+  last_weight_kg?: number | null;
+  last_weight_on?: string | null;
+  last_activity_on?: string | null;
+}
+
+interface ClientDetail {
+  client: {
+    id: number;
+    email: string;
+    full_name?: string | null;
+    phone_number?: string | null;
+    gender?: string;
+    age: number;
+    weight_kg: number;
+    height_cm: number;
+    goal: string;
+    activity_level: string;
+    training_experience_months: number;
+    days_per_week: number;
+    injuries?: string | null;
+    available_equipment?: string | null;
+    preferred_days?: string | null;
+    preferred_times?: string | null;
+    avatar_url?: string | null;
+    custom_macros: {
+      calories: number;
+      protein_g: number;
+      carbs_g: number;
+      fat_g: number;
+    } | null;
+  };
+  recent_workouts: WorkoutLogEntry[];
+  recent_checkins: CheckInRecord[];
+  coach_note?: {
+    plan: string | null;
+    note: string | null;
+    updated_at: string | null;
+  } | null;
+  adherence?: {
+    window_days: number;
+    trained_days: number;
+    planned_sessions: number;
+    ratio: number | null;
+  };
+  workouts_14d?: Array<{
+    date: string;
+    exercise_name: string;
+    sets: number;
+    best_weight_kg: number | null;
+    reps: number;
+  }>;
+  meal_days?: Array<{
+    date: string;
+    meals: number;
+    calories: number;
+    protein_g: number;
+    names: string[];
+  }>;
+  weight_series?: Array<{ date: string; weight_kg: number }>;
+}
+
+interface BillingMethod {
+  id: string;
+  label: string;
+  number: string;
+}
+
+interface BillingRequest {
+  id: number;
+  plan_months: number;
+  amount_egp: number;
+  method: string;
+  reference: string;
+  status: string;
+  created_at?: string | null;
+  reviewed_at?: string | null;
+  rejection_reason?: string | null;
+}
+
+interface BillingScreen {
+  available: boolean;
+  message: string | null;
+  amount_egp: number;
+  plan_months: number;
+  launch: boolean;
+  launch_note: string | null;
+  launch_slots_left: number;
+  launch_lock_months: number | null;
+  regular_price_egp: number;
+  annual_price_egp: number;
+  methods: BillingMethod[];
+  steps: string[];
+  requests: BillingRequest[];
+  pending: BillingRequest | null;
+  is_active: boolean;
+  expires_at: string | null;
+}
+
+interface InviteRow {
+  id: number;
+  code: string;
+  status: string; // unused / used / revoked
+  created_at?: string | null;
+  used_at?: string | null;
+  used_by_email?: string | null;
+}
+
+const shortDate = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(d);
+};
+
+const goalAr = (goal?: string) => {
+  const map: Record<string, string> = {
+    gain_muscle: 'تضخيم',
+    lose_fat: 'تنشيف',
+    maintain: 'ثبات',
+    fitness: 'لياقة',
+    recomp: 'إعادة تشكيل',
+  };
+  return map[goal || ''] || 'غير محدد';
+};
+
+const AVATAR_PRESETS = [
+  { id: 'preset_1', title: 'كابتن كمال أجسام', src: '/images/landing_hero_bodybuilder.jpg', gender: 'male' },
+  { id: 'preset_2', title: 'كابتن لياقة وتدريب بدني', src: '/images/coach_portrait.jpg', gender: 'male' },
+  { id: 'preset_3', title: 'كابتن قوة بدنية وتمرين أثقال', src: '/images/trainee_workout.jpg', gender: 'male' },
+  { id: 'preset_4', title: 'كابتن ماستر تدريب وأداء', src: '/images/coach_athlete_collaboration.jpg', gender: 'both' },
+  { id: 'preset_5', title: 'كابتن مدربة لياقة ورشاقة', src: '/images/female_coach_portrait.jpg', gender: 'female' },
+  { id: 'preset_6', title: 'كابتن تدريب وظيفي وتنسيق قوام', src: '/images/female_trainee_workout.jpg', gender: 'female' },
+];
+
+function clock(iso: string): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' }).format(date);
+}
+
+export default function CoachDashboardPage() {
+  const [activeTab, setActiveTab] = useState<'clients' | 'profile' | 'license'>('clients');
+  const [clients, setClients] = useState<ClientSummary[]>([]);
+  // A roster that failed to load leaves the screen empty and unexplained; this
+  // keeps the failure visible and puts sign-out next to it.
+  const [rosterError, setRosterError] = useState(false);
+  // One code per trainee: the coach's own codes, newest first.
+  const [invites, setInvites] = useState<InviteRow[]>([]);
+  const [invitesLoading, setInvitesLoading] = useState(false);
+  const [newInvite, setNewInvite] = useState<InviteRow | null>(null);
+  const [mintingInvite, setMintingInvite] = useState(false);
+  const [revokingId, setRevokingId] = useState<number | null>(null);
+  // What the bell counts. A trainee joining lands here as unread.
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [isCoachActive, setIsCoachActive] = useState<boolean>(false);
+  const [coachGender, setCoachGender] = useState<'male' | 'female'>('male');
+  const [coachBio, setCoachBio] = useState<string>('');
+  const [coachAvatarUrl, setCoachAvatarUrl] = useState<string>('');
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+
+  // Avatar Selection & Upload Modal
+  const [avatarModal, setAvatarModal] = useState(false);
+  const [selectedAvatarPreview, setSelectedAvatarPreview] = useState<string>('');
+  const [savingAvatar, setSavingAvatar] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Add Client Form Modal
+  const [addClientModal, setAddClientModal] = useState(false);
+  const [sendPlanClient, setSendPlanClient] = useState<ClientSummary | null>(null);
+  const [sendPlanNote, setSendPlanNote] = useState('');
+  const [sendingPlan, setSendingPlan] = useState(false);
+  const [sentPlan, setSentPlan] = useState<{ message: string; sent_at: string } | null>(null);
+  const [sendPlanError, setSendPlanError] = useState<string | null>(null);
+
+  // The license screen: price, where to transfer, and the request in flight.
+  const [billing, setBilling] = useState<BillingScreen | null>(null);
+  // Whether the license screen has answered. Until it has, "not active" is an
+  // assumption, not a fact, and showing it made an active coach read a locked
+  // license for the first second of every visit.
+  const [licenseLoaded, setLicenseLoaded] = useState(false);
+  const [payMethod, setPayMethod] = useState<string>('');
+  const [payReference, setPayReference] = useState('');
+  const [payProof, setPayProof] = useState('');
+  const [submittingPayment, setSubmittingPayment] = useState(false);
+  // The license code the owner hands the coach: one code, spent once.
+  const [licenseCode, setLicenseCode] = useState('');
+  const [redeemingLicense, setRedeemingLicense] = useState(false);
+  // Going back to a trainee account: a wrong signup, undone.
+  const [steppingDown, setSteppingDown] = useState(false);
+
+  // Saving Bio State
+  const [savingBio, setSavingBio] = useState(false);
+
+  // Client Details Modal
+  const [selectedClient, setSelectedClient] = useState<ClientDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  // The coach's own plan and notes for the open trainee, kept out of check-ins.
+  const [coachPlan, setCoachPlan] = useState('');
+  const [coachNoteText, setCoachNoteText] = useState('');
+  const [savingCoachNote, setSavingCoachNote] = useState(false);
+
+  // Custom Macro Form Modal
+  const [editMacroModal, setEditMacroModal] = useState<ClientSummary | null>(null);
+  const [customCalories, setCustomCalories] = useState<number>(2200);
+  const [customProtein, setCustomProtein] = useState<number>(180);
+  const [customCarbs, setCustomCarbs] = useState<number>(220);
+  const [customFat, setCustomFat] = useState<number>(60);
+  const [submittingMacros, setSubmittingMacros] = useState(false);
+
+  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('يرجى اختيار ملف صورة صالح (JPG, PNG, WebP).');
+      return;
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('حجم الصورة كبير جداً، يرجى اختيار صورة أصغر من 15 ميجابايت.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const result = event.target?.result as string;
+      const img = new window.Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 800;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > MAX_SIZE) {
+            height = Math.round((height * MAX_SIZE) / width);
+            width = MAX_SIZE;
+          }
+        } else {
+          if (height > MAX_SIZE) {
+            width = Math.round((width * MAX_SIZE) / height);
+            height = MAX_SIZE;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        setSelectedAvatarPreview(compressedDataUrl);
+        toast.success('تم تحميل الصورة، اضغط حفظ لتطبيقها');
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveAvatar = async (urlToSave: string) => {
+    if (!urlToSave) return;
+    setSavingAvatar(true);
+    try {
+      const res = await fetch('/api/coach/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatar_url: urlToSave }),
+      });
+      if (res.ok) {
+        setCoachAvatarUrl(urlToSave);
+        toast.success('تم حفظ صورتك الشخصية');
+        setAvatarModal(false);
+      } else {
+        toast.error('فشل حفظ الصورة الشخصية');
+      }
+    } catch {
+      toast.error('خطأ في الاتصال بالسيرفر');
+    } finally {
+      setSavingAvatar(false);
+    }
+  };
+
+  const fetchCoachData = async () => {
+    setLoading(true);
+    setRosterError(false);
+    try {
+      // The four reads are independent, so they go together. Run one after the
+      // other, a slow endpoint held up the whole screen and the coach read that
+      // as "stuck".
+      const [meRes, bellRes, licenseRes, clientsRes] = await Promise.all([
+        fetch('/api/me').catch(() => null),
+        fetch('/api/notifications').catch(() => null),
+        fetch('/api/coach/activate', { method: 'POST' }).catch(() => null),
+        fetch('/api/coach/clients').catch(() => null),
+      ]);
+
+      if (meRes && (meRes.status === 401 || meRes.status === 403)) {
+        // The session is gone. Sign-in is the only useful screen, and it
+        // carries its own way back in.
+        window.location.assign('/api/auth/expired');
+        return;
+      }
+      if (meRes && meRes.ok) {
+        const meData = await meRes.json().catch(() => ({}));
+        setCoachGender(meData.gender === 'female' ? 'female' : 'male');
+        setIsCoachActive(!!meData.is_coach_active);
+        setCoachBio(meData.coach_bio || '');
+        setCoachAvatarUrl(meData.coach_avatar_url || '');
+      }
+
+      if (bellRes && bellRes.ok) {
+        const data = await bellRes.json().catch(() => ({}));
+        setUnreadCount(Number(data.unread_count) || 0);
+      }
+
+      if (licenseRes && licenseRes.ok) {
+        const screen: BillingScreen = await licenseRes.json();
+        setBilling(screen);
+        setIsCoachActive(!!screen.is_active);
+        if (screen.methods.length > 0) {
+          setPayMethod((current) => current || screen.methods[0].id);
+        }
+      }
+      // Either way the answer is in: a failed read must not leave the header
+      // stuck on a spinner, and must not claim the license is off.
+      setLicenseLoaded(true);
+
+      if (!clientsRes) {
+        setRosterError(true);
+      } else if (clientsRes.status === 403) {
+        const refusal = await clientsRes.json().catch(() => ({} as { code?: string }));
+        if (refusal?.code === 'license_required') {
+          // A coach account without a license: the roster is shut, the session
+          // and the account are fine, so this is not a sign-out.
+          setIsCoachActive(false);
+          setClients([]);
+        } else {
+          // Signed in, but not a coach: send them to their own dashboard instead
+          // of clearing a session that is perfectly valid.
+          window.location.assign('/dashboard');
+          return;
+        }
+      } else if (clientsRes.status === 401) {
+        window.location.assign('/api/auth/expired');
+        return;
+      } else if (clientsRes.ok) {
+        setClients(await clientsRes.json());
+      } else {
+        setRosterError(true);
+        toast.error('فشل تحميل قائمة المتدربين');
+      }
+    } catch (err) {
+      toast.error('خطأ في الاتصال بسيرفر الكوتش');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const redeemLicense = async () => {
+    const code = licenseCode.trim().toUpperCase();
+    if (!code) return;
+    setRedeemingLicense(true);
+    try {
+      const res = await fetch('/api/coach/license', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || 'الكود مش مقبول.');
+      }
+      setIsCoachActive(true);
+      setLicenseCode('');
+      toast.success(data.message || 'رخصتك اتفعّلت.');
+      // The license unlocks the invite codes, so the screen re-reads both.
+      queueMicrotask(() => {
+        fetchCoachData();
+        loadInvites();
+      });
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أفعّل الرخصة دلوقتي. جرّب تاني.'));
+    } finally {
+      setRedeemingLicense(false);
+    }
+  };
+
+  // A coach account that was a mistake at signup goes back to being a trainee.
+  // The backend clears the coach fields and revokes what it left behind; this
+  // only asks, once more if there is a roster to lose, and then leaves the
+  // coach screens entirely.
+  const stepDownToTrainee = async () => {
+    const ask =
+      clients.length > 0
+        ? `الحساب هيتحوّل لمتدرب وهيفصل ${clients.length} متدرب عنك. تكمل؟`
+        : 'هيتحوّل حسابك لحساب متدرب، وتقدر تدخل على تمرينك وأكلك على طول. تكمل؟';
+    if (!window.confirm(ask)) return;
+
+    setSteppingDown(true);
+    try {
+      const res = await fetch('/api/coach/step-down', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: clients.length > 0 }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.detail || 'مش قادرين نحوّل حسابك دلوقتي.');
+      }
+      toast.success(data.message || 'حسابك بقى حساب متدرب.');
+      window.location.assign('/dashboard');
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادرين نحوّل حسابك دلوقتي. جرّب تاني.'));
+      setSteppingDown(false);
+    }
+  };
+
+  useEffect(() => {
+    // Deferred: the fetch flips a loading flag straight away, and doing that
+    // inside the effect body renders the screen twice on mount.
+    queueMicrotask(() => {
+      fetchCoachData();
+    });
+  }, []);
+
+  // A coach without a license has no roster tab; if that is where they were,
+  // the license screen is the one that says what to do next.
+  useEffect(() => {
+    if (licenseLoaded && !isCoachActive && activeTab === 'clients') {
+      queueMicrotask(() => setActiveTab('license'));
+    }
+  }, [licenseLoaded, isCoachActive, activeTab]);
+
+  // Deep link into a tab (?tab=profile|license) so a coach can be sent straight there.
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'profile' || tab === 'license' || tab === 'clients') {
+      // Deferred like the fetch above: setting state inside the effect body
+      // renders the screen twice on mount.
+      queueMicrotask(() => setActiveTab(tab));
+    }
+  }, []);
+
+  const copyText = async (text: string, done: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(done);
+    } catch {
+      toast.error('مش قادر أنسخ، اكتبه بإيدك.');
+    }
+  };
+
+  const loadInvites = async () => {
+    setInvitesLoading(true);
+    try {
+      const res = await fetch('/api/coach/invites');
+      if (res.ok) {
+        setInvites(await res.json());
+      }
+    } catch {
+      toast.error('مش قادر أجيب أكواد الدعوة دلوقتي.');
+    } finally {
+      setInvitesLoading(false);
+    }
+  };
+
+  const openInviteModal = () => {
+    setAddClientModal(true);
+    queueMicrotask(() => loadInvites());
+  };
+
+  const mintInvite = async () => {
+    setMintingInvite(true);
+    try {
+      const res = await fetch('/api/coach/invites', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || 'مش قادر أصدر كود دلوقتي.');
+      }
+      setNewInvite(data);
+      setInvites((prev) => [data, ...prev]);
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أصدر كود دلوقتي.'));
+    } finally {
+      setMintingInvite(false);
+    }
+  };
+
+  const revokeInvite = async (id: number) => {
+    setRevokingId(id);
+    try {
+      const res = await fetch(`/api/coach/invites/${id}/revoke`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || 'مش قادر ألغي الكود.');
+      }
+      setInvites((prev) =>
+        prev.map((row) => (row.id === id ? { ...row, status: data.status || 'revoked' } : row))
+      );
+      setNewInvite((prev) => (prev && prev.id === id ? null : prev));
+      toast.success('الكود اتلغى ومش هيربط حد.');
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر ألغي الكود.'));
+    } finally {
+      setRevokingId(null);
+    }
+  };
+
+  const inviteMessage = (code: string) =>
+    `أهلاً! كود الدعوة بتاعك في أبيكس فيت: ${code}. اكتبه في خانة «كود دعوة الكابتن» وأنت بتعمل الحساب، وهتلاقيني مدربك على طول.`;
+
+  const methodLabel = (id: string) =>
+    id === 'instapay' ? 'InstaPay' : id === 'vodafone_cash' ? 'فودافون كاش' : id;
+
+  const inviteStatusAr = (status: string) =>
+    status === 'used' ? 'اتستخدم' : status === 'revoked' ? 'ملغي' : 'متاح';
+
+  const submitPayment = async () => {
+    setSubmittingPayment(true);
+    try {
+      const res = await fetch('/api/coach/payment-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          method: payMethod,
+          reference: payReference,
+          proof_url: payProof.trim() || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || 'مش قادر أبعت الطلب دلوقتي.');
+      }
+      setPayReference('');
+      setPayProof('');
+      toast.success('وصلنا طلبك، هنراجعه ونفعّل الرخصة.');
+      const licenseRes = await fetch('/api/coach/activate', { method: 'POST' });
+      if (licenseRes.ok) setBilling(await licenseRes.json());
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر أبعت الطلب دلوقتي.'));
+    } finally {
+      setSubmittingPayment(false);
+    }
+  };
+
+  const handleSaveBio = async () => {
+    setSavingBio(true);
+    try {
+      const res = await fetch('/api/coach/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bio: coachBio,
+          avatar_url: coachAvatarUrl,
+        }),
+      });
+
+      if (res.ok) {
+        toast.success('تم حفظ النبذة والملف الشخصي');
+      } else {
+        toast.error('فشل حفظ التعديلات');
+      }
+    } catch {
+      toast.error('خطأ في الاتصال بالسيرفر');
+    } finally {
+      setSavingBio(false);
+    }
+  };
+
+  const handleRemoveClient = async (client: ClientSummary) => {
+    const confirmRemove = window.confirm(`هل أنت متأكد من إلغاء اشتراك وطرد المتدرب ${client.email} من قائمتك؟`);
+    if (!confirmRemove) return;
+
+    try {
+      const res = await fetch(`/api/coach/clients/${client.id}`, {
+        method: 'DELETE',
+      });
+
+      if (res.ok) {
+        toast.success(`تم إزالة المتدرب ${client.email} من قائمتك.`);
+        setClients(prev => prev.filter(c => c.id !== client.id));
+      } else {
+        toast.error('فشل إزالة المتدرب');
+      }
+    } catch {
+      toast.error('خطأ في الاتصال بالسيرفر');
+    }
+  };
+
+  const openSendPlan = (clientSummary: ClientSummary) => {
+    setSendPlanClient(clientSummary);
+    setSendPlanNote('');
+    setSentPlan(null);
+    setSendPlanError(null);
+  };
+
+  const sendPlan = async () => {
+    if (!sendPlanClient) return;
+    setSendingPlan(true);
+    setSendPlanError(null);
+    try {
+      const res = await fetch('/api/coach/send-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: sendPlanClient.id, note: sendPlanNote }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSendPlanError(body?.detail || 'مش قادرين نبعت الخطة. جرّب تاني.');
+        return;
+      }
+      setSentPlan({ message: body?.message || '', sent_at: body?.sent_at || '' });
+    } catch {
+      setSendPlanError('مش قادرين نبعت الخطة. جرّب تاني.');
+    } finally {
+      setSendingPlan(false);
+    }
+  };
+
+  const handleOpenClientDetails = async (clientSummary: ClientSummary) => {
+    setDetailLoading(true);
+    try {
+      const res = await fetch(`/api/coach/clients/${clientSummary.id}`);
+      if (res.ok) {
+        const data = await res.json();
+        setSelectedClient(data);
+        setCoachPlan(data.coach_note?.plan || '');
+        setCoachNoteText(data.coach_note?.note || '');
+      } else {
+        toast.error('فشل تحميل تفاصيل المتدرب');
+      }
+    } catch {
+      toast.error('خطأ في الاتصال بالسيرفر');
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const handleSaveCoachNote = async () => {
+    if (!selectedClient) return;
+    setSavingCoachNote(true);
+    try {
+      const res = await fetch(`/api/coach/clients/${selectedClient.client.id}/note`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: coachPlan, note: coachNoteText }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        toast.error(body?.detail || 'مش قادرين نحفظ الملاحظات. جرّب تاني.');
+        return;
+      }
+      toast.success('تم حفظ ملاحظات المتدرب.');
+    } catch {
+      toast.error('خطأ في الاتصال بالسيرفر');
+    } finally {
+      setSavingCoachNote(false);
+    }
+  };
+
+  const handleOpenMacroEditor = (clientSummary: ClientSummary) => {
+    setEditMacroModal(clientSummary);
+    setCustomCalories(2200);
+    setCustomProtein(180);
+    setCustomCarbs(220);
+    setCustomFat(60);
+  };
+
+  const handleSaveMacroOverride = async () => {
+    if (!editMacroModal) return;
+    setSubmittingMacros(true);
+    try {
+      const res = await fetch(`/api/coach/clients/${editMacroModal.id}/override-macros`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          custom_calories: customCalories,
+          custom_protein_g: customProtein,
+          custom_carbs_g: customCarbs,
+          custom_fat_g: customFat,
+        }),
+      });
+
+      if (res.ok) {
+        toast.success(`تم تعيين خطة الماكروز المخصصة للمتدرب ${editMacroModal.email}`);
+        setEditMacroModal(null);
+        fetchCoachData();
+      } else {
+        toast.error('فشل حفظ الماكروز');
+      }
+    } catch {
+      toast.error('خطأ في حفظ الماكروز');
+    } finally {
+      setSubmittingMacros(false);
+    }
+  };
+
+  const handleResetMacroOverride = async (clientId: number) => {
+    try {
+      const res = await fetch(`/api/coach/clients/${clientId}/override-macros`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        toast.success('تمت استعادة حسابات الذكاء الاصطناعي التلقائية');
+        setEditMacroModal(null);
+        fetchCoachData();
+      } else {
+        toast.error('فشل إعادة ضبط الماكروز');
+      }
+    } catch {
+      toast.error('خطأ في إعادة الضبط');
+    }
+  };
+
+  // Remaining days calculator helper
+  const getRemainingDays = (expiryStr?: string) => {
+    if (!expiryStr) return 30;
+    const expiry = new Date(expiryStr);
+    const now = new Date();
+    const diffTime = expiry.getTime() - now.getTime();
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  };
+
+  const filteredClients = clients.filter(c => 
+    c.email.toLowerCase().includes(search.toLowerCase()) || 
+    c.goal.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const isFemaleCoach = coachGender === 'female';
+  const defaultAvatar = isFemaleCoach ? '/images/female_coach_portrait.jpg' : '/images/coach_portrait.jpg';
+  const currentAvatar = coachAvatarUrl || defaultAvatar;
+
+  return (
+    <div className="apx" dir="rtl" lang="ar" style={{ paddingTop: 20 }}>
+      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
+        
+        {/* Coach header: identity, invite code, sign out */}
+        <header className="rounded-3xl border border-[#E9E9EB] bg-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+          <div className="flex items-start gap-4 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedAvatarPreview(currentAvatar);
+                setAvatarModal(true);
+              }}
+              title="تغيير الصورة الشخصية"
+              className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border border-[#E9E9EB] shrink-0 group"
+            >
+              <Image src={currentAvatar} alt="صورة المدرب" fill priority className="object-cover" />
+              <span className="absolute inset-0 bg-[#131316]/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1L9 4h6l1.5 2h1A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+              </span>
+            </button>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <ApexLogo size="sm" showText={false} />
+                <span className="text-[#6B6B74] font-bold text-[11px]">أبيكس فيت برو</span>
+              </div>
+              <h1 className="text-lg sm:text-2xl font-black text-[#131316] mt-1 leading-snug">
+                {isFemaleCoach ? 'لوحة تحكم الكابتن المدربة والبطلات' : 'لوحة تحكم الكابتن المدرب والأبطال'}
+              </h1>
+              <p className="text-[#6B6B74] text-[11.5px] sm:text-[12.5px] mt-1 leading-relaxed">
+                {isFemaleCoach
+                  ? 'متابعة متدرباتك، أوزانهن وتمارينهن، وتعيين الماكروز.'
+                  : 'متابعة متدربينك، أوزانهم وتمارينهم، وتعيين الماكروز.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+            {!licenseLoaded ? null : isCoachActive ? (
+              <Link
+                href="/dashboard/notifications"
+                className="dash-bell"
+                aria-label="الإشعارات"
+                title="الإشعارات"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
+                  <path d="M13.7 20a2 2 0 0 1-3.4 0" />
+                </svg>
+                {unreadCount > 0 && <b>{unreadCount}</b>}
+              </Link>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#FFF0E9] border border-[#F0531B]/20 px-3 py-2">
+                <div>
+                  <p className="text-[11.5px] font-bold text-[#131316]">رخصة الكود مش مفعّلة</p>
+                  <p className="text-[10px] text-[#6B6B74] mt-0.5">فعّل الرخصة عشان يبقى عندك كود تدعو بيه المتدربين</p>
+                </div>
+                <button
+                  onClick={() => setActiveTab('license')}
+                  className="px-3 py-1.5 bg-[#F0531B] hover:bg-[#d94815] text-white font-bold rounded-lg text-[11px] transition-colors"
+                >
+                  تفعيل الرخصة
+                </button>
+              </div>
+            )}
+            <LogoutButton />
+          </div>
+        </header>
+
+        {rosterError && (
+          <div className="rounded-2xl border border-[#F0531B]/20 bg-[#FFF0E9] px-4 py-3 flex flex-wrap items-center gap-3">
+            <p className="text-[12px] font-bold text-[#131316] flex-1 min-w-0">
+              مش قادرين نحمّل قائمة المتدربين دلوقتي. بياناتك زي ما هي.
+            </p>
+            <button
+              onClick={fetchCoachData}
+              className="px-3 py-1.5 bg-white border border-[#E9E9EB] text-[#131316] font-bold rounded-lg text-[11px]"
+            >
+              جرّب تاني
+            </button>
+            <LogoutButton />
+          </div>
+        )}
+
+        {/* Tabs */}
+        <div className="flex gap-1.5 text-[12.5px] font-bold bg-white p-1.5 rounded-2xl border border-[#E9E9EB] overflow-x-auto whitespace-nowrap">
+          {([
+            // Without a license there is no roster to show and nothing to
+            // analyse, so those two doors are not drawn at all.
+            ...(isCoachActive
+              ? [{ id: 'clients' as const, label: `المتدربون (${clients.length})` }]
+              : []),
+            { id: 'profile' as const, label: 'ملفي الشخصي' },
+            { id: 'license' as const, label: 'الرخصة والاشتراك' },
+          ]).map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`shrink-0 py-2 px-3.5 rounded-xl transition-colors ${
+                activeTab === tab.id
+                  ? 'bg-[#FFF0E9] text-[#F0531B]'
+                  : 'text-[#6B6B74] hover:text-[#131316] hover:bg-[#F4F4F5]'
+              }`}
+            >
+              {tab.label}
+              {tab.id === 'clients' && unreadCount > 0 && (
+                <span className="ms-1.5 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full bg-[#F0531B] text-white text-[10px] font-black align-middle">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* TAB 1: CLIENTS ROSTER & SUBSCRIPTIONS */}
+        {activeTab === 'clients' && (
+          <section className="space-y-6">
+            {/* Search + add */}
+            <div className="flex items-center gap-2 mx-2.5 sm:mx-0">
+              <input
+                type="text"
+                placeholder="ابحث بالإيميل أو الهدف"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full max-w-[380px] h-11 bg-white border border-[#E9E9EB] text-[#131316] rounded-xl px-4 text-[12.5px] placeholder:text-[#6B6B74] focus:ring-2 focus:ring-[#F0531B]/25 outline-none transition-all"
+              />
+              {isCoachActive && (
+                <button
+                  type="button"
+                  onClick={openInviteModal}
+                  className="shrink-0 h-11 px-4 rounded-xl font-bold text-[12px] text-white bg-[#F0531B] hover:bg-[#d94815] transition-colors whitespace-nowrap"
+                >
+                  <span className="hidden sm:inline">إضافة متدرب</span>
+                  <span className="sm:hidden">إضافة</span>
+                </button>
+              )}
+              {isCoachActive && (
+                <Link
+                  href="/coach/analytics"
+                  className="shrink-0 h-11 px-4 inline-flex items-center rounded-xl bg-[#F4F4F5] text-[#131316] text-[12px] font-bold hover:bg-[#E9E9EB] transition-colors whitespace-nowrap"
+                >
+                  التحليلات
+                </Link>
+              )}
+            </div>
+
+            {loading ? (
+              <div className="py-20 text-center text-[#6B6B74]">
+                <div className="w-10 h-10 border-4 border-[#F0531B]/30 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                بنحمّل قايمة المتدربين...
+              </div>
+            ) : filteredClients.length === 0 ? (
+              <div className="bg-[#F4F4F5] backdrop-blur-2xl border border-[#E9E9EB] rounded-3xl p-12 text-center text-[#6B6B74] space-y-4 shadow-2xl">
+                <p className="text-2xl font-black text-[#131316]">مفيش متدربين مرتبطين بيك لسه</p>
+                <p className="text-xs sm:text-sm max-w-md mx-auto text-[#6B6B74] leading-relaxed">
+                  اصدر كود لمتدرب واحد من زر <strong className="text-[#131316]">إضافة متدرب</strong>: هتلاقي كود ورسالة جاهزة تبعتها له. المتدرب يكتبه وقت إنشاء الحساب أو من صفحته بعد كده، وأول ما يكتبه هيتضاف هنا على طول.
+                </p>
+                <button
+                  onClick={openInviteModal}
+                  className="px-5 py-2.5 bg-[#FFF0E9] hover:bg-[#FFF0E9] text-[#131316] font-bold text-xs rounded-xl  mt-2 inline-flex items-center gap-1.5"
+                >
+                  <span>إضافة أول متدرب</span>
+                </button>
+              </div>
+            ) : (
+              <div className={`grid grid-cols-1 gap-6 ${filteredClients.length > 1 ? 'md:grid-cols-2' : 'mx-auto w-full max-w-2xl'}`}>
+                {filteredClients.map((client) => {
+                  const remainingDays = getRemainingDays(client.subscription_expires_at);
+                  const isExpired = remainingDays <= 0;
+
+                  return (
+                    <div 
+                      key={client.id}
+                      className={`backdrop-blur-2xl border rounded-3xl p-6 space-y-4 transition-all duration-300 hover:-translate-y-1.5  relative overflow-hidden group ${
+                        client.gender === 'female' 
+                          ? 'bg-white hover:border-[#F0531B]/30 hover:' 
+                          : 'bg-white hover:border-[#F0531B]/30 hover:'
+                      } ${isExpired ? 'border-[#F0531B]/30' : 'border-[#E9E9EB]'}`}
+                    >
+                      {/* Trainee Card Header: Top Bar with Avatar, Name, Badges & Expel Button */}
+                      <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E9E9EB]">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className={`w-14 h-14 rounded-2xl overflow-hidden relative border-2 shrink-0 ${
+                            client.gender === 'female' 
+                              ? 'border-[#F0531B]/30' 
+                              : 'border-[#F0531B]/30'
+                          }`}>
+                            <Image 
+                              src={client.gender === 'female' ? '/images/female_trainee_workout.jpg' : '/images/trainee_workout.jpg'} 
+                              alt="Trainee Avatar" 
+                              fill 
+                              className="object-cover"
+                            />
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <p className="font-black text-[#131316] text-base sm:text-lg truncate">
+                              {client.full_name && client.full_name.trim() !== '' ? client.full_name : client.email.split('@')[0]}
+                            </p>
+                            <div className="flex items-center gap-1.5 mt-1">
+                              <span className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
+                                client.gender === 'female'
+                                  ? 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30'
+                                  : 'bg-[#FFF0E9] text-[#F0531B] border border-[#F0531B]/30'
+                              }`}>
+                                {client.gender === 'female' ? 'بطلة' : 'بطل'}
+                              </span>
+                              <span className="text-[10px] text-[#6B6B74] bg-[#F4F4F5] px-2 py-0.5 rounded border border-[#E9E9EB] font-semibold">
+                                {client.goal === 'lose_fat' ? 'تنشيف' : client.goal === 'gain_muscle' ? 'تضخيم' : 'لياقة وثبات'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="space-y-1 text-[11.5px]">
                         <div className="flex items-center justify-between gap-2 text-[#6B6B74]">
                           <span className="shrink-0">البريد</span>
@@ -1309,6 +2280,25 @@ export default function CoachDashboardPage() {
                   )}
                 </div>
               )}
+            </div>
+
+            {/* The way out of a wrong signup: back to a trainee account. */}
+            <div className="rounded-3xl p-6 sm:p-8 border border-[#E9E9EB] bg-white space-y-3">
+              <div>
+                <h3 className="text-[14px] font-black text-[#131316]">حسابك مش حساب كوتش؟</h3>
+                <p className="text-[11.5px] text-[#6B6B74] mt-1 leading-relaxed">
+                  لو اخترت «كوتش» بالغلط وأنت عايز تتمرن وتتابع أكلك كمتدرب، حوّل الحساب من هنا.
+                  البيانات اللي كتبتها بتفضل، وكل حاجة خاصة بالكوتش بتتشال.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={stepDownToTrainee}
+                disabled={steppingDown}
+                className="w-full sm:w-auto px-5 py-3 rounded-xl font-black text-[12.5px] bg-[#F4F4F5] text-[#131316] border border-[#E9E9EB] hover:bg-[#E9E9EB] disabled:opacity-60 transition-colors"
+              >
+                {steppingDown ? 'بنحوّل الحساب...' : 'أنا مش كوتش — رجّعني متدرب'}
+              </button>
             </div>
           </section>
         )}
