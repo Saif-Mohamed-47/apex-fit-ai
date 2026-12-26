@@ -105,26 +105,18 @@ export default function ExerciseTechniqueSheet({
         </div>
 
         <div className="px-5 pb-6 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:items-start">
-          <div className="sm:order-2">
-            {image ? (
+          {/* A movement with no photo gets no image block at all: an empty
+              frame reads as a broken picture, and the steps beside it are the
+              real guidance. */}
+          {image ? (
+            <div className="sm:order-2">
               <img
                 src={image}
                 alt={exerciseAr(exerciseName)}
                 className="w-full h-64 sm:h-80 object-cover rounded-2xl bg-[#F4F4F5]"
               />
-            ) : (
-              <div className="w-full h-40 sm:h-80 rounded-2xl bg-[#F4F4F5] flex flex-col items-center justify-center gap-2 px-6 text-center">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#9A9AA2" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7">
-                  <rect x="3" y="4.5" width="18" height="15" rx="3" />
-                  <path d="m6 16 4-4 3 3 2-2 3 3" />
-                  <circle cx="15.5" cy="9" r="1.3" />
-                </svg>
-                <p className="text-[12.5px] text-[#6B6B74] leading-relaxed">
-                  الرسمة مش متوفرة للتمرين ده. الخطوات تحت كفاية تمشي بيها.
-                </p>
-              </div>
-            )}
-          </div>
+            </div>
+          ) : null}
           <div className="space-y-4 sm:order-1">
             <div>
               <p className="text-[12.5px] font-bold text-[#6B6B74] mb-2">الخطوات</p>
