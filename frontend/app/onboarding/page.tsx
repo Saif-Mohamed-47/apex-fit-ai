@@ -76,6 +76,11 @@ export default function OnboardingPage() {
   const [email, setEmail] = useState<string | null>(null);
 
   useEffect(() => {
+    // The sign-up screen already asked, so the answer travels here instead of
+    // being asked a second time.
+    const wantsCoach = new URLSearchParams(window.location.search).get('role') === 'coach';
+    if (wantsCoach) queueMicrotask(() => setForm((prev) => ({ ...prev, role: 'coach' })));
+
     const check = async () => {
       try {
         const res = await fetch('/api/me');
@@ -105,8 +110,11 @@ export default function OnboardingPage() {
 
     const required: Array<keyof Form> = [
       'full_name', 'phone_number', 'age', 'weight_kg', 'height_cm',
-      'gender', 'training_experience_months', 'days_per_week', 'equipment',
+      'gender', 'training_experience_months', 'days_per_week',
     ];
+    // A coach has no plan of their own to build here, so the kit question stays
+    // a trainee question.
+    if (form.role !== 'coach') required.push('equipment');
     const missing = required.find((field) => !String(form[field]).trim());
     if (missing) {
       toast.error(
@@ -237,6 +245,7 @@ export default function OnboardingPage() {
             </div>
           </div>
 
+          {form.role !== 'coach' && (
           <div className="apx-card">
             <label className={labelClass}>الأجهزة المتاحة عندك</label>
             <div className="apx-seg">
@@ -256,21 +265,33 @@ export default function OnboardingPage() {
                 'الخطة بتستخدم الأجهزة اللي عندك بس. اختار الأقرب ليك، وتقدر تظبط القايمة بالتفصيل بعدين من لوحتك.'}
             </p>
           </div>
+          )}
 
           <div className="apx-card">
             <label className={labelClass}>نوع الحساب</label>
             <div className="apx-seg">
-              <button type="button" data-on="1" onClick={() => update('role', 'client')}>
+              <button type="button" data-on={form.role === 'client' ? '1' : '0'} onClick={() => update('role', 'client')}>
                 متدرب
               </button>
+              <button type="button" data-on={form.role === 'coach' ? '1' : '0'} onClick={() => update('role', 'coach')}>
+                كوتش
+              </button>
             </div>
-            <p className="text-[11.5px] text-[#6B6B74] mt-2 leading-relaxed">
-              حسابات الكوتش بتتفعّل من إدارة أبيكس فيت بعد الترخيص، مش من هنا. لو انت كوتش، سجّل كمتدرب وكلّمنا وهنحوّل حسابك.
-            </p>
-            <div style={{ marginTop: 12 }}>
-              <label className={labelClass}>كود دعوة الكوتش (اختياري)</label>
-              <input className={inputClass} id="coach_invite_code" value={form.coach_invite_code} onChange={(e) => update('coach_invite_code', e.target.value)} placeholder="COACH-XXXXXXXX" />
-            </div>
+            {form.role === 'coach' ? (
+              <p className="text-[11.5px] text-[#6B6B74] mt-2 leading-relaxed">
+                حساب الكوتش بيفتح لوحة الكابتن على طول. عشان تصدر أكواد لمتدربينك وتتابعهم، فعّل رخصتك بكود الرخصة في أول مرة — ولو معندكش كود، اطلبه من إدارة أبيكس فيت.
+              </p>
+            ) : (
+              <>
+                <p className="text-[11.5px] text-[#6B6B74] mt-2 leading-relaxed">
+                  متدرب: خطة على مقاسك وأرقامك، ومتابعة من كوتش لو دخلت كود دعوته.
+                </p>
+                <div style={{ marginTop: 12 }}>
+                  <label className={labelClass}>كود دعوة الكوتش (اختياري)</label>
+                  <input className={inputClass} id="coach_invite_code" value={form.coach_invite_code} onChange={(e) => update('coach_invite_code', e.target.value)} placeholder="COACH-XXXXXXXX" />
+                </div>
+              </>
+            )}
           </div>
 
           <button type="submit" id="onboarding-submit" disabled={isSubmitting} className="apx-btn">
