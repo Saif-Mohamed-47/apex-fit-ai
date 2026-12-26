@@ -139,6 +139,146 @@ def test_a_license_code_switches_the_license_on_and_is_spent_once():
     mint_code("APEX-ONE1-TWO2", months=1)
 
     first = client.post("/coach/license/redeem", json={"code": "apex-one1-two2"}, headers=token_for(coach))
+
+Every test here answers one question a real coach would hit on the way in: can
+I sign up as a coach, does the license code switch my account on and only once,
+and does the trainee page actually carry the work I am supposed to follow.
+"""
+from datetime import datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app import auth, clock, models
+from app.database import Base, get_db
+from app.main import app
+
+SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}, poolclass=StaticPool
+)
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+client = TestClient(app)
+
+
+def override_get_db():
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@pytest.fixture(autouse=True)
+def setup_db():
+    Base.metadata.create_all(bind=engine)
+    app.dependency_overrides[get_db] = override_get_db
+    yield
+    Base.metadata.drop_all(bind=engine)
+    app.dependency_overrides.pop(get_db, None)
+
+
+def make_user(email, role="client", active=False, admin=False, days_per_week=4):
+    db = TestingSessionLocal()
+    user = models.User(
+        email=email,
+        password_hash=auth.get_password_hash("Athlete123!"),
+        role=role,
+        is_coach_active=active,
+        is_admin=admin,
+        age=30,
+        weight_kg=80.0,
+        height_cm=178.0,
+        gender="male",
+        goal="maintain",
+        activity_level="moderate",
+        training_experience_months=12,
+        days_per_week=days_per_week,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    db.close()
+    return user
+
+
+def token_for(user):
+    return {"Authorization": f"Bearer {auth.create_access_token({'sub': user.email})}"}
+
+
+def mint_code(code="APEX-TEST-0001", months=1, status="unused"):
+    db = TestingSessionLocal()
+    row = models.CoachLicenseCode(code=code, status=status, plan_months=months)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    db.close()
+    return row
+
+
+def signup(email="new-coach@apex.fit", role="coach", invite=None):
+    app.dependency_overrides[auth.get_supabase_identity] = lambda: {
+        "email": email,
+        "sub": f"supabase-{email}",
+    }
+    try:
+        return client.post(
+            "/auth/profile",
+            json={
+                "full_name": "كابتن جديد",
+                "phone_number": "01000000000",
+                "age": 31,
+                "weight_kg": 84.0,
+                "height_cm": 181.0,
+                "gender": "male",
+                "goal": "maintain",
+                "activity_level": "moderate",
+                "training_experience_months": 36,
+                "days_per_week": 4,
+                "role": role,
+                "coach_invite_code": invite,
+            },
+        )
+    finally:
+        app.dependency_overrides.pop(auth.get_supabase_identity, None)
+
+
+def test_signing_up_as_a_coach_makes_a_coach_with_the_license_off():
+    """The account type is chosen at signup, and the license is still a separate step."""
+    response = signup()
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["role"] == "coach"
+    assert body["is_coach_active"] is False
+
+
+def test_a_coach_signup_cannot_spend_a_trainee_invite_code():
+    """An invite code belongs to a trainee joining a coach, not to a coach account."""
+    coach = make_user("owner@apex.fit", role="coach", active=True)
+    db = TestingSessionLocal()
+    invite = models.CoachInvite(coach_id=coach.id, code="COACH-AAAA1111", status="unused")
+    db.add(invite)
+    db.commit()
+    db.close()
+
+    response = signup(email="coach-with-invite@apex.fit", role="coach", invite="COACH-AAAA1111")
+
+    assert response.status_code == 400
+    db = TestingSessionLocal()
+    still_unused = db.query(models.CoachInvite).filter(models.CoachInvite.code == "COACH-AAAA1111").one()
+    assert still_unused.status == "unused"
+    db.close()
+
+
+def test_a_license_code_switches_the_license_on_and_is_spent_once():
+    coach = make_user("license-coach@apex.fit", role="coach")
+    mint_code("APEX-ONE1-TWO2", months=1)
+
+    first = client.post("/coach/license/redeem", json={"code": "apex-one1-two2"}, headers=token_for(coach))
     assert first.status_code == 200, first.text
     body = first.json()
     assert body["activated"] is True
@@ -358,3 +498,92 @@ def test_only_an_admin_can_mint_license_codes():
     )
     assert activated.status_code == 200
     assert activated.json()["plan_months"] == 3
+
+
+def test_a_coach_without_a_license_is_shut_out_of_the_roster_and_analytics():
+    """The license gates the work, not the account: no license, no trainees."""
+    coach = make_user("no-license@apex.fit", role="coach", active=False)
+
+    for path in ("/coach/clients", "/coach/analytics", "/coach/invites"):
+        refused = client.get(path, headers=token_for(coach))
+        assert refused.status_code == 403, path
+        assert refused.json()["detail"]["code"] == "license_required"
+
+    # The license screen itself still answers, so the coach can pay or redeem.
+    screen = client.post("/coach/activate", headers=token_for(coach))
+    assert screen.status_code == 200
+    assert screen.json()["is_active"] is False
+
+
+def test_an_active_coach_still_gets_the_roster():
+    coach = make_user("with-license@apex.fit", role="coach", active=True)
+
+    response = client.get("/coach/clients", headers=token_for(coach))
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_a_coach_who_meant_to_be_a_trainee_can_go_back():
+    """The way out of a wrong signup, and everything coach-shaped goes with it."""
+    coach = make_user("wrong-type@apex.fit", role="coach", active=False)
+    db = TestingSessionLocal()
+    coach_row = db.query(models.User).filter(models.User.id == coach.id).first()
+    coach_row.invite_code = "COACH-OLDCODE"
+    coach_row.coach_bio = "مدرب قديم"
+    db.add(
+        models.CoachInvite(coach_id=coach.id, code="COACH-UNUSED01", status="unused")
+    )
+    db.commit()
+    db.close()
+
+    response = client.post("/coach/step-down", json={}, headers=token_for(coach))
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["role"] == "client"
+    assert body["is_coach_active"] is False
+    assert body["revoked_invites"] == 1
+
+    db = TestingSessionLocal()
+    row = db.query(models.User).filter(models.User.id == coach.id).first()
+    assert row.role == "client"
+    assert row.is_coach_active is False
+    assert row.invite_code is None
+    assert row.coach_bio is None
+    assert row.subscription_expires_at is None
+    invites = (
+        db.query(models.CoachInvite).filter(models.CoachInvite.coach_id == coach.id).all()
+    )
+    assert [invite.status for invite in invites] == ["revoked"]
+    db.close()
+
+    # And the account really is a trainee account now: the coach door is shut.
+    assert client.get("/coach/clients", headers=token_for(coach)).status_code == 403
+
+
+def test_stepping_down_with_trainees_needs_a_second_yes():
+    coach = make_user("has-roster@apex.fit", role="coach", active=True)
+    trainee = make_user("roster-trainee@apex.fit", role="client")
+    db = TestingSessionLocal()
+    row = db.query(models.User).filter(models.User.id == trainee.id).first()
+    row.coach_id = coach.id
+    db.commit()
+    db.close()
+
+    refused = client.post("/coach/step-down", json={}, headers=token_for(coach))
+    assert refused.status_code == 409
+    assert refused.json()["detail"]["code"] == "has_trainees"
+
+    # Still a coach, and the trainee is still theirs.
+    db = TestingSessionLocal()
+    assert db.query(models.User).filter(models.User.id == coach.id).first().role == "coach"
+    db.close()
+
+    confirmed = client.post("/coach/step-down", json={"confirm": True}, headers=token_for(coach))
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["unlinked_trainees"] == 1
+
+    db = TestingSessionLocal()
+    trainee_row = db.query(models.User).filter(models.User.id == trainee.id).first()
+    assert trainee_row.coach_id is None
+    assert trainee_row.subscription_expires_at is None
+    db.close()
