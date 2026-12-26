@@ -5,6 +5,7 @@ sets that flag on first sign-in). Nothing here touches a password.
 """
 import csv
 import io
+import secrets
 from datetime import datetime, timedelta
 from typing import List, Optional
 
@@ -478,6 +479,74 @@ def message_coach(
     )
     db.commit()
     return {"sent": True, "to": coach.email}
+
+
+class LicenseCodesIn(BaseModel):
+    count: int = 1
+    plan_months: int = 1
+    note: Optional[str] = None
+
+
+def _license_code_row(row: models.CoachLicenseCode, coach_email: Optional[str]) -> dict:
+    return {
+        "id": row.id,
+        "code": row.code,
+        "status": row.status,
+        "plan_months": row.plan_months,
+        "note": row.note,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "used_at": row.used_at.isoformat() if row.used_at else None,
+        "used_by_email": coach_email,
+    }
+
+
+@router.get("/license-codes")
+def list_license_codes(db: Session = Depends(get_db), admin: models.User = Depends(require_admin)):
+    """Every license code the owner minted, newest first."""
+    rows = (
+        db.query(models.CoachLicenseCode)
+        .order_by(models.CoachLicenseCode.created_at.desc(), models.CoachLicenseCode.id.desc())
+        .limit(200)
+        .all()
+    )
+    emails = _coach_emails(db, [row.used_by_coach_id for row in rows if row.used_by_coach_id])
+    return [_license_code_row(row, emails.get(row.used_by_coach_id)) for row in rows]
+
+
+@router.post("/license-codes")
+def mint_license_codes(
+    payload: LicenseCodesIn,
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    """Mints license codes for the owner to hand to a coach.
+
+    The code is the license: whoever spends it switches their own account on,
+    once. That is why there is no email, no name and no coach id on the row
+    until it is used.
+    """
+    count = max(1, min(int(payload.count or 1), 50))
+    months = max(1, min(int(payload.plan_months or 1), 24))
+
+    minted = []
+    for _ in range(count):
+        while True:
+            code = f"APEX-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}"
+            if not db.query(models.CoachLicenseCode).filter(models.CoachLicenseCode.code == code).first():
+                break
+        row = models.CoachLicenseCode(
+            code=code,
+            status="unused",
+            plan_months=months,
+            note=(payload.note or "").strip() or None,
+            created_by_admin_id=admin.id,
+        )
+        db.add(row)
+        minted.append(row)
+    db.commit()
+    for row in minted:
+        db.refresh(row)
+    return {"minted": [_license_code_row(row, None) for row in minted]}
 
 
 class CoachRoleIn(BaseModel):
