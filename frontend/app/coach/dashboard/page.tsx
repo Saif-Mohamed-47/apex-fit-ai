@@ -1167,6 +1167,7 @@ export default function CoachDashboardPage() {
               </div>
 
               {isCoachActive ? (
+                <>
                 <div className="p-5 bg-[#F4F4F5] border border-[#E9E9EB] rounded-2xl space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -1186,6 +1187,12 @@ export default function CoachDashboardPage() {
                     كل كود لمتدرب واحد. المتدرب بيكتبه وهو بيعمل حسابه في خانة (كود دعوة الكابتن) أو من صفحته بعد كده، وأول ما يكتبه هيظهر في لوحتك على طول وتقدر تعدّل أكله وتمرينه.
                   </p>
                 </div>
+                  {/* An active coach renews from the same place: the plans and the
+                      transfer form sit under the codes, not behind a locked door. */}
+                  {licenseOffer ? (
+                    <CoachLicensePay offer={licenseOffer} gender={coachGender} onSubmitted={refreshLicense} />
+                  ) : null}
+                </>
               ) : licenseOffer ? (
                 <CoachLicensePay offer={licenseOffer} gender={coachGender} onSubmitted={refreshLicense} />
               ) : (
