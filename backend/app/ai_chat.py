@@ -54,7 +54,9 @@ async def chat_with_coach(
         messages.append({"role": "user", "content": user_message})
 
     reply = await provider.generate_response(messages)
-    return await keep_it_egyptian(reply, messages, provider)
+    return reply_audit.normalize_arabic_letters(
+        await keep_it_egyptian(reply, messages, provider)
+    )
 
 
 # One retry, in the user's own voice, when the reply came back in فصحى.
@@ -202,7 +204,9 @@ async def stream_chat_with_coach(
         async for chunk in provider.stream_response(messages):
             accumulated_text += chunk
 
-        shown_text = await keep_the_stream_egyptian(accumulated_text, messages, provider)
+        shown_text = reply_audit.normalize_arabic_letters(
+            await keep_the_stream_egyptian(accumulated_text, messages, provider)
+        )
         for piece in _stream_pieces(shown_text):
             chunk_payload = json.dumps({"event": "chunk", "content": piece}, ensure_ascii=False)
             yield f"data: {chunk_payload}\n\n"
