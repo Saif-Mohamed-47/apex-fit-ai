@@ -96,6 +96,59 @@ def _plan(plan_id: str) -> Optional[dict]:
     return None
 
 
+# --- the coach license, sold through the same queue -------------------------
+
+COACH_LAUNCH_NOTE = "عرض الإطلاق: أول ٣ شهور بسعر أقل، وبينزل من الصفحة بعد أول اشتراك."
+
+
+def coach_plan_catalog(db: Session) -> List[dict]:
+    """The coach license prices, read on the server from the admin settings.
+
+    The client never sends an amount: it picks a plan id, and the price and the
+    duration come from here, so a tampered request cannot buy a year for 399.
+    """
+    out = []
+    for plan_id, plan in plans.COACH_PLANS.items():
+        amount = app_settings.as_int(db, plan["setting"])
+        out.append(
+            {
+                "plan_id": plan_id,
+                "label": plan["label"],
+                "amount_egp": amount if amount > 0 else plan["amount_egp"],
+                "months": plan["months"],
+                "days": plan["days"],
+                "launch_only": bool(plan.get("launch_only")),
+                "note": plan.get("note"),
+            }
+        )
+    return out
+
+
+def coach_plan(db: Session, plan_id: str) -> Optional[dict]:
+    for item in coach_plan_catalog(db):
+        if item["plan_id"] == plan_id:
+            return item
+    return None
+
+
+def coach_bought_before(db: Session, coach_id: int) -> bool:
+    """Whether this coach ever had a license payment approved.
+
+    The launch price is for a first purchase only, so the answer decides
+    whether that row appears on their screen at all.
+    """
+    return (
+        db.query(models.PlanPaymentRequest)
+        .filter(
+            models.PlanPaymentRequest.user_id == coach_id,
+            models.PlanPaymentRequest.plan_id.in_(plans.COACH_PLAN_IDS),
+            models.PlanPaymentRequest.status == "approved",
+        )
+        .first()
+        is not None
+    )
+
+
 def _instapay_number(db: Session) -> str:
     return app_settings.raw(db, "PLAN_INSTAPAY_NUMBER").strip()
 
@@ -287,12 +340,24 @@ def plan_request_proof(
 def _admin_row(db: Session, row: models.PlanPaymentRequest, users: dict, admins: dict) -> dict:
     user = users.get(row.user_id)
     item = _serialize(row)
+    is_coach = plans.is_coach_plan(row.plan_id)
     item.update(
         {
+            "kind": "coach_license" if is_coach else "trainee_plan",
             "user_email": user.email if user else None,
             "user_name": (user.full_name if user else None) or None,
+            "user_role": (user.role if user else None),
             "user_tier": (user.subscription_tier if user else None) or "free",
             "user_plan_expires_at": str(getattr(user, "plan_expires_at", None)) if user else None,
+            # A coach row is read by the owner as "what happens to the license
+            # when I press approve", so the license it would land on travels
+            # with the row.
+            "coach_license_active": bool(user.is_coach_active) if user is not None and user.role == "coach" else None,
+            "coach_license_expires_at": (
+                str(user.subscription_expires_at)
+                if user is not None and user.subscription_expires_at
+                else None
+            ),
             "reviewed_by_email": admins.get(row.reviewed_by) if row.reviewed_by else None,
         }
     )
@@ -328,6 +393,69 @@ def list_plan_payments(
     return [_admin_row(db, row, users, admins) for row in rows]
 
 
+def _approve_coach_license(db: Session, row: models.PlanPaymentRequest, admin: models.User) -> dict:
+    """Approval of a coach license: the only path that turns one on.
+
+    The days come from the plan the coach picked, counted from today when the
+    license is not running and from its end when it is, so renewing early never
+    burns the days left.
+    """
+    coach = db.query(models.User).filter(models.User.id == row.user_id).first()
+    if coach is None:
+        raise HTTPException(status_code=404, detail="الحساب مش موجود.")
+    if coach.role != "coach":
+        raise HTTPException(status_code=400, detail="الطلب ده مش تابع لحساب كوتش.")
+
+    plan = coach_plan(db, row.plan_id)
+    days = plan["days"] if plan else 30
+    months = plan["months"] if plan else 1
+
+    today = clock.app_today()
+    running = bool(coach.subscription_expires_at and coach.subscription_expires_at >= today)
+    start = coach.subscription_expires_at if running else today
+    expires = start + timedelta(days=days)
+
+    coach.is_coach_active = True
+    coach.subscription_expires_at = expires
+
+    row.status = "approved"
+    row.starts_at = start
+    row.expires_at = expires
+    row.reviewed_at = datetime.utcnow()
+    row.reviewed_by = admin.id
+
+    # The license history is what the owner reads months later, so a paid
+    # approval leaves the same kind of row the manual path does.
+    db.add(
+        models.CoachLicenseLog(
+            coach_id=coach.id,
+            action="extend" if running else "activate",
+            months=months,
+            reason=f"موافقة على طلب دفع #{row.id} — {row.plan_label}",
+            admin_id=admin.id,
+            expires_at=expires,
+        )
+    )
+    db.add(
+        _notify(
+            coach.id,
+            "coach_license_approved",
+            f"تم تفعيل رخصة الكوتش لحد {clock.arabic_date(expires)}. تقدر تصدر أكواد لمتدربينك من دلوقتي.",
+            f"coach_license_approved:{row.id}",
+        )
+    )
+    db.commit()
+    db.refresh(row)
+    db.refresh(coach)
+
+    return {
+        "kind": "coach_license",
+        "request": _serialize(row),
+        "is_coach_active": bool(coach.is_coach_active),
+        "subscription_expires_at": str(coach.subscription_expires_at),
+    }
+
+
 def _pending_or_404(db: Session, request_id: int) -> models.PlanPaymentRequest:
     row = db.query(models.PlanPaymentRequest).filter(models.PlanPaymentRequest.id == request_id).first()
     if row is None:
@@ -359,8 +487,11 @@ def approve_plan_payment(
     db: Session = Depends(get_db),
     admin: models.User = Depends(require_admin),
 ):
-    """Turns the plan on for the month the transfer paid for."""
+    """Turns the plan on for the time the transfer paid for."""
     row = _pending_or_404(db, request_id)
+    if plans.is_coach_plan(row.plan_id):
+        return _approve_coach_license(db, row, admin)
+
     user = db.query(models.User).filter(models.User.id == row.user_id).first()
     if user is None:
         raise HTTPException(status_code=404, detail="الحساب مش موجود.")
@@ -440,14 +571,24 @@ def reject_plan_payment(
     row.rejection_reason = reason
 
     if user is not None:
-        db.add(
-            _notify(
-                user.id,
-                "plan_payment_rejected",
-                f"طلب دفع باقة {row.plan_label} اترفض. السبب: {reason}. لو في حاجة غلط في التحويل، ارفع صورة تانية.",
-                f"plan_payment_rejected:{row.id}",
+        if plans.is_coach_plan(row.plan_id):
+            db.add(
+                _notify(
+                    user.id,
+                    "coach_license_rejected",
+                    f"طلب رخصة الكوتش ({row.plan_label}) اترفض. السبب: {reason}. لو في حاجة غلط في التحويل، ارفع صورة تانية.",
+                    f"coach_license_rejected:{row.id}",
+                )
             )
-        )
+        else:
+            db.add(
+                _notify(
+                    user.id,
+                    "plan_payment_rejected",
+                    f"طلب دفع باقة {row.plan_label} اترفض. السبب: {reason}. لو في حاجة غلط في التحويل، ارفع صورة تانية.",
+                    f"plan_payment_rejected:{row.id}",
+                )
+            )
     db.commit()
     db.refresh(row)
     return _serialize(row)

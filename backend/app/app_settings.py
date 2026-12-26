@@ -14,9 +14,9 @@ from . import models
 
 # The whole price sheet, in one place, with the value a fresh install starts on.
 DEFAULTS: Dict[str, str] = {
-    "PLAN_PRICE_EGP": "449",
-    "PLAN_ANNUAL_PRICE_EGP": "4490",
-    "LAUNCH_PRICE_EGP": "249",
+    "PLAN_PRICE_EGP": "599",
+    "PLAN_ANNUAL_PRICE_EGP": "5999",
+    "LAUNCH_PRICE_EGP": "399",
     "LAUNCH_SLOTS": "10",
     "LAUNCH_LOCK_MONTHS": "12",
     "INSTAPAY_NUMBER": "",

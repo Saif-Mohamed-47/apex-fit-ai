@@ -84,7 +84,7 @@ def test_the_activation_screen_opens_without_granting_anything(monkeypatch):
     assert body["available"] is False
     assert body["message"] == "الدفع مش متاح دلوقتي."
     assert body["methods"] == []
-    assert body["amount_egp"] == 249
+    assert body["amount_egp"] == 399
     assert body["launch"] is True
     assert body["is_active"] is False
 

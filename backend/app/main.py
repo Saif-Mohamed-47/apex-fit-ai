@@ -16,7 +16,7 @@ import secrets
 from . import models, schemas, database, auth, workout, nutrition, adaptive, ai_chat, coach, coach_billing, admin_portal, checkin, clock, ratelimit, user_level, expenditure, cardio, entitlements
 from .data import equipment as equipment_catalog
 from .payments import routes as payment_routes
-from .payments import plan_payments
+from .payments import plan_payments, coach_licenses
 from .supabase_routes import router as supabase_router
 from .nutrition_routes import router as nutrition_router
 from .nutrition_seed import ensure_seeded
@@ -123,6 +123,7 @@ app.include_router(checkin.router)
 app.include_router(supabase_router)
 app.include_router(payment_routes.router)
 app.include_router(plan_payments.router)
+app.include_router(coach_licenses.router)
 app.include_router(nutrition_router)
 app.include_router(notifications_router)
 app.include_router(ramadan_router)

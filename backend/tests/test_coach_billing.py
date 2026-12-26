@@ -71,18 +71,18 @@ def test_the_launch_price_shows_until_the_slots_are_gone(monkeypatch):
     coach, token = make_user("coach_launch@apex.fit")
 
     body = client.post("/coach/activate", headers={"Authorization": f"Bearer {token}"}).json()
-    assert body["amount_egp"] == 249
+    assert body["amount_egp"] == 399
     assert body["launch"] is True
     assert body["launch_note"] == "سعر الإطلاق — أول 10 مدربين، مثبت 12 شهر"
     assert body["launch_lock_months"] == 12
-    assert body["regular_price_egp"] == 449
+    assert body["regular_price_egp"] == 599
 
     # Ten coaches already paying means the launch window is closed.
     for i in range(10):
         make_user(f"coach_paid_{i}@apex.fit", active=True)
 
     body = client.post("/coach/activate", headers={"Authorization": f"Bearer {token}"}).json()
-    assert body["amount_egp"] == 449
+    assert body["amount_egp"] == 599
     assert body["launch"] is False
     assert body["launch_note"] is None
     assert body["launch_slots_left"] == 0
@@ -113,7 +113,7 @@ def test_a_submitted_transfer_waits_for_review_and_is_not_paid_twice(numbers):
     body = first.json()
     assert body["status"] == "pending"
     # The amount is what the coach agreed to, kept on the row.
-    assert body["amount_egp"] == 249
+    assert body["amount_egp"] == 399
     assert body["plan_months"] == 1
 
     again = client.post(

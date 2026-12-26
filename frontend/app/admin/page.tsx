@@ -59,6 +59,12 @@ interface PaymentRow {
   amount_egp: number;
   months: number;
   status: string;
+  // A row is either a trainee's plan or a coach's license; the queue shows
+  // both, and the label is what tells the owner which one they are approving.
+  kind?: 'coach_license' | 'trainee_plan';
+  user_role?: string | null;
+  coach_license_active?: boolean | null;
+  coach_license_expires_at?: string | null;
   note?: string | null;
   has_proof: boolean;
   created_at?: string | null;
@@ -277,7 +283,7 @@ export default function AdminPage() {
       const res = await fetch(`/api/admin/plan-payments/${id}/approve`, { method: 'POST' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail?.message || data.detail || data.error || 'مش قادر أوافق.');
-      toast.success('الباقة اتفعّلت');
+      toast.success(data?.kind === 'coach_license' ? 'الرخصة اتفعّلت' : 'الباقة اتفعّلت');
       await loadTab('payments');
     } catch (err) {
       toast.error(errorMessage(err, 'مش قادر أوافق.'));
@@ -741,8 +747,22 @@ export default function AdminPage() {
                     <div key={row.id} className="rounded-2xl border border-[#E9E9EB] bg-white p-4 space-y-3">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-[13px] font-black text-[#131316] truncate">{row.user_name || row.user_email}</p>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <p className="text-[13px] font-black text-[#131316] truncate">{row.user_name || row.user_email}</p>
+                            {row.kind === 'coach_license' ? (
+                              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#3730A3] shrink-0">
+                                رخصة كوتش
+                              </span>
+                            ) : null}
+                          </div>
                           <p className="text-[11px] text-[#6B6B74] truncate">{row.user_email}</p>
+                          {row.kind === 'coach_license' ? (
+                            <p className="text-[10.5px] text-[#6B6B74] mt-0.5">
+                              {row.coach_license_active
+                                ? `الرخصة شغالة دلوقتي${row.coach_license_expires_at ? ` لحد ${row.coach_license_expires_at}` : ''}`
+                                : 'الرخصة مش مفعّلة دلوقتي'}
+                            </p>
+                          ) : null}
                         </div>
                         <span
                           className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
@@ -795,7 +815,9 @@ export default function AdminPage() {
                         <p className="text-[11px] text-[#6B6B74]">
                           {row.reviewed_by_email ? `${row.reviewed_by_email} · ${whenAr(row.reviewed_at)}` : whenAr(row.reviewed_at)}
                           {row.rejection_reason ? ` · السبب: ${row.rejection_reason}` : ''}
-                          {row.status === 'approved' && row.expires_at ? ` · مفعّل لحد ${row.expires_at}` : ''}
+                          {row.status === 'approved' && row.expires_at
+                            ? ` · ${row.kind === 'coach_license' ? 'الرخصة لحد' : 'مفعّل لحد'} ${row.expires_at}`
+                            : ''}
                         </p>
                       ) : rejectPayId === row.id ? (
                         <div className="space-y-2">
@@ -803,7 +825,7 @@ export default function AdminPage() {
                             value={payReason}
                             onChange={(e) => setPayReason(e.target.value)}
                             rows={2}
-                            placeholder="سبب الرفض — المستخدم هيشوفه"
+                            placeholder="سبب الرفض — هيظهر لصاحب الطلب"
                             className="w-full rounded-xl border border-[#E9E9EB] bg-[#F4F4F5] px-3 py-2 text-[12px] text-[#131316] outline-none"
                           />
                           <div className="flex gap-2">
@@ -835,7 +857,11 @@ export default function AdminPage() {
                             disabled={busy === `pay-approve-${row.id}`}
                             className="px-4 py-2 rounded-xl bg-[#F0531B] hover:bg-[#d94815] text-white font-bold text-[11.5px] disabled:opacity-60"
                           >
-                            {busy === `pay-approve-${row.id}` ? '...' : 'وافق وفعّل الباقة'}
+                            {busy === `pay-approve-${row.id}`
+                              ? '...'
+                              : row.kind === 'coach_license'
+                                ? 'وافق وفعّل الرخصة'
+                                : 'وافق وفعّل الباقة'}
                           </button>
                           <button
                             type="button"
