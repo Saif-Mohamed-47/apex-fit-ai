@@ -451,3 +451,60 @@ def reject_plan_payment(
     db.commit()
     db.refresh(row)
     return _serialize(row)
+
+@router.post("/admin/plan-payments/users/{user_id}/cancel")
+def cancel_plan(
+    user_id: int,
+    payload: Optional[dict] = Body(None),
+    db: Session = Depends(get_db),
+    admin: models.User = Depends(require_admin),
+):
+    """Ends a plan now, by the owner's hand: the account is free again.
+
+    A transfer that was refunded, a plan given by mistake, or a test: the date
+    is cleared and the tier is free, and the log says who did it and why. The
+    requests already approved stay in the history; this only stops the plan.
+    """
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="الحساب مش موجود.")
+
+    was = (user.subscription_tier or "free").strip().lower()
+    reason = str((payload or {}).get("reason") or "").strip() or "إلغاء من صفحة الإدارة"
+
+    user.subscription_tier = "free"
+    user.plan_expires_at = None
+    # A coach's subscription_expires_at is their license; a trainee's is their
+    # plan, and both go back to nothing when the plan is cancelled.
+    if user.role != "coach":
+        user.subscription_expires_at = None
+
+    db.add(
+        models.PlanSubscriptionLog(
+            user_id=user.id,
+            plan_id=was,
+            plan_label=PLAN_LABELS.get(was, was),
+            action="cancel",
+            months=None,
+            amount_egp=None,
+            reason=reason,
+            admin_id=admin.id,
+            payment_request_id=None,
+            starts_at=None,
+            expires_at=None,
+        )
+    )
+    db.add(
+        _notify(
+            user.id,
+            "plan_cancelled",
+            "تم إلغاء الاشتراك. رجعت للباقة المجانية، وتقدر تشترك تاني في أي وقت.",
+            f"plan_cancelled:{user.id}:{int(datetime.utcnow().timestamp())}",
+        )
+    )
+    db.commit()
+    return {
+        "user_id": user.id,
+        "subscription_tier": user.subscription_tier,
+        "plan_expires_at": None,
+    }

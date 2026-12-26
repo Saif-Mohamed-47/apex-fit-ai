@@ -80,6 +80,8 @@ interface UserRow {
   is_coach_active: boolean;
   is_suspended: boolean;
   is_admin: boolean;
+  subscription_tier?: string;
+  plan_expires_at?: string | null;
   coach_email?: string | null;
   created_at?: string | null;
   last_seen_at?: string | null;
@@ -317,6 +319,27 @@ export default function AdminPage() {
       .then((rows) => setPayments(rows))
       .catch(() => toast.error('مش قادر أجيب طلبات الدفع.'))
       .finally(() => setLoading(false));
+  };
+
+  const cancelSubscription = async (row: UserRow) => {
+    const reason = window.prompt('سبب إلغاء الاشتراك؟ (هيتسجل في السجل)', 'إلغاء من صفحة الإدارة');
+    if (reason === null) return;
+    setBusy(`cancel-${row.id}`);
+    try {
+      const res = await fetch(`/api/admin/plan-payments/users/${row.id}/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reason.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail?.message || data.detail || data.error || 'مش قادر ألغي الاشتراك.');
+      toast.success('الاشتراك اتلغى والحساب رجع مجاني');
+      await loadTab('users', search);
+    } catch (err) {
+      toast.error(errorMessage(err, 'مش قادر ألغي الاشتراك.'));
+    } finally {
+      setBusy(null);
+    }
   };
 
   const toggleUser = async (row: UserRow) => {
@@ -986,6 +1009,16 @@ export default function AdminPage() {
                         >
                           {row.is_suspended ? 'شغّل الحساب' : 'وقف الحساب'}
                         </button>
+                        {(row.subscription_tier || 'free') !== 'free' || row.plan_expires_at ? (
+                          <button
+                            type="button"
+                            onClick={() => cancelSubscription(row)}
+                            disabled={busy === `cancel-${row.id}`}
+                            className="px-3 py-1.5 rounded-lg bg-[#FFF0E9] text-[#F0531B] font-bold text-[11px] disabled:opacity-60"
+                          >
+                            {busy === `cancel-${row.id}` ? '...' : 'إلغاء الاشتراك'}
+                          </button>
+                        ) : null}
                         {row.role !== 'coach' && !row.is_admin ? (
                           <button
                             type="button"

@@ -193,6 +193,9 @@ def _user_row(db: Session, user: models.User, coach_emails: dict) -> dict:
         "is_suspended": bool(user.is_suspended),
         "is_admin": bool(user.is_admin),
         "coach_email": coach_emails.get(user.coach_id) if user.coach_id else None,
+        # What the cancel button acts on: a paid tier, and the date it ends.
+        "subscription_tier": (user.subscription_tier or "free"),
+        "plan_expires_at": str(user.plan_expires_at) if getattr(user, "plan_expires_at", None) else None,
         "created_at": clock.to_app_datetime(user.created_at).isoformat() if getattr(user, "created_at", None) else None,
         "last_seen_at": clock.to_app_datetime(user.last_seen_at).isoformat() if user.last_seen_at else None,
     }

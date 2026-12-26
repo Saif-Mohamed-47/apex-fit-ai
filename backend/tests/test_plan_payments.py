@@ -354,3 +354,45 @@ def test_the_matrix_keeps_the_core_free():
         if feature == "ai_chat":
             continue
         assert rule["free"] is False
+
+def test_an_admin_can_end_a_plan_and_the_account_is_free_again():
+    user, token = make_user("cancel@apex.fit")
+    admin, admin_token = make_user("admin@apex.fit", is_admin=True)
+    request_id = upload(token).json()["id"]
+    assert client.post(f"/admin/plan-payments/{request_id}/approve", headers=headers(admin_token)).status_code == 200
+
+    db = TestingSessionLocal()
+    assert db.query(models.User).filter(models.User.id == user.id).first().plan_expires_at is not None
+    db.close()
+
+    res = client.post(
+        f"/admin/plan-payments/users/{user.id}/cancel",
+        json={"reason": "اتجرب بالغلط"},
+        headers=headers(admin_token),
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["subscription_tier"] == "free"
+
+    db = TestingSessionLocal()
+    refreshed = db.query(models.User).filter(models.User.id == user.id).first()
+    log = (
+        db.query(models.PlanSubscriptionLog)
+        .filter(models.PlanSubscriptionLog.user_id == user.id, models.PlanSubscriptionLog.action == "cancel")
+        .first()
+    )
+    db.close()
+
+    assert refreshed.subscription_tier == "free"
+    assert refreshed.plan_expires_at is None
+    assert refreshed.subscription_expires_at is None
+    assert log is not None and "اتجرب بالغلط" in log.reason
+
+    state = client.get("/me/entitlements", headers=headers(token)).json()
+    assert state["subscription"]["level"] == "free"
+    assert state["ai_daily_limit"] == 3
+
+
+def test_a_trainee_cannot_cancel_their_own_subscription():
+    user, token = make_user("nocancel@apex.fit")
+    res = client.post(f"/admin/plan-payments/users/{user.id}/cancel", json={}, headers=headers(token))
+    assert res.status_code == 403
