@@ -266,6 +266,22 @@ class ClientSummary(BaseModel):
     subscription_tier: Optional[str] = "free"
     subscription_expires_at: Optional[str] = None
     duration_days: Optional[int] = 30
+    # What the coach needs to see at a glance on the card: the last weight on
+    # record and the last day anything was logged. Null means "not logged yet",
+    # which is a different fact from zero.
+    last_weight_kg: Optional[float] = None
+    last_weight_on: Optional[str] = None
+    last_activity_on: Optional[str] = None
+
+
+class LicenseRedeemRequest(BaseModel):
+    code: str
+
+
+class LicenseCodeIn(BaseModel):
+    count: int = 1
+    plan_months: int = 1
+    note: Optional[str] = None
 
 class CoachProfileUpdate(BaseModel):
     bio: Optional[str] = None
@@ -541,5 +557,4 @@ class AdminTransactionOut(TransactionOut):
     reviewed_by: Optional[str] = None
     reviewed_at: Optional[datetime] = None
     proof_url: Optional[str] = None
-
 
