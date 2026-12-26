@@ -157,3 +157,72 @@ def test_the_billing_migration_rolls_back_and_comes_back(tmp_path):
     assert "coach_payment_requests" in set(inspector.get_table_names())
     assert "is_admin" in {column["name"] for column in inspector.get_columns("users")}
     engine.dispose()
+
+
+def _create_app_tables(database_url):
+    """Let the app create its own tables, the way a deploy did by accident."""
+    env = os.environ.copy()
+    env["DATABASE_URL"] = database_url
+    env.setdefault("JWT_SECRET", "test-secret")
+    return subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from app.database import Base, engine; from app import models; "
+            "Base.metadata.create_all(bind=engine)",
+        ],
+        cwd=str(BACKEND_DIR),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+
+def test_upgrade_survives_a_license_table_the_app_already_created(tmp_path):
+    """A deploy once shipped the model without the migration.
+
+    The app created coach_license_codes at import time, the next deploy's
+    `alembic upgrade head` hit DuplicateTable and the container died, taking the
+    whole site down. The migration has to finish the job instead of assuming an
+    empty database.
+    """
+    db_path = tmp_path / "already_there.db"
+    url = f"sqlite:///{db_path}"
+
+    # The real state was a database already at the previous head, with the app
+    # then adding the new table on its own before the migration shipped.
+    assert run_alembic("upgrade", "b3f7a1c9d2e4", database_url=url).returncode == 0
+    created = _create_app_tables(url)
+    assert created.returncode == 0, created.stderr
+
+    engine = create_engine(url)
+    assert "coach_license_codes" in set(inspect(engine).get_table_names())
+    engine.dispose()
+
+    upgrade = run_alembic("upgrade", "head", database_url=url)
+    assert upgrade.returncode == 0, upgrade.stderr
+
+    engine = create_engine(url)
+    inspector = inspect(engine)
+    columns = {column["name"] for column in inspector.get_columns("coach_license_codes")}
+    engine.dispose()
+
+    assert {"code", "status", "plan_months", "used_by_coach_id", "used_at"} <= columns
+
+
+def test_the_license_migration_rolls_back_cleanly(tmp_path):
+    db_path = tmp_path / "license_rollback.db"
+    url = f"sqlite:///{db_path}"
+
+    assert run_alembic("upgrade", "b3f7a1c9d2e4", database_url=url).returncode == 0
+    assert _create_app_tables(url).returncode == 0
+    assert run_alembic("upgrade", "head", database_url=url).returncode == 0
+
+    downgrade = run_alembic("downgrade", "b3f7a1c9d2e4", database_url=url)
+    assert downgrade.returncode == 0, downgrade.stderr
+
+    engine = create_engine(url)
+    tables = set(inspect(engine).get_table_names())
+    engine.dispose()
+    assert "coach_license_codes" not in tables
