@@ -279,6 +279,26 @@ class CoachInvite(Base):
     used_at = Column(DateTime, nullable=True)
 
 
+class CoachLicenseCode(Base):
+    """One license code, one coach.
+
+    The owner mints these from the admin console; a coach spends one to switch
+    their license on. The row remembers who spent it and when, which is what
+    makes "one code, one coach" a fact in the database rather than a promise in
+    a screen.
+    """
+    __tablename__ = "coach_license_codes"
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String, unique=True, nullable=False, index=True)
+    status = Column(String, default="unused", nullable=False)  # unused / used / revoked
+    plan_months = Column(Integer, nullable=False, default=1)
+    note = Column(String, nullable=True)
+    created_by_admin_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    used_by_coach_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    used_at = Column(DateTime, nullable=True)
+
+
 class CoachPaymentRequest(Base):
     """One manual transfer a coach says they made, and what an admin did with it.
 
