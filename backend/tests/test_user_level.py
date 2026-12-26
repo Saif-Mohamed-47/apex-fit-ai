@@ -103,16 +103,36 @@ def test_weak_lifts_pull_a_long_career_down_and_the_basis_says_so():
 def test_one_session_a_week_is_not_consistent():
     db = Session()
     user = make_user(db, months=24)
+    # Five weeks of history, so the four-week window has really been lived and
+    # the sessions inside it can be judged.
     log_set(db, user, "Squats", days_ago=2, weight=100.0)
     log_set(db, user, "Squats", days_ago=9, weight=100.0)
     log_set(db, user, "Squats", days_ago=16, weight=100.0)
     log_set(db, user, "Squats", days_ago=23, weight=100.0)
+    log_set(db, user, "Squats", days_ago=31, weight=100.0)
 
     result = user_level.compute_user_level(user, db)
 
     assert result["sessions_per_week"] == 1.0
     assert result["time_level"] == "beginner"
     assert any("في الأسبوع" in note for note in result["notes"])
+    db.close()
+
+
+def test_a_brand_new_trainee_is_not_called_inconsistent():
+    """A first session is not four weeks of neglect.
+
+    Someone who signed up today and logged one workout has no window to be
+    judged over, so the level must not be dropped for inconsistency.
+    """
+    db = Session()
+    user = make_user(db, months=24)
+    log_set(db, user, "Squats", days_ago=0, weight=100.0)
+
+    result = user_level.compute_user_level(user, db)
+
+    assert result["sessions_per_week"] is None
+    assert not any("في الأسبوع" in note for note in result["notes"])
     db.close()
 
 

@@ -407,6 +407,67 @@
   gap: 12px;
 }
 
+/* ---------- mobile bar ---------- */
+/* The section links used to exist only on a wide screen, so a phone had no way
+   to jump between the dashboard's sections at all. The same links now sit in a
+   sticky bar that scrolls sideways, which is what a thumb can reach. */
+@media (max-width: 999px) {
+  .dash-deskbar {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px 0 10px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--d-bg);
+    border-bottom: 1px solid var(--d-line);
+  }
+
+  .dash-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--d-ink);
+  }
+
+  .dash-dnav {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .dash-dnav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dash-dnav a {
+    color: var(--d-muted);
+    text-decoration: none;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--d-surface);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .dash-dnav a.active {
+    background: var(--d-primary-soft);
+    color: var(--d-primary);
+  }
+
+  /* The chat button floats over the bottom of the page, so the page keeps a
+     strip clear under its last card instead of letting the button sit on it. */
+  .apex-dash {
+    padding-bottom: 104px;
+  }
+}
+
 /* ---------- desktop ---------- */
 @media (min-width: 1000px) {
   .dash-shell {

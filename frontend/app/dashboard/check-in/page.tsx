@@ -32,6 +32,9 @@ export default function CheckInPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [history, setHistory] = useState<CheckInRecord[]>([]);
+  // What the scale said last time, so the empty field shows his own weight
+  // instead of a stranger's number.
+  const [knownWeight, setKnownWeight] = useState<number | null>(null);
 
   const fetchCheckInHistory = async () => {
     try {
@@ -50,6 +53,15 @@ export default function CheckInPage() {
     // inside the effect body renders the screen twice on mount.
     queueMicrotask(() => {
       fetchCheckInHistory();
+      fetch('/api/me')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((me) => {
+          const weight = Number(me?.weight_kg);
+          if (Number.isFinite(weight) && weight > 0) setKnownWeight(weight);
+        })
+        .catch(() => {
+          // No weight to prefill is not an error: the field is still required.
+        });
     });
   }, []);
 
@@ -116,7 +128,7 @@ export default function CheckInPage() {
                 <input
                   type="number"
                   step="0.1"
-                  placeholder="78.5"
+                  placeholder={knownWeight !== null ? String(knownWeight) : 'وزنك بالكجم'}
                   required
                   value={weightKg}
                   onChange={(e) => setWeightKg(e.target.value === '' ? '' : parseFloat(e.target.value))}

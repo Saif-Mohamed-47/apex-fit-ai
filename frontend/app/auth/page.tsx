@@ -281,7 +281,7 @@ export default function AuthPage() {
               <form onSubmit={handleSignup} className="apx-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div>
                   <h2 className="apx-h2">اعمل حسابك</h2>
-                  <p className="apx-sub">هنبعتلك إيميل تأكيد، وبعدها تكمّل بياناتك الرياضية في خطوة واحدة.</p>
+                  <p className="apx-sub">سجّل بإيميلك وكلمة مرور، وهتدخل على طول تكمّل بياناتك الرياضية في خطوة واحدة.</p>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

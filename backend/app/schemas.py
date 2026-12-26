@@ -504,6 +504,10 @@ class ProfileCreate(BodyFacts):
     days_per_week: int
     role: Optional[str] = "client"
     coach_invite_code: Optional[str] = None
+    # The kit the trainee picked at signup, as a JSON list of equipment keys.
+    # Without it the planner cannot know the plan must be bodyweight only, and
+    # a home trainee is handed a barbell they do not own.
+    available_equipment: Optional[str] = None
 
     @field_validator("activity_level")
     @classmethod

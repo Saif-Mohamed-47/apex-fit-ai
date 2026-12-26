@@ -18,7 +18,36 @@ type Form = {
   days_per_week: string;
   role: 'client' | 'coach';
   coach_invite_code: string;
+  equipment: 'full_gym' | 'home' | 'dumbbells' | '';
 };
+
+// The same three presets the equipment catalogue offers, spelled here because
+// this screen runs before the account exists and cannot ask the API for them.
+// The keys are what the planner reads: a plan may only use the kit listed.
+const EQUIPMENT_PRESETS = [
+  {
+    key: 'full_gym' as const,
+    label: 'جيم كامل',
+    note: 'بار ودمبل وأجهزة وكارديو',
+    keys: [
+      'barbell', 'dumbbell', 'kettlebell', 'bench', 'pullup_bar', 'bands', 'ab_wheel',
+      'cable', 'machine', 'smith', 'treadmill', 'stepper', 'bike', 'bicycle', 'rower',
+      'elliptical', 'jump_rope', 'battle_ropes', 'pool', 'bodyweight',
+    ],
+  },
+  {
+    key: 'home' as const,
+    label: 'بيت (وزن الجسم)',
+    note: 'مفيش أجهزة خالص',
+    keys: ['bodyweight'],
+  },
+  {
+    key: 'dumbbells' as const,
+    label: 'دمبل بس',
+    note: 'دمبل ودكة',
+    keys: ['dumbbell', 'bench', 'bodyweight'],
+  },
+];
 
 const EMPTY: Form = {
   full_name: '',
@@ -33,6 +62,7 @@ const EMPTY: Form = {
   days_per_week: '',
   role: 'client',
   coach_invite_code: '',
+  equipment: '',
 };
 
 const inputClass = 'apx-input';
@@ -75,13 +105,18 @@ export default function OnboardingPage() {
 
     const required: Array<keyof Form> = [
       'full_name', 'phone_number', 'age', 'weight_kg', 'height_cm',
-      'gender', 'training_experience_months', 'days_per_week',
+      'gender', 'training_experience_months', 'days_per_week', 'equipment',
     ];
     const missing = required.find((field) => !String(form[field]).trim());
     if (missing) {
-      toast.error('كمّل كل البيانات المطلوبة.');
+      toast.error(
+        missing === 'equipment'
+          ? 'اختار الأجهزة المتاحة عندك عشان الخطة تطلع على مقاسك.'
+          : 'كمّل كل البيانات المطلوبة.'
+      );
       return;
     }
+    const preset = EQUIPMENT_PRESETS.find((item) => item.key === form.equipment);
 
     setIsSubmitting(true);
     try {
@@ -101,6 +136,7 @@ export default function OnboardingPage() {
           days_per_week: Number(form.days_per_week),
           role: form.role,
           coach_invite_code: form.coach_invite_code.trim() || null,
+          available_equipment: preset ? JSON.stringify(preset.keys) : null,
         }),
       });
 
@@ -199,6 +235,26 @@ export default function OnboardingPage() {
                 <input type="number" min={1} max={7} className={inputClass} id="days_per_week" value={form.days_per_week} onChange={(e) => update('days_per_week', e.target.value)} required />
               </div>
             </div>
+          </div>
+
+          <div className="apx-card">
+            <label className={labelClass}>الأجهزة المتاحة عندك</label>
+            <div className="apx-seg">
+              {EQUIPMENT_PRESETS.map((preset) => (
+                <button
+                  key={preset.key}
+                  type="button"
+                  data-on={form.equipment === preset.key ? '1' : '0'}
+                  onClick={() => update('equipment', preset.key)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11.5px] text-[#6B6B74] mt-2 leading-relaxed">
+              {EQUIPMENT_PRESETS.find((preset) => preset.key === form.equipment)?.note ??
+                'الخطة بتستخدم الأجهزة اللي عندك بس. اختار الأقرب ليك، وتقدر تظبط القايمة بالتفصيل بعدين من لوحتك.'}
+            </p>
           </div>
 
           <div className="apx-card">

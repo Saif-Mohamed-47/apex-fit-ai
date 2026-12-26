@@ -50,8 +50,11 @@ def one_rep_maxes(db, user_id, today=None):
 def sessions_per_week(db, user_id, today=None, weeks=None):
     """Distinct training days per week over the recent window.
 
-    Returns None when the user has no logged sessions at all: there is nothing
-    to judge, and that is different from training once a week.
+    Returns None when there is nothing to judge: no logged sessions at all, or
+    a training history shorter than the window itself. A person who signed up
+    yesterday and logged their first session has not been inconsistent for four
+    weeks; telling them so is a claim about weeks that happened before they
+    arrived. The window only counts once a full one has been lived.
     """
     today = today or clock.app_today()
     weeks = weeks or levels.CONSISTENCY_WINDOW_WEEKS
@@ -60,14 +63,23 @@ def sessions_per_week(db, user_id, today=None, weeks=None):
     sessions = (
         db.query(models.WorkoutLog)
         .filter(models.WorkoutLog.user_id == user_id)
-        .filter(models.WorkoutLog.logged_at >= since)
         .all()
     )
     if not sessions:
         return None
 
     days = {clock.to_app_date(log.logged_at) for log in sessions}
-    return round(len(days) / float(weeks), 2)
+    first_day = min(days)
+    if (today - first_day).days < weeks * 7:
+        return None
+
+    recent = [day for day in days if day >= since]
+    if not recent:
+        # Nothing at all inside the window: there is no rate to compute, and the
+        # long-gap rule already owns a trainee who has stopped showing up.
+        return None
+
+    return round(len(recent) / float(weeks), 2)
 
 
 def days_since_last_session(db, user_id, today=None):

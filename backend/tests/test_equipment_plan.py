@@ -367,3 +367,48 @@ def test_the_cardio_catalogue_is_served_to_the_logging_screen():
     assert "treadmill_run" in kinds
     assert "stair_climber" in kinds
     assert "jump_rope" in kinds
+
+
+def test_signing_up_with_a_home_kit_gives_a_bodyweight_plan():
+    """The signup form's kit choice has to reach the plan.
+
+    Onboarding asks what the trainee has before the account exists, so the
+    answer travels with the profile itself. If the field were dropped there, a
+    home trainee would be handed a barbell plan on their first visit.
+    """
+    app.dependency_overrides[auth.get_supabase_identity] = lambda: {
+        "email": "home-signup@apex.fit",
+        "sub": "supabase-sub-1",
+    }
+    try:
+        created = client.post(
+            "/auth/profile",
+            json={
+                "full_name": "متدرب بيت",
+                "phone_number": "01000000000",
+                "age": 26,
+                "weight_kg": 82.0,
+                "height_cm": 178.0,
+                "gender": "male",
+                "goal": "lose_fat",
+                "activity_level": "moderate",
+                "training_experience_months": 12,
+                "days_per_week": 3,
+                "available_equipment": '["bodyweight"]',
+            },
+        )
+        assert created.status_code == 200, created.text
+    finally:
+        app.dependency_overrides.pop(auth.get_supabase_identity, None)
+
+    token = auth.create_access_token({"sub": "home-signup@apex.fit"})
+    plan = client.get("/workout-recommendation/", headers=auth_headers(token)).json()
+
+    assert plan["equipment_known"] is True
+    assert plan["equipment"] == ["bodyweight"]
+    names = {exercise["exercise_name"] for day in plan["schedule"] for exercise in day["exercises"]}
+    assert "Bench Press" not in names
+    assert "Squats" not in names
+    for day in plan["schedule"]:
+        for exercise in day["exercises"]:
+            assert equipment.is_available(exercise["equipment"], {"bodyweight"}), exercise["exercise_name"]
