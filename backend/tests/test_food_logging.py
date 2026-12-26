@@ -174,7 +174,7 @@ def test_a_dish_the_table_lacks_is_an_estimate_not_a_question():
     assert result["needs_clarification"] is False
     assert result["question"] is None
     item = result["items"][0]
-    assert item["name_ar"] == "بيتزا (تقدير)"
+    assert item["name_ar"] == "بيتزا"
     assert item["estimated"] is True
     # The estimate points at a real row, so the row can still be logged.
     assert item["food_id"]
@@ -186,7 +186,7 @@ def test_an_unknown_word_does_not_throw_away_the_meal():
 
     names = [item["name_ar"] for item in result["items"]]
     assert "كشري" in names
-    assert "شاورما فراخ (تقدير)" in names
+    assert "شاورما فراخ" in names
     assert result["question"] is None
 
 
