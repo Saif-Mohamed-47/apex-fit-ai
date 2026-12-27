@@ -23,6 +23,7 @@ from .nutrition_seed import ensure_seeded
 from .notifications import router as notifications_router
 from . import notifications
 from .ramadan import router as ramadan_router
+from .ping import router as ping_router
 from .database import engine, get_db
 from .ai.failover import AllProvidersFailedError, QUOTA_EXHAUSTED_MESSAGE, failures_are_all_quota
 
@@ -127,6 +128,7 @@ app.include_router(coach_licenses.router)
 app.include_router(nutrition_router)
 app.include_router(notifications_router)
 app.include_router(ramadan_router)
+app.include_router(ping_router)
 
 @app.post("/login", response_model=schemas.Token)
 def login(
