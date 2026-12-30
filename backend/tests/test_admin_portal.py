@@ -157,7 +157,7 @@ def test_the_owner_can_change_prices_and_the_screen_follows(admin):
     coach, coach_token = make_user("pricey@apex.fit", role="coach")
 
     before = client.post("/coach/activate", headers=hdr(coach_token)).json()
-    assert before["amount_egp"] == 249  # launch price from the defaults
+    assert before["amount_egp"] == 399  # launch price from the defaults
 
     saved = client.put(
         "/admin/settings",
