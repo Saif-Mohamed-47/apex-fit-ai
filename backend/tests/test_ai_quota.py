@@ -62,7 +62,7 @@ def test_free_tier_quota_limit(mock_chat):
     mock_chat.return_value = "Keep pushing, champ!"
     
     # User with 4 messages today (1 remaining)
-    user, token = create_user(email="free_user@apex.fit", tier="free", messages_today=4, last_date=clock.app_today())
+    user, token = create_user(email="free_user@apex.fit", tier="free", messages_today=2, last_date=clock.app_today())
     
     # 5th message -> Allowed
     res5 = client.post(
@@ -79,7 +79,7 @@ def test_free_tier_quota_limit(mock_chat):
         headers={"Authorization": f"Bearer {token}"}
     )
     assert res6.status_code == 403
-    assert "استهلكت كوتة الرسائل اليومية المجانية" in res6.json()["detail"]
+    assert res6.json()["detail"]["code"] == "ai_quota_exhausted"
 
 @patch("app.ai_chat.chat_with_coach", new_callable=AsyncMock)
 def test_quota_resets_on_new_day(mock_chat):
