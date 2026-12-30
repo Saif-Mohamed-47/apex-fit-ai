@@ -154,14 +154,15 @@ def test_build_coach_messages_separate_budgets(db_session, dummy_user):
         max_context_chars=1000.0
     )
 
-    assert len(messages) == 4
+    assert len(messages) == 5
     assert messages[0]["role"] == "system"
     assert "<USER_CONTEXT>" in messages[0]["content"]
     assert "Arabic" in messages[0]["content"]
     assert messages[1] == {"role": "user", "content": "مرحبا"}
     assert messages[2]["role"] == "system"
-    assert "Reply in the language of the user's last message" in messages[2]["content"]
-    assert messages[3] == {"role": "user", "content": user_msg}
+    assert "continuing conversation" in messages[2]["content"]
+    assert "Reply in the language of the user's last message" in messages[3]["content"]
+    assert messages[4] == {"role": "user", "content": user_msg}
 
 def test_system_instructions_pin_the_coach_name_on_every_persona_path():
     personas = {

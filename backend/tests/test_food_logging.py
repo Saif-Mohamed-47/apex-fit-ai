@@ -11,6 +11,7 @@ from app import auth, clock, models
 from app.database import Base, get_db
 from app.main import app
 from app.nutrition_parse import normalize, parse_text
+from app.nutrition_seed import EXTRA_FOODS, load_seed
 from app.nutrition_seed import ensure_seeded, load_seed, seed
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -87,7 +88,7 @@ def test_startup_fills_an_empty_table_once():
     try:
         assert ensure_seeded(db) >= 100
         assert ensure_seeded(db) == 0, "a second start must not rewrite the table"
-        assert db.query(models.Food).count() == len(load_seed())
+        assert db.query(models.Food).count() == len(load_seed()) + len(EXTRA_FOODS)
     finally:
         db.close()
 
@@ -172,12 +173,12 @@ def test_a_vague_amount_asks_instead_of_guessing():
 
 def test_a_dish_the_table_lacks_is_an_estimate_not_a_question():
     """An unknown dish must not cost the user the whole meal."""
-    result = parse_text("أكلت بيتزا مارجريتا", foods_for_parser())
+    result = parse_text("أكلت برجر", foods_for_parser())
 
     assert result["needs_clarification"] is False
     assert result["question"] is None
     item = result["items"][0]
-    assert item["name_ar"] == "بيتزا"
+    assert item["name_ar"] == "برجر"
     assert item["estimated"] is True
     # The estimate points at a real row, so the row can still be logged.
     assert item["food_id"]
@@ -249,7 +250,7 @@ def test_an_estimate_can_still_be_logged():
     _user, token = create_user()
     headers = {"Authorization": f"Bearer {token}"}
 
-    parsed = client.post("/nutrition/parse", json={"text": "أكلت بيتزا مارجريتا"}, headers=headers)
+    parsed = client.post("/nutrition/parse", json={"text": "أكلت برجر"}, headers=headers)
     assert parsed.status_code == 200
     body = parsed.json()
     assert body["question"] is None

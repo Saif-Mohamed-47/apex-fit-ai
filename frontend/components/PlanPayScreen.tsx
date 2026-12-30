@@ -93,7 +93,6 @@ export default function PlanPayScreen({
     plans.some((plan) => plan.plan_id === initialPlan) ? initialPlan : plans[0]?.plan_id ?? ''
   );
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -105,15 +104,12 @@ export default function PlanPayScreen({
 
   const t = (text: string) => forGender(text, gender);
 
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const refresh = useCallback(async () => {
     try {

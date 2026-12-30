@@ -93,10 +93,10 @@ export default function CoachLicensePay({
   gender?: string | null;
   onSubmitted?: () => void;
 }) {
-  const [data, setData] = useState<CoachLicenseOffer>(offer);
+  const [freshData, setFreshData] = useState<CoachLicenseOffer | null>(null);
+  const data = freshData ?? offer;
   const [planId, setPlanId] = useState<string>('');
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -105,31 +105,24 @@ export default function CoachLicensePay({
 
   const t = (text: string) => forGender(text, gender);
 
-  useEffect(() => {
-    setData(offer);
-  }, [offer]);
-
   const plans = data.plans;
   const selected = useMemo(
     () => plans.find((plan) => plan.plan_id === planId) ?? null,
     [plans, planId]
   );
 
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch('/api/coach/license-offer');
       if (!res.ok) return;
-      setData((await res.json()) as CoachLicenseOffer);
+      setFreshData((await res.json()) as CoachLicenseOffer);
     } catch {
       // A failed refresh leaves the screen as it was; the submit already said
       // what happened.
